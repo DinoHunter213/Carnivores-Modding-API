@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>timer - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html" class="current">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>timer</h1>
+<p class="lead">Run code later, or again and again.</p>
+<div class="intro"><p>Timers count real seconds and keep running in menus and while paused (check <code>game.paused()</code> if that matters).
+Timer functions get their own id, so they can cancel themselves.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#timer.after"><code>timer.after</code></a></li>
+<li><a href="#timer.every"><code>timer.every</code></a></li>
+<li><a href="#timer.cancel"><code>timer.cancel</code></a></li>
+<li><a href="#timer.now"><code>timer.now</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="timer.after">
+<h3><a class="hash" href="#timer.after">#</a> <code><span class="fn">timer.after</span>(<span class="p">seconds</span>, <span class="p">fn</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Runs fn once after a delay.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>seconds</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>fn(id)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>timer id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">timer</span>.after(<span class="n">10</span>, <span class="k">function</span>() <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>, <span class="n">3000</span>) <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="timer.every">
+<h3><a class="hash" href="#timer.every">#</a> <code><span class="fn">timer.every</span>(<span class="p">seconds</span>, <span class="p">fn</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Runs fn again and again. A failing repeating timer is stopped.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>seconds</code></td><td class="type">number</td><td>interval</td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>fn(id)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>timer id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> wave = <span class="n">0</span>
+<span class="a">timer</span>.every(<span class="n">60</span>, <span class="k">function</span>(id)
+  wave = wave + <span class="n">1</span>
+  <span class="k">for</span> i = <span class="n">1</span>, wave <span class="k">do</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;velociraptor&quot;</span>, <span class="n">2500</span>) <span class="k">end</span>
+  <span class="k">if</span> wave == <span class="n">10</span> <span class="k">then</span> <span class="a">timer</span>.cancel(id) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="timer.cancel">
+<h3><a class="hash" href="#timer.cancel">#</a> <code><span class="fn">timer.cancel</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Stops a timer.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it was running</td></tr>
+</table>
+</section>
+<section class="entry" id="timer.now">
+<h3><a class="hash" href="#timer.now">#</a> <code><span class="fn">timer.now</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>Seconds since the scripts started.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>seconds</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

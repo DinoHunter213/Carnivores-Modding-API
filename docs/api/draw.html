@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>draw - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html" class="current">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>draw</h1>
+<p class="lead">HUD drawing: text, shapes, bars, over the game.</p>
+<div class="intro"><p>Draws straight onto the screen, over the game and under every window. Call these from a <code>draw</code> event handler; they
+draw for that one frame. Coordinates are UI units from the top-left corner (<code>draw.screen()</code> is the size). Colours: see
+<strong>Color</strong> below.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#draw.text"><code>draw.text</code></a></li>
+<li><a href="#draw.textSize"><code>draw.textSize</code></a></li>
+<li><a href="#draw.line"><code>draw.line</code></a></li>
+<li><a href="#draw.rect"><code>draw.rect</code></a></li>
+<li><a href="#draw.fillRect"><code>draw.fillRect</code></a></li>
+<li><a href="#draw.circle"><code>draw.circle</code></a></li>
+<li><a href="#draw.fillCircle"><code>draw.fillCircle</code></a></li>
+<li><a href="#draw.fillTriangle"><code>draw.fillTriangle</code></a></li>
+<li><a href="#draw.bar"><code>draw.bar</code></a></li>
+<li><a href="#draw.screen"><code>draw.screen</code></a></li>
+<li><a href="#draw.image"><code>draw.image</code></a></li>
+<li><a href="#draw.imageSize"><code>draw.imageSize</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="draw.text">
+<h3><a class="hash" href="#draw.text">#</a> <code><span class="fn">draw.text</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">text</span>, <span class="p opt">color?</span>, <span class="p opt">size?</span>, <span class="p opt">align?</span>)</code></h3>
+<div class="desc"><p>Text with a soft shadow.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>text</code></td><td class="type">any</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>default white</td></tr>
+<tr><td><code>size</code> <span class="optional">optional</span></td><td class="type">number</td><td>font size (default the UI font)</td></tr>
+<tr><td><code>align</code> <span class="optional">optional</span></td><td class="type">string</td><td>"left" (default), "center" or "right" of x</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">draw</span>.text(<span class="n">20</span>, <span class="n">20</span>, <span class="s">&quot;Score: &quot;</span> .. score, <span class="s">&quot;#ffd040&quot;</span>, <span class="n">26</span>)</code></pre>
+</section>
+<section class="entry" id="draw.textSize">
+<h3><a class="hash" href="#draw.textSize">#</a> <code><span class="fn">draw.textSize</span>(<span class="p">text</span>, <span class="p opt">size?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>The size text would take.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>size</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="draw.line">
+<h3><a class="hash" href="#draw.line">#</a> <code><span class="fn">draw.line</span>(<span class="p">x1</span>, <span class="p">y1</span>, <span class="p">x2</span>, <span class="p">y2</span>, <span class="p opt">color?</span>, <span class="p opt">thickness?</span>)</code></h3>
+<div class="desc"><p>A line.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>x2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+<tr><td><code>thickness</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 1</td></tr>
+</table>
+</section>
+<section class="entry" id="draw.rect">
+<h3><a class="hash" href="#draw.rect">#</a> <code><span class="fn">draw.rect</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">w</span>, <span class="p">h</span>, <span class="p opt">color?</span>, <span class="p opt">thickness?</span>, <span class="p opt">rounding?</span>)</code></h3>
+<div class="desc"><p>A rectangle outline.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>w</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>h</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+<tr><td><code>thickness</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>rounding</code> <span class="optional">optional</span></td><td class="type">number</td><td>corner radius</td></tr>
+</table>
+</section>
+<section class="entry" id="draw.fillRect">
+<h3><a class="hash" href="#draw.fillRect">#</a> <code><span class="fn">draw.fillRect</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">w</span>, <span class="p">h</span>, <span class="p opt">color?</span>, <span class="p opt">rounding?</span>)</code></h3>
+<div class="desc"><p>A filled rectangle.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>w</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>h</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+<tr><td><code>rounding</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="draw.circle">
+<h3><a class="hash" href="#draw.circle">#</a> <code><span class="fn">draw.circle</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">r</span>, <span class="p opt">color?</span>, <span class="p opt">thickness?</span>)</code></h3>
+<div class="desc"><p>A circle outline.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>r</code></td><td class="type">number</td><td>radius</td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+<tr><td><code>thickness</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="draw.fillCircle">
+<h3><a class="hash" href="#draw.fillCircle">#</a> <code><span class="fn">draw.fillCircle</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">r</span>, <span class="p opt">color?</span>)</code></h3>
+<div class="desc"><p>A filled circle.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>r</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="draw.fillTriangle">
+<h3><a class="hash" href="#draw.fillTriangle">#</a> <code><span class="fn">draw.fillTriangle</span>(<span class="p">x1</span>, <span class="p">y1</span>, <span class="p">x2</span>, <span class="p">y2</span>, <span class="p">x3</span>, <span class="p">y3</span>, <span class="p opt">color?</span>)</code></h3>
+<div class="desc"><p>A filled triangle (arrows, markers).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>x2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>x3</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y3</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="draw.bar">
+<h3><a class="hash" href="#draw.bar">#</a> <code><span class="fn">draw.bar</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">w</span>, <span class="p">h</span>, <span class="p">fraction</span>, <span class="p opt">color?</span>, <span class="p opt">background?</span>)</code></h3>
+<div class="desc"><p>A filled bar: health bars, progress.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>w</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>h</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>fraction</code></td><td class="type">number</td><td>0-1</td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>default green</td></tr>
+<tr><td><code>background</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>default translucent black</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">draw</span>.bar(sx - <span class="n">40</span>, sy, <span class="n">80</span>, <span class="n">8</span>, c.health / c.maxHealth, <span class="s">&quot;red&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="draw.screen">
+<h3><a class="hash" href="#draw.screen">#</a> <code><span class="fn">draw.screen</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>The screen size in UI units.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="draw.image">
+<h3><a class="hash" href="#draw.image">#</a> <code><span class="fn">draw.image</span>(<span class="p">file</span>, <span class="p">x</span>, <span class="p">y</span>, <span class="p opt">w?</span>, <span class="p opt">h?</span>, <span class="p opt">color?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Draws an image: PNG (any common kind, not interlaced) or TGA. Loaded on first use and kept.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a PNG or TGA file of your mod (path in its folder), or a game file by name</td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td>width (default: the image's)</td></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td>height (default: keeps the shape)</td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>tint, and alpha for transparency</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when the image could not be loaded (logged once)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">draw</span>.image(<span class="s">&quot;hud/compass.png&quot;</span>, e.width - <span class="n">140</span>, <span class="n">20</span>, <span class="n">120</span>)
+<span class="a">draw</span>.image(<span class="s">&quot;hud/blood.png&quot;</span>, <span class="n">0</span>, <span class="n">0</span>, e.width, e.height, {<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.4</span>})</code></pre>
+</section>
+<section class="entry" id="draw.imageSize">
+<h3><a class="hash" href="#draw.imageSize">#</a> <code><span class="fn">draw.imageSize</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">integer?, integer?</span></code></h3>
+<div class="desc"><p>An image's size in pixels (nothing when it cannot be loaded).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer?</td><td>width</td></tr>
+<tr><td class="type">integer?</td><td>height</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+{
+  // a new weapon: a copy of its "base" weapon (slot, behaviour, stats), then these fields
+  "id": "elephant_gun",
+  "base": "rifle",
+  "file": "elephant_gun",
+  "name": "Elephant Gun",
+  "info": "A double rifle for the biggest game. Two\nheavy rounds, then a long reload. Every\ncarnivore on the island hears it.\n\nPower: ==== Precision: ==={\nLoudness: ==== Firing Rate: ={^^",
+  "power": 14,
+  "precision": 1.9,
+  "rate": 0.8,
+  "ammo": 10,
+  "magazine": 2,
+  "loudness": 2.6,
+  "price": 1250,
+  "ammoPrice": 60,
+  "icon": "button_weapon_active_5",
+  "iconLocked": "button_weapon_inactive_5",
+  "iconColor": [255, 205, 140]
+}

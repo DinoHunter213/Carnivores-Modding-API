@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events</title><link rel="stylesheet" href="style.css"></head>
+<body><aside id="side"><div class="brand"><a href="index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="guides/getting-started.html">Getting started</a></li>
+<li><a href="guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="guides/scripting.html">Scripting basics</a></li>
+<li><a href="guides/examples.html">Examples</a></li>
+<li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="guides/network.html">Multiplayer and networking</a></li>
+<li><a href="guides/formats.html">Data file formats</a></li>
+<li><a href="guides/files.html">The game&#x27;s files</a></li>
+<li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="events.html" class="current">Events</a></li>
+<li><a href="api/globals.html">Globals and the sandbox</a></li>
+<li><a href="api/events.html">events (on, emit)</a></li>
+<li><a href="api/game.html">game</a></li>
+<li><a href="api/player.html">player</a></li>
+<li><a href="api/world.html">world</a></li>
+<li><a href="api/camera.html">camera</a></li>
+<li><a href="api/ui.html">ui</a></li>
+<li><a href="api/draw.html">draw</a></li>
+<li><a href="api/hud.html">hud</a></li>
+<li><a href="api/sound.html">sound</a></li>
+<li><a href="api/keys.html">keys</a></li>
+<li><a href="api/timer.html">timer</a></li>
+<li><a href="api/mod.html">mod</a></li>
+<li><a href="api/mods.html">mods</a></li>
+<li><a href="api/net.html">net</a></li>
+<li><a href="api/content.html">content</a></li>
+<li><a href="api/json.html">json</a></li>
+<li><a href="api/extras.html">math, string, table extras</a></li>
+<li><a href="types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>Events</h1>
+<p class="lead">Everything mods can react to. Listen with <code>on(name, function(e) ... end)</code>.</p>
+<div class="intro"><p>Everything that happens in the game reaches mods as an <strong>event</strong>. A handler is a function that gets one argument,
+the <strong>event table</strong> <code>e</code>: its fields describe what happened (see the Events page for every event). Some fields are
+<strong>writable</strong> (e.g. <code>e.damage</code> of <code>hit</code>): change them and the game uses your value. Setting <code>e.cancelled = true</code> on a
+cancellable event stops what it announces (e.g. a key reaching the game). Handlers run in priority order, then in the
+order they were added; later handlers see what earlier ones changed.</p>
+<p>Custom events work the same way: <code>events.emit("mymod:boss_spawned", {creature = c})</code> reaches every mod's
+<code>on("mymod:boss_spawned", ...)</code>. Prefix custom names with your mod's id.</p></div>
+<table class="fields"><tr><th>Event</th><th>When</th><th>Cancellable</th></tr>
+<tr><td><a href="#ev-mods_loaded"><code>mods_loaded</code></a></td><td>Once after every script mod has loaded (at start and after each reload).</td><td></td></tr>
+<tr><td><a href="#ev-unload"><code>unload</code></a></td><td>Before the scripts are unloaded: F9 / Apply in the Mods screen, or quitting the game.</td><td></td></tr>
+<tr><td><a href="#ev-frame"><code>frame</code></a></td><td>Every frame (about 60 times a second), in menus and hunts.</td><td></td></tr>
+<tr><td><a href="#ev-stage"><code>stage</code></a></td><td>The game screen changed (main menu, hunt menu, loading, hunt ...).</td><td></td></tr>
+<tr><td><a href="#ev-new_hunt"><code>new_hunt</code></a></td><td>A hunt is being set up, before the game places its creatures.</td><td></td></tr>
+<tr><td><a href="#ev-hunt_start"><code>hunt_start</code></a></td><td>The first frame of a hunt (the hunter is on the map).</td><td></td></tr>
+<tr><td><a href="#ev-hunt_end"><code>hunt_end</code></a></td><td>The hunt is over (back to the menus).</td><td></td></tr>
+<tr><td><a href="#ev-spawn"><code>spawn</code></a></td><td>A creature was added: by the game's hunt setup, a mod, or the world API.</td><td></td></tr>
+<tr><td><a href="#ev-shot"><code>shot</code></a></td><td>The hunter fired.</td><td></td></tr>
+<tr><td><a href="#ev-hit"><code>hit</code></a></td><td>A shot of the hunter hit a creature.</td><td>yes</td></tr>
+<tr><td><a href="#ev-creature_damage"><code>creature_damage</code></a></td><td>A creature hurt another one (creature fights: world.fights).</td><td>yes</td></tr>
+<tr><td><a href="#ev-kill"><code>kill</code></a></td><td>A creature died.</td><td></td></tr>
+<tr><td><a href="#ev-player_death"><code>player_death</code></a></td><td>The hunter is about to die.</td><td>yes</td></tr>
+<tr><td><a href="#ev-creature_ai"><code>creature_ai</code></a></td><td>Every frame, for every creature, before its AI runs.</td><td>yes</td></tr>
+<tr><td><a href="#ev-creature_after_ai"><code>creature_after_ai</code></a></td><td>Every frame, for every creature, after its AI (and the world API's fights / possession) ran.</td><td></td></tr>
+<tr><td><a href="#ev-key"><code>key</code></a></td><td>A key went down or up (menus and hunts; not while the mod menu or the console is open).</td><td>yes</td></tr>
+<tr><td><a href="#ev-back"><code>back</code></a></td><td>Esc was pressed: the game's back key (menus: back; hunt: the menu opens, or closes when it is open).</td><td>yes</td></tr>
+<tr><td><a href="#ev-draw"><code>draw</code></a></td><td>Every frame while some mod listens, inside the UI frame.</td><td></td></tr>
+<tr><td><a href="#ev-notice"><code>notice</code></a></td><td>A creature notices the hunter: it sees him, smells him, or hears a noise he made.</td><td>yes</td></tr>
+<tr><td><a href="#ev-noise"><code>noise</code></a></td><td>The hunter made a noise creatures can hear (a shot).</td><td>yes</td></tr>
+<tr><td><a href="#ev-trophy"><code>trophy</code></a></td><td>The hunter took a trophy (the drop ship picks the creature up).</td><td></td></tr>
+<tr><td><a href="#ev-call"><code>call</code></a></td><td>The hunter used the call (decoy).</td><td>yes</td></tr>
+<tr><td><a href="#ev-weapon_change"><code>weapon_change</code></a></td><td>The hunter changes weapons.</td><td>yes</td></tr>
+<tr><td><a href="#ev-player_damage"><code>player_damage</code></a></td><td>The hunter loses health to poisonous fog or drowning (every frame it goes on).</td><td>yes</td></tr>
+<tr><td><a href="#ev-mouse"><code>mouse</code></a></td><td>A mouse button went down or up, or the wheel turned (not while the mod menu or the console is open).</td><td>yes</td></tr>
+<tr><td><a href="#ev-net_joined"><code>net_joined</code></a></td><td>A player joined the session (see Multiplayer).</td><td></td></tr>
+<tr><td><a href="#ev-net_left"><code>net_left</code></a></td><td>A player left the session.</td><td></td></tr>
+<tr><td><a href="#ev-net_message"><code>net_message</code></a></td><td>A message from another game arrived (every topic; net.on(topic, fn) for one).</td><td></td></tr>
+<tr><td><a href="#ev-net_consent"><code>net_consent</code></a></td><td>The player answered a mod's net.request, or changed a permission in the Network tab.</td><td></td></tr>
+<tr><td><a href="#ev-setting"><code>setting</code></a></td><td>A player changed a setting of some mod in the mod menu.</td><td></td></tr>
+</table>
+<section class="entry" id="ev-mods_loaded"><h3><a class="hash" href="#ev-mods_loaded">#</a> <code>on("mods_loaded", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Once after every script mod has loaded (at start and after each reload).</p><p>The place for setup that needs other mods: <code>mods.get(id)</code> returns their exports by now.</p></div>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;mods_loaded&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> lib = <span class="a">mods</span>.get(<span class="s">&quot;uilib&quot;</span>)
+  <span class="k">if</span> lib <span class="k">then</span> lib.register(<span class="s">&quot;My mod&quot;</span>) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-unload"><h3><a class="hash" href="#ev-unload">#</a> <code>on("unload", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Before the scripts are unloaded: F9 / Apply in the Mods screen, or quitting the game.</p><p>Save what you need with <code>mod.save</code> here; everything of the old run (timers, windows, listeners) is dropped right after.</p></div>
+</section>
+<section class="entry" id="ev-frame"><h3><a class="hash" href="#ev-frame">#</a> <code>on("frame", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Every frame (about 60 times a second), in menus and hunts.</p><p>For continuous logic. Keep it fast; for anything slower use <code>timer.every</code>.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>dt</code></td><td class="type">number</td><td>read</td><td>real seconds since the last frame</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> t = <span class="n">0</span>
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
+  t = t + e.dt
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-stage"><h3><a class="hash" href="#ev-stage">#</a> <code>on("stage", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The game screen changed (main menu, hunt menu, loading, hunt ...).</p><p>Stages: <code>menu_main menu_hunt menu_options menu_more menu_help menu_about menu_shop loading hunt menu_privacy privacy_terms privacy_policy</code>.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>from</code></td><td class="type">string</td><td>read</td><td>the previous stage (game.stage names)</td></tr>
+<tr><td><code>to</code></td><td class="type">string</td><td>read</td><td>the new stage</td></tr>
+</table>
+</section>
+<section class="entry" id="ev-new_hunt"><h3><a class="hash" href="#ev-new_hunt">#</a> <code>on("new_hunt", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A hunt is being set up, before the game places its creatures.</p><p>Every creature handle of the previous hunt becomes invalid here. The game's own creatures then fire <code>spawn</code> before <code>hunt_start</code>.</p></div>
+</section>
+<section class="entry" id="ev-hunt_start"><h3><a class="hash" href="#ev-hunt_start">#</a> <code>on("hunt_start", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The first frame of a hunt (the hunter is on the map).</p><p>World setup goes here: spawn creatures, change rules, open your HUD.</p></div>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">for</span> i = <span class="n">1</span>, <span class="n">3</span> <span class="k">do</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;velociraptor&quot;</span>, <span class="n">2000</span> + i * <span class="n">300</span>) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-hunt_end"><h3><a class="hash" href="#ev-hunt_end">#</a> <code>on("hunt_end", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunt is over (back to the menus).</p></div>
+</section>
+<section class="entry" id="ev-spawn"><h3><a class="hash" href="#ev-spawn">#</a> <code>on("spawn", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A creature was added: by the game's hunt setup, a mod, or the world API.</p><p>Change its stats right away (scale, health, team) or give it data. During the game's hunt setup (before <code>hunt_start</code>) <code>world.spawn</code> returns nil; <code>c:kill()</code> / <code>c:remove()</code> inside this handler happen at the next frame.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the new creature</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;spawn&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature.species == <span class="s">&quot;trex&quot;</span> <span class="k">then</span> e.creature.scale = e.creature.scale * <span class="n">1.5</span> <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-shot"><h3><a class="hash" href="#ev-shot">#</a> <code>on("shot", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter fired.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>weapon</code></td><td class="type">integer</td><td>read</td><td>the weapon slot (0 = the first weapon of the hunt)</td></tr>
+</table>
+</section>
+<section class="entry" id="ev-hit"><h3><a class="hash" href="#ev-hit">#</a> <code>on("hit", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A shot of the hunter hit a creature.</p><p>Every creature has the game's own health (a T-Rex has 1024).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the creature hit</td></tr>
+<tr><td><code>weapon</code></td><td class="type">integer</td><td>read</td><td>the weapon slot</td></tr>
+<tr><td><code>damage</code></td><td class="type">number</td><td>read / write</td><td>the damage the game will apply; change it</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> no damage at all</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature.species == <span class="s">&quot;trex&quot;</span> <span class="k">then</span> e.damage = e.damage * <span class="n">0.5</span> <span class="k">end</span>  <span class="c">-- tougher T-Rex</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-creature_damage"><h3><a class="hash" href="#ev-creature_damage">#</a> <code>on("creature_damage", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A creature hurt another one (creature fights: world.fights).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the victim</td></tr>
+<tr><td><code>attacker</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the attacker</td></tr>
+<tr><td><code>damage</code></td><td class="type">number</td><td>read / write</td><td>the damage; change it</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> no damage</p>
+</section>
+<section class="entry" id="ev-kill"><h3><a class="hash" href="#ev-kill">#</a> <code>on("kill", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A creature died.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the dead creature (still valid: its body)</td></tr>
+<tr><td><code>killer</code></td><td class="type"><a href="api/world.html#creature">Creature</a>|nil</td><td>read</td><td>the creature that killed it, nil otherwise</td></tr>
+<tr><td><code>byHunter</code></td><td class="type">boolean</td><td>read</td><td>true when the hunter's shot killed it</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.byHunter <span class="k">then</span> kills = kills + <span class="n">1</span> <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-player_death"><h3><a class="hash" href="#ev-player_death">#</a> <code>on("player_death", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter is about to die.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>killer</code></td><td class="type"><a href="api/world.html#creature">Creature</a>|nil</td><td>read</td><td>the creature attacking him, nil for drowning / poisonous fog</td></tr>
+<tr><td><code>cause</code></td><td class="type">string</td><td>read</td><td>"creature" or "environment"</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> the hunter lives: the creature's attack misses; after drowning or fog his health is full again</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- three lives</span>
+<span class="k">local</span> lives = <span class="n">3</span>
+<span class="a">on</span>(<span class="s">&quot;player_death&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> lives &gt; <span class="n">0</span> <span class="k">then</span> lives = lives - <span class="n">1</span>; e.cancelled = <span class="k">true</span>; <span class="a">game</span>.message(lives .. <span class="s">&quot; lives left&quot;</span>) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-creature_ai"><h3><a class="hash" href="#ev-creature_ai">#</a> <code>on("creature_ai", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Every frame, for every creature, before its AI runs.</p><p>For per-frame control of particular creatures. This runs very often (hundreds of creatures x 60 frames), so return quickly for creatures you do not care about. To take a creature over for good, <code>c.ai = false</code> is cheaper.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the creature</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> its AI does not run this frame (you move and animate it: c:move, c:animate)</p>
+</section>
+<section class="entry" id="ev-creature_after_ai"><h3><a class="hash" href="#ev-creature_after_ai">#</a> <code>on("creature_after_ai", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Every frame, for every creature, after its AI (and the world API's fights / possession) ran.</p><p>Correct or hold what its AI did (positions, animations).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the creature</td></tr>
+</table>
+</section>
+<section class="entry" id="ev-key"><h3><a class="hash" href="#ev-key">#</a> <code>on("key", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A key went down or up (menus and hunts; not while the mod menu or the console is open).</p><p>F1, F9 and <code>`</code> are taken by the mod menu, reload and the console. <code>keys.bind</code> is the easy way to react to one key. Esc comes here first, then as the <code>back</code> event.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>read</td><td>the key name, e.g. "G", "Space", "F5" (see Keys)</td></tr>
+<tr><td><code>scancode</code></td><td class="type">integer</td><td>read</td><td>the SDL scancode</td></tr>
+<tr><td><code>down</code></td><td class="type">boolean</td><td>read</td><td>true when pressed, false when released</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> (key down) the game does not see the key</p>
+</section>
+<section class="entry" id="ev-back"><h3><a class="hash" href="#ev-back">#</a> <code>on("back", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Esc was pressed: the game's back key (menus: back; hunt: the menu opens, or closes when it is open).</p><p>Close your own window first, or give Esc a new job. Without a cancel the game does what it always does.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>menuOpen</code></td><td class="type">boolean</td><td>read</td><td>whether the hunt's menu is open</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> the game does not see it</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Esc closes the shop window before it opens the game&#x27;s menu</span>
+<span class="a">on</span>(<span class="s">&quot;back&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> shopOpen <span class="k">then</span>
+    shopOpen = <span class="k">false</span>
+    e.cancelled = <span class="k">true</span>
+  <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-draw"><h3><a class="hash" href="#ev-draw">#</a> <code>on("draw", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> Every frame while some mod listens, inside the UI frame.</p><p>The only place (besides ui.panel functions) where <code>draw.*</code> and <code>ui.window</code> work.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>width</code></td><td class="type">number</td><td>read</td><td>the window width in UI units</td></tr>
+<tr><td><code>height</code></td><td class="type">number</td><td>read</td><td>the window height</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="a">draw</span>.text(e.width / <span class="n">2</span>, <span class="n">20</span>, <span class="s">&quot;Wave &quot;</span> .. wave, <span class="s">&quot;yellow&quot;</span>, <span class="n">28</span>, <span class="s">&quot;center&quot;</span>)
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-notice"><h3><a class="hash" href="#ev-notice">#</a> <code>on("notice", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A creature notices the hunter: it sees him, smells him, or hears a noise he made.</p><p>Stealth mods start here. The strength of each sense per creature is <code>c.sight</code>, <code>c.smell</code>, <code>c.hearing</code>.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the creature</td></tr>
+<tr><td><code>sense</code></td><td class="type">string</td><td>read</td><td>"sight", "smell" or "hearing"</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> it does not notice him (this time)</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- raptors are blind: only smell and hearing give the hunter away</span>
+<span class="a">on</span>(<span class="s">&quot;notice&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature.species == <span class="s">&quot;velociraptor&quot;</span> <span class="k">and</span> e.sense == <span class="s">&quot;sight&quot;</span> <span class="k">then</span> e.cancelled = <span class="k">true</span> <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-noise"><h3><a class="hash" href="#ev-noise">#</a> <code>on("noise", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter made a noise creatures can hear (a shot).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td>read</td><td>where</td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>radius</code></td><td class="type">number</td><td>read / write</td><td>how far it carries; change it</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> nobody hears it</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;noise&quot;</span>, <span class="k">function</span>(e) e.radius = e.radius * <span class="n">0.3</span> <span class="k">end</span>)  <span class="c">-- silencers for everyone</span></code></pre>
+</section>
+<section class="entry" id="ev-trophy"><h3><a class="hash" href="#ev-trophy">#</a> <code>on("trophy", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter took a trophy (the drop ship picks the creature up).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>creature</code></td><td class="type"><a href="api/world.html#creature">Creature</a></td><td>read</td><td>the creature</td></tr>
+<tr><td><code>points</code></td><td class="type">integer</td><td>read / write</td><td>points (= credits) it gives; change them</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;trophy&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature.scale &gt; <span class="n">1.2</span> <span class="k">then</span> e.points = e.points * <span class="n">2</span> <span class="k">end</span>  <span class="c">-- big ones pay double</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-call"><h3><a class="hash" href="#ev-call">#</a> <code>on("call", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter used the call (decoy).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type">string</td><td>read</td><td>the species the call imitates</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> no call</p>
+</section>
+<section class="entry" id="ev-weapon_change"><h3><a class="hash" href="#ev-weapon_change">#</a> <code>on("weapon_change", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter changes weapons.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>from</code></td><td class="type">integer</td><td>read</td><td>the slot in hand (-1 = none)</td></tr>
+<tr><td><code>to</code></td><td class="type">integer</td><td>read</td><td>the slot he takes</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> he keeps what he has</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- pistols only</span>
+<span class="a">on</span>(<span class="s">&quot;weapon_change&quot;</span>, <span class="k">function</span>(e) <span class="k">if</span> e.to ~= <span class="n">0</span> <span class="k">then</span> e.cancelled = <span class="k">true</span> <span class="k">end</span> <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ev-player_damage"><h3><a class="hash" href="#ev-player_damage">#</a> <code>on("player_damage", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The hunter loses health to poisonous fog or drowning (every frame it goes on).</p><p>Creatures' attacks do not hurt gradually: they kill (see <code>player_death</code>).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>amount</code></td><td class="type">number</td><td>read / write</td><td>health lost this frame; change it</td></tr>
+<tr><td><code>cause</code></td><td class="type">string</td><td>read</td><td>"fog" or "drowning"</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> no damage this frame</p>
+</section>
+<section class="entry" id="ev-mouse"><h3><a class="hash" href="#ev-mouse">#</a> <code>on("mouse", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A mouse button went down or up, or the wheel turned (not while the mod menu or the console is open).</p><p>In a hunt the left button fires and the right one holds the binoculars.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>button</code></td><td class="type">string</td><td>read</td><td>"left", "right", "middle", "x1", "x2" or "wheel"</td></tr>
+<tr><td><code>down</code></td><td class="type">boolean</td><td>read</td><td>pressed (buttons)</td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>wheel</code></td><td class="type">number</td><td>read</td><td>wheel steps (+ away from you)</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> (press / wheel) the game does not see it</p>
+</section>
+<section class="entry" id="ev-net_joined"><h3><a class="hash" href="#ev-net_joined">#</a> <code>on("net_joined", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A player joined the session (see Multiplayer).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td>read</td><td>their id</td></tr>
+<tr><td><code>playerName</code></td><td class="type">string</td><td>read</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ev-net_left"><h3><a class="hash" href="#ev-net_left">#</a> <code>on("net_left", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A player left the session.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td>read</td><td></td></tr>
+<tr><td><code>reason</code></td><td class="type">string</td><td>read</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ev-net_message"><h3><a class="hash" href="#ev-net_message">#</a> <code>on("net_message", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A message from another game arrived (every topic; net.on(topic, fn) for one).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>from</code></td><td class="type">integer</td><td>read</td><td>the sender's id</td></tr>
+<tr><td><code>topic</code></td><td class="type">string</td><td>read</td><td></td></tr>
+<tr><td><code>data</code></td><td class="type">any</td><td>read</td><td>string, number, boolean or table</td></tr>
+<tr><td><code>reliable</code></td><td class="type">boolean</td><td>read</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ev-net_consent"><h3><a class="hash" href="#ev-net_consent">#</a> <code>on("net_consent", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> The player answered a mod's net.request, or changed a permission in the Network tab.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>mod</code></td><td class="type">string</td><td>read</td><td>the mod's id</td></tr>
+<tr><td><code>allowed</code></td><td class="type">boolean</td><td>read</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ev-setting"><h3><a class="hash" href="#ev-setting">#</a> <code>on("setting", function(e) ... end)</code></h3>
+<div class="desc"><p><b>When:</b> A player changed a setting of some mod in the mod menu.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>mod</code></td><td class="type">string</td><td>read</td><td>the mod's id</td></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>read</td><td>the setting</td></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td>read</td><td>its new value</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "";</script><script src="search-index.js"></script><script src="site.js"></script>
+</body></html>

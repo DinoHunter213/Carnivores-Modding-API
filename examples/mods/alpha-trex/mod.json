@@ -1,0 +1,9 @@
+{
+  "name": "Alpha T-Rex",
+  "version": "1.0",
+  "author": "Carnivores PC port examples",
+  "description": "A new hunt species: a bigger, tougher T-Rex with its own licence, score and menu entry. Reuses the game's tirex.cat (model, animations, sounds) and the T-Rex AI.",
+  "games": [
+    "dinohunter"
+  ]
+}

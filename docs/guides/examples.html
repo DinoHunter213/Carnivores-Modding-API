@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html" class="current">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="examples">Examples</h1>
+<p>Eight complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code> folder:
+copy one into your <code>mods</code> folder to try it, then change it. Every one of them is tested in the game, and all eight
+run in both games (<code>"games": ["dinohunter", "iceage"]</code> in their mod.json): Survival Waves, Boss Rex, Pet Raptor and
+Dino Arena pick their creatures with <code>game.id()</code> (Ice Age: wolves, a boss mammoth, a pet wolf, its animals in the
+arena). The content-pack examples (<code>alpha-trex</code>, <code>raptor-fjords</code>, <code>elephant-gun</code>, <code>cheap-hunting</code>,
+<a href="content.html">Content packs</a>) are Dinosaur Hunter's.</p>
+<table>
+<thead>
+<tr>
+<th>Mod</th>
+<th>Keys</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#creature-labels">Creature Labels</a></td>
+<td></td>
+<td>the <code>draw</code> event, <code>world.creatures</code>, <code>c:screen()</code>, settings</td>
+</tr>
+<tr>
+<td><a href="#survival-waves">Survival Waves</a></td>
+<td></td>
+<td>timers, spawning around the hunter, lives with <code>player_death</code>, saved data</td>
+</tr>
+<tr>
+<td><a href="#boss-rex">Boss Rex</a></td>
+<td>B</td>
+<td>per-creature data, changing damage in <code>hit</code>, phases, a boss health bar</td>
+</tr>
+<tr>
+<td><a href="#admin-menu">Admin Menu</a></td>
+<td>F1</td>
+<td>a mod menu tab: combo boxes, sliders, checkboxes, a live table, camera, possession</td>
+</tr>
+<tr>
+<td><a href="#perk-shop">Perk Shop</a></td>
+<td>P</td>
+<td>an interactive window with <code>ui.cursor</code>, points saved between sessions, a HUD radar</td>
+</tr>
+<tr>
+<td><a href="#pet-raptor">Pet Raptor</a></td>
+<td>K</td>
+<td>a creature driven entirely by the script (<code>c.ai = false</code>)</td>
+</tr>
+<tr>
+<td><a href="#dino-arena">Dino Arena</a></td>
+<td>F7, F1</td>
+<td>a whole game mode: team fights, pens, tints, a shrinking zone, hazards, kill cam, bets, tournaments, statistics</td>
+</tr>
+<tr>
+<td><a href="#clean-hud">Clean HUD</a></td>
+<td>H, Esc</td>
+<td>the game's own HUD: <code>hud.hide</code>, <code>hud.offset</code>, <code>hud.scale</code>, <code>player.ammo</code>, the <code>back</code> event</td>
+</tr>
+</tbody>
+</table>
+<h2 id="creature-labels">Creature Labels</h2>
+<p>A name, distance and health bar over every creature near the hunter, with three settings in the mod menu.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Creature Labels: a name and a health bar over every creature near the hunter.</span>
+<span class="c">-- Shows: the draw event, world.creatures with a filter, c:screen(), draw.text / draw.bar, settings.</span>
+
+<span class="a">mod</span>.setting(<span class="s">&quot;enabled&quot;</span>, <span class="k">true</span>, { label = <span class="s">&quot;Show labels&quot;</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;range&quot;</span>, <span class="n">6000</span>, { label = <span class="s">&quot;Range&quot;</span>, min = <span class="n">1000</span>, max = <span class="n">20000</span>, help = <span class="s">&quot;How far away creatures get a label&quot;</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;dead&quot;</span>, <span class="k">false</span>, { label = <span class="s">&quot;Label dead bodies too&quot;</span> })
+
+<span class="k">local</span> <span class="k">function</span> healthColor(f)
+  <span class="k">if</span> f &gt; <span class="n">0.6</span> <span class="k">then</span> <span class="k">return</span> <span class="s">&quot;#5fd35f&quot;</span> <span class="k">elseif</span> f &gt; <span class="n">0.3</span> <span class="k">then</span> <span class="k">return</span> <span class="s">&quot;#f0c040&quot;</span> <span class="k">else</span> <span class="k">return</span> <span class="s">&quot;#e04a3a&quot;</span> <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> (<span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">mod</span>.settings.enabled) <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> filter = { radius = <span class="a">mod</span>.settings.range, all = <span class="a">mod</span>.settings.dead }
+  <span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">world</span>.creatures(filter)) <span class="k">do</span>
+    <span class="k">local</span> sx, sy = c:screen()
+    <span class="k">if</span> sx <span class="k">then</span>
+      <span class="k">local</span> f = c.alive <span class="k">and</span> c.health / c.maxHealth <span class="k">or</span> <span class="n">0</span>
+      <span class="k">local</span> label = c.alive <span class="k">and</span> string.format(<span class="s">&quot;%s  %dm&quot;</span>, c.name, math.floor(c.distance / <span class="n">128</span>)) <span class="k">or</span> (c.name .. <span class="s">&quot; (dead)&quot;</span>)
+      <span class="a">draw</span>.text(sx, sy - <span class="n">26</span>, label, c.alive <span class="k">and</span> <span class="s">&quot;white&quot;</span> <span class="k">or</span> <span class="s">&quot;gray&quot;</span>, <span class="n">18</span>, <span class="s">&quot;center&quot;</span>)
+      <span class="k">if</span> c.alive <span class="k">then</span> <span class="a">draw</span>.bar(sx - <span class="n">40</span>, sy - <span class="n">6</span>, <span class="n">80</span>, <span class="n">7</span>, f, healthColor(f)) <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="survival-waves">Survival Waves</h2>
+<p>Waves of predators that grow every round, three lives, the best wave saved. The settings choose the attackers and the
+pace; the attackers are each game's predators (raptors and the Allosaurus, or wolves, hyaenodons, smilodons and
+titanis birds in Ice Age).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Survival Waves: every round sends more predators at the hunter; survive as long as you can.</span>
+<span class="c">-- Shows: timers, spawning around the player, player_death (lives), kill counting, saved data, a HUD,</span>
+<span class="c">-- one mod for both games (game.id() picks the attackers).</span>
+
+<span class="c">-- the predators of each game (&quot;games&quot; in mod.json lists both) and how far away a wave starts (Ice Age&#x27;s smilodon</span>
+<span class="c">-- runs off from a hunter farther than about 36 m, so its waves start closer)</span>
+<span class="k">local</span> ATTACKERS = {
+  dinohunter = { <span class="s">&quot;velociraptor&quot;</span>, <span class="s">&quot;utahraptor&quot;</span>, <span class="s">&quot;troodon&quot;</span>, <span class="s">&quot;allosaurus&quot;</span> },
+  iceage = { <span class="s">&quot;wolf&quot;</span>, <span class="s">&quot;hyaenodon&quot;</span>, <span class="s">&quot;smilodon&quot;</span>, <span class="s">&quot;titanis&quot;</span> },
+}
+<span class="k">local</span> START = { dinohunter = <span class="n">3500</span>, iceage = <span class="n">2500</span> }
+<span class="k">local</span> attackers = ATTACKERS[<span class="a">game</span>.id()]
+
+<span class="a">mod</span>.setting(<span class="s">&quot;interval&quot;</span>, <span class="n">45</span>, { label = <span class="s">&quot;Seconds between waves&quot;</span>, min = <span class="n">15</span>, max = <span class="n">120</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;lives&quot;</span>, <span class="n">3</span>, { label = <span class="s">&quot;Lives&quot;</span>, min = <span class="n">1</span>, max = <span class="n">9</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;species&quot;</span>, attackers[<span class="n">1</span>], { label = <span class="s">&quot;Attackers&quot;</span>, options = attackers })
+
+<span class="k">local</span> save = <span class="a">mod</span>.load() <span class="k">or</span> { best = <span class="n">0</span> }
+<span class="k">local</span> wave, lives, alive, nextWave, running = <span class="n">0</span>, <span class="n">0</span>, {}, <span class="n">0</span>, <span class="k">false</span>
+
+<span class="k">local</span> <span class="k">function</span> spawnWave()
+  wave = wave + <span class="n">1</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">local</span> count = <span class="n">2</span> + wave
+  <span class="k">for</span> i = <span class="n">1</span>, count <span class="k">do</span>
+    <span class="k">local</span> angle = (i / count) * <span class="n">360</span> + math.random(-<span class="n">15</span>, <span class="n">15</span>)
+    <span class="k">local</span> dx, dz = math.forward(angle)
+    <span class="k">local</span> distance = START[<span class="a">game</span>.id()] + math.random(<span class="n">0</span>, <span class="n">1500</span>)
+    <span class="k">local</span> c = <span class="a">world</span>.spawn(<span class="a">mod</span>.settings.species, x + dx * distance, z + dz * distance)
+    <span class="k">if</span> c <span class="k">then</span>
+      c:alert()                      <span class="c">-- they know where you are</span>
+      alive[#alive + <span class="n">1</span>] = c
+    <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="a">game</span>.message(<span class="s">&quot;Wave &quot;</span> .. wave .. <span class="s">&quot;: &quot;</span> .. count .. <span class="s">&quot; attackers!&quot;</span>, <span class="n">4</span>, <span class="s">&quot;orange&quot;</span>)
+  <span class="k">if</span> wave &gt; save.best <span class="k">then</span>
+    save.best = wave
+    <span class="a">mod</span>.save(save)
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  wave, lives, alive, running = <span class="n">0</span>, <span class="a">mod</span>.settings.lives, {}, <span class="k">true</span>
+  nextWave = <span class="a">timer</span>.now() + <span class="n">10</span>
+  <span class="a">game</span>.message(<span class="s">&quot;Survival: first wave in 10 seconds&quot;</span>, <span class="n">5</span>)
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hunt_end&quot;</span>, <span class="k">function</span>() running = <span class="k">false</span> <span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> running <span class="k">or</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">or</span> <span class="a">game</span>.paused() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">for</span> i = #alive, <span class="n">1</span>, -<span class="n">1</span> <span class="k">do</span>
+    <span class="k">if</span> <span class="k">not</span> alive[i].valid <span class="k">or</span> <span class="k">not</span> alive[i].alive <span class="k">then</span> table.remove(alive, i) <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="k">if</span> <span class="a">timer</span>.now() &gt;= nextWave <span class="k">then</span>
+    spawnWave()
+    nextWave = <span class="a">timer</span>.now() + <span class="a">mod</span>.settings.interval
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;player_death&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> running <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  lives = lives - <span class="n">1</span>
+  <span class="k">if</span> lives &gt; <span class="n">0</span> <span class="k">then</span>
+    e.cancelled = <span class="k">true</span>
+    <span class="a">game</span>.message(lives .. (lives == <span class="n">1</span> <span class="k">and</span> <span class="s">&quot; life&quot;</span> <span class="k">or</span> <span class="s">&quot; lives&quot;</span>) .. <span class="s">&quot; left!&quot;</span>, <span class="n">4</span>, <span class="s">&quot;red&quot;</span>)
+    <span class="k">if</span> e.killer <span class="k">then</span> e.killer:kill() <span class="k">end</span>       <span class="c">-- the attacker pays for it</span>
+  <span class="k">else</span>
+    <span class="a">game</span>.message(<span class="s">&quot;Game over at wave &quot;</span> .. wave .. <span class="s">&quot; (best: &quot;</span> .. save.best .. <span class="s">&quot;)&quot;</span>, <span class="n">8</span>, <span class="s">&quot;red&quot;</span>)
+    running = <span class="k">false</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> running <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> left = math.max(<span class="n">0</span>, math.ceil(nextWave - <span class="a">timer</span>.now()))
+  <span class="a">draw</span>.fillRect(e.width / <span class="n">2</span> - <span class="n">170</span>, <span class="n">8</span>, <span class="n">340</span>, <span class="n">34</span>, <span class="s">&quot;#00000088&quot;</span>, <span class="n">6</span>)
+  <span class="a">draw</span>.text(e.width / <span class="n">2</span>, <span class="n">13</span>, string.format(<span class="s">&quot;Wave %d   |   %d left   |   next in %ds   |   lives %d&quot;</span>, wave, #alive, left, lives),
+            <span class="s">&quot;white&quot;</span>, <span class="n">20</span>, <span class="s">&quot;center&quot;</span>)
+<span class="k">end</span>)
+
+<span class="a">ui</span>.panel(<span class="s">&quot;Survival&quot;</span>, <span class="k">function</span>()
+  <span class="a">ui</span>.text(<span class="s">&quot;Best wave:&quot;</span>, save.best)
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Reset best&quot;</span>) <span class="k">then</span> save.best = <span class="n">0</span>; <span class="a">mod</span>.save(save) <span class="k">end</span>
+  <span class="k">if</span> running <span class="k">and</span> <span class="a">ui</span>.button(<span class="s">&quot;Next wave now&quot;</span>) <span class="k">then</span> nextWave = <span class="a">timer</span>.now() <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="boss-rex">Boss Rex</h2>
+<p>Press <strong>B</strong> in a hunt: a giant T-Rex with its own health bar. Below half health it grows, roars and calls raptors. In
+Ice Age the boss is a giant mammoth that calls wolves.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Boss Rex: a giant T-Rex with a boss health bar, an enraged second phase and raptor helpers.</span>
+<span class="c">-- In Ice Age (game.id() == &quot;iceage&quot;) the boss is a giant mammoth with wolves at its side.</span>
+<span class="c">-- Shows: per-creature data (c.data), the hit event changing damage, creature fields, sounds, a top-of-screen HUD,</span>
+<span class="c">-- one mod for both games.</span>
+
+<span class="k">local</span> BOSSES = {
+  <span class="c">-- health: about six of its kind (the game&#x27;s T-Rex has 1024, a mammoth 16); distance: where it appears (a mammoth</span>
+  <span class="c">-- charges only within about 30 m, so it comes closer)</span>
+  dinohunter = { species = <span class="s">&quot;trex&quot;</span>, helper = <span class="s">&quot;velociraptor&quot;</span>, health = <span class="n">6000</span>, distance = <span class="n">6000</span>, name = <span class="s">&quot;BOSS REX&quot;</span>,
+                 title = <span class="s">&quot;the Boss Rex&quot;</span>, Title = <span class="s">&quot;The Boss Rex&quot;</span> },
+  iceage = { species = <span class="s">&quot;mammoth&quot;</span>, helper = <span class="s">&quot;wolf&quot;</span>, health = <span class="n">100</span>, distance = <span class="n">3500</span>, name = <span class="s">&quot;BOSS MAMMOTH&quot;</span>,
+             title = <span class="s">&quot;the Boss Mammoth&quot;</span>, Title = <span class="s">&quot;The Boss Mammoth&quot;</span> },
+}
+<span class="k">local</span> B = BOSSES[<span class="a">game</span>.id()]
+<span class="k">local</span> boss = <span class="k">nil</span>
+
+<span class="k">local</span> <span class="k">function</span> spawnBoss()
+  <span class="k">if</span> boss <span class="k">and</span> boss.valid <span class="k">and</span> boss.alive <span class="k">then</span>
+    <span class="a">game</span>.message(<span class="s">&quot;The boss is already hunting you&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+  boss = <span class="a">world</span>.spawnNear(B.species, B.distance)
+  <span class="k">if</span> <span class="k">not</span> boss <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  boss.scale = boss.scale * <span class="n">1.8</span>
+  boss.health = B.health
+  boss.data.maxHealth = B.health
+  boss.data.phase = <span class="n">1</span>
+  boss:alert(<span class="n">60</span>)
+  <span class="a">game</span>.message(B.Title .. <span class="s">&quot; is coming...&quot;</span>, <span class="n">5</span>, <span class="s">&quot;red&quot;</span>)
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;B&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> spawnBoss() <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature ~= boss <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  e.damage = e.damage * <span class="n">0.75</span>                         <span class="c">-- thick skin</span>
+  <span class="k">local</span> after = boss.health - e.damage
+  <span class="k">if</span> boss.data.phase == <span class="n">1</span> <span class="k">and</span> after &lt; boss.data.maxHealth / <span class="n">2</span> <span class="k">then</span>
+    boss.data.phase = <span class="n">2</span>
+    boss.scale = boss.scale * <span class="n">1.15</span>
+    <span class="a">game</span>.message(B.Title .. <span class="s">&quot; is ENRAGED!&quot;</span>, <span class="n">5</span>, <span class="s">&quot;red&quot;</span>)
+    boss:<span class="a">sound</span>(<span class="n">0</span>, <span class="n">1</span>)                                 <span class="c">-- its first sound (a roar for most species)</span>
+    <span class="k">for</span> i = <span class="n">1</span>, <span class="n">3</span> <span class="k">do</span>
+      <span class="k">local</span> helper = <span class="a">world</span>.spawn(B.helper, boss.x + math.random(-<span class="n">800</span>, <span class="n">800</span>), boss.z + math.random(-<span class="n">800</span>, <span class="n">800</span>))
+      <span class="k">if</span> helper <span class="k">then</span> helper:alert() <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.creature == boss <span class="k">then</span>
+    <span class="a">game</span>.message(<span class="s">&quot;You killed &quot;</span> .. B.title .. <span class="s">&quot;!&quot;</span>, <span class="n">8</span>, <span class="s">&quot;yellow&quot;</span>)
+    boss = <span class="k">nil</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> (boss <span class="k">and</span> boss.valid <span class="k">and</span> boss.alive) <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> w = e.width * <span class="n">0.5</span>
+  <span class="k">local</span> x = (e.width - w) / <span class="n">2</span>
+  <span class="k">local</span> y = e.height * <span class="n">0.1</span>                            <span class="c">-- below other mods&#x27; top-of-screen lines</span>
+  <span class="a">draw</span>.text(e.width / <span class="n">2</span>, y, boss.data.phase == <span class="n">2</span> <span class="k">and</span> B.name .. <span class="s">&quot;  (enraged)&quot;</span> <span class="k">or</span> B.name, <span class="s">&quot;white&quot;</span>, <span class="n">22</span>, <span class="s">&quot;center&quot;</span>)
+  <span class="a">draw</span>.bar(x, y + <span class="n">30</span>, w, <span class="n">16</span>, boss.health / boss.data.maxHealth, boss.data.phase == <span class="n">2</span> <span class="k">and</span> <span class="s">&quot;#ff3020&quot;</span> <span class="k">or</span> <span class="s">&quot;#d06020&quot;</span>, <span class="s">&quot;#000000aa&quot;</span>)
+  <span class="a">draw</span>.text(e.width / <span class="n">2</span>, y + <span class="n">50</span>, math.floor(boss.distance / <span class="n">128</span>) .. <span class="s">&quot; m away&quot;</span>, <span class="s">&quot;#dddddd&quot;</span>, <span class="n">16</span>, <span class="s">&quot;center&quot;</span>)
+<span class="k">end</span>)
+</code></pre>
+<h2 id="admin-menu">Admin Menu</h2>
+<p>A tab in the mod menu (<strong>F1</strong>) with world tools: spawn any species, god mode, frozen world, creature fights, and a
+table of every creature with buttons to watch it or drive it.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Admin Menu: a tab in the mod menu (F1) with world tools and a live creature table.</span>
+<span class="c">-- Shows: ui.panel, combo / sliders / checkboxes / tables / collapsing headers, the world API, camera and possession.</span>
+
+<span class="k">local</span> speciesList = <span class="a">world</span>.species()
+<span class="k">local</span> names = {}
+<span class="k">for</span> i, s <span class="k">in</span> ipairs(speciesList) <span class="k">do</span> names[i] = s.name <span class="k">end</span>
+<span class="k">local</span> chosen, distance, count, team = <span class="n">1</span>, <span class="n">2000</span>, <span class="n">1</span>, <span class="n">0</span>
+
+<span class="a">ui</span>.panel(<span class="s">&quot;Admin&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span>
+    <span class="a">ui</span>.textDisabled(<span class="s">&quot;Start a hunt to use the world tools.&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  <span class="a">ui</span>.heading(<span class="s">&quot;Spawn&quot;</span>)
+  chosen = <span class="a">ui</span>.combo(<span class="s">&quot;Species&quot;</span>, chosen, names)
+  distance = <span class="a">ui</span>.slider(<span class="s">&quot;Distance&quot;</span>, distance, <span class="n">500</span>, <span class="n">8000</span>, <span class="s">&quot;%.0f&quot;</span>)
+  count = <span class="a">ui</span>.sliderInt(<span class="s">&quot;How many&quot;</span>, count, <span class="n">1</span>, <span class="n">20</span>)
+  team = <span class="a">ui</span>.sliderInt(<span class="s">&quot;Team (fights)&quot;</span>, team, <span class="n">0</span>, <span class="n">4</span>)
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Spawn&quot;</span>) <span class="k">then</span>
+    <span class="k">for</span> i = <span class="n">1</span>, count <span class="k">do</span>
+      <span class="k">local</span> c = <span class="a">world</span>.spawnNear(speciesList[chosen].id, distance + (i - <span class="n">1</span>) * <span class="n">300</span>)
+      <span class="k">if</span> c <span class="k">and</span> team &gt; <span class="n">0</span> <span class="k">then</span> c.team = team <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="a">ui</span>.heading(<span class="s">&quot;World&quot;</span>)
+  <span class="k">local</span> god, changed = <span class="a">ui</span>.checkbox(<span class="s">&quot;God mode&quot;</span>, <span class="a">world</span>.god())
+  <span class="k">if</span> changed <span class="k">then</span> <span class="a">world</span>.god(god) <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">local</span> inv; inv, changed = <span class="a">ui</span>.checkbox(<span class="s">&quot;Invisible&quot;</span>, <span class="a">world</span>.invisible())
+  <span class="k">if</span> changed <span class="k">then</span> <span class="a">world</span>.invisible(inv) <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">local</span> frozen; frozen, changed = <span class="a">ui</span>.checkbox(<span class="s">&quot;Frozen&quot;</span>, <span class="a">world</span>.frozen())
+  <span class="k">if</span> changed <span class="k">then</span> <span class="a">world</span>.frozen(frozen) <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">local</span> fights; fights, changed = <span class="a">ui</span>.checkbox(<span class="s">&quot;Creature fights&quot;</span>, <span class="a">world</span>.fights())
+  <span class="k">if</span> changed <span class="k">then</span> <span class="a">world</span>.fights(fights) <span class="k">end</span>
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Kill all&quot;</span>) <span class="k">then</span> <span class="a">world</span>.killAll() <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Remove all&quot;</span>) <span class="k">then</span> <span class="a">world</span>.removeAll() <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Clear bodies&quot;</span>) <span class="k">then</span> <span class="a">world</span>.clearBodies() <span class="k">end</span>
+  <span class="k">if</span> <span class="a">camera</span>.following() <span class="k">or</span> <span class="a">world</span>.possessed() <span class="k">then</span>
+    <span class="a">ui</span>.sameLine()
+    <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Back to the hunter&quot;</span>) <span class="k">then</span> <span class="a">camera</span>.follow(<span class="k">nil</span>); <span class="a">world</span>.unpossess() <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="k">if</span> <span class="a">ui</span>.collapsing(<span class="s">&quot;Creatures (&quot;</span> .. <span class="a">world</span>.count() .. <span class="s">&quot; alive)&quot;</span>, <span class="k">true</span>) <span class="k">then</span>
+    <span class="a">ui</span>.table(<span class="s">&quot;creatures&quot;</span>, <span class="n">6</span>, <span class="k">function</span>()
+      <span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">world</span>.creatures({ radius = <span class="n">20000</span> })) <span class="k">do</span>
+        <span class="a">ui</span>.id(c.id, <span class="k">function</span>()
+          <span class="a">ui</span>.nextRow(); <span class="a">ui</span>.text(c.name)
+          <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.text(math.floor(c.distance / <span class="n">128</span>) .. <span class="s">&quot; m&quot;</span>)
+          <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.progress(c.health / c.maxHealth, tostring(math.floor(c.health)))
+          <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.text(c.team)
+          <span class="a">ui</span>.nextColumn(); <span class="k">if</span> <span class="a">ui</span>.smallButton(<span class="s">&quot;Watch&quot;</span>) <span class="k">then</span> <span class="a">camera</span>.follow(c, <span class="n">1800</span>) <span class="k">end</span>
+          <span class="a">ui</span>.nextColumn(); <span class="k">if</span> <span class="a">ui</span>.smallButton(<span class="s">&quot;Drive&quot;</span>) <span class="k">then</span> c:possess(); <span class="a">camera</span>.follow(c) <span class="k">end</span>
+        <span class="k">end</span>)
+      <span class="k">end</span>
+    <span class="k">end</span>, { <span class="s">&quot;Species&quot;</span>, <span class="s">&quot;Distance&quot;</span>, <span class="s">&quot;Health&quot;</span>, <span class="s">&quot;Team&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> })
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="perk-shop">Perk Shop</h2>
+<p>Kills earn points (kept between sessions); <strong>P</strong> opens a shop window. The mouse cursor shows while it is open.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Perk Shop: points for kills, a shop window (press P) to buy perks. Points are saved between sessions.</span>
+<span class="c">-- Shows: an interactive ui.window with ui.cursor, saved data, the hit and player_death events, a HUD radar.</span>
+
+<span class="k">local</span> data = <span class="a">mod</span>.load() <span class="k">or</span> { points = <span class="n">0</span> }
+<span class="k">local</span> perks = { radar = <span class="k">false</span>, heavy = <span class="k">false</span>, life = <span class="k">false</span> }
+<span class="k">local</span> shopOpen = <span class="k">false</span>
+
+<span class="k">local</span> catalog = {
+  { id = <span class="s">&quot;radar&quot;</span>, name = <span class="s">&quot;Radar&quot;</span>, cost = <span class="n">50</span>, text = <span class="s">&quot;An arrow to the nearest creature&quot;</span> },
+  { id = <span class="s">&quot;heavy&quot;</span>, name = <span class="s">&quot;Heavy rounds&quot;</span>, cost = <span class="n">120</span>, text = <span class="s">&quot;Your shots deal 50% more damage&quot;</span> },
+  { id = <span class="s">&quot;life&quot;</span>, name = <span class="s">&quot;Second life&quot;</span>, cost = <span class="n">200</span>, text = <span class="s">&quot;Survive one deadly attack&quot;</span> },
+}
+
+<span class="k">local</span> <span class="k">function</span> setShop(open)
+  shopOpen = open
+  <span class="a">ui</span>.cursor(open)                       <span class="c">-- the mouse cursor shows while the shop is open</span>
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;P&quot;</span>, <span class="k">function</span>() <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> setShop(<span class="k">not</span> shopOpen) <span class="k">end</span> <span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;hunt_end&quot;</span>, <span class="k">function</span>() setShop(<span class="k">false</span>); perks = { radar = <span class="k">false</span>, heavy = <span class="k">false</span>, life = <span class="k">false</span> } <span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.byHunter <span class="k">then</span>
+    <span class="k">local</span> reward = e.creature.predator <span class="k">and</span> <span class="n">40</span> <span class="k">or</span> <span class="n">15</span>
+    data.points = data.points + reward
+    <span class="a">mod</span>.save(data)
+    <span class="a">game</span>.message(<span class="s">&quot;+&quot;</span> .. reward .. <span class="s">&quot; points&quot;</span>, <span class="n">2</span>, <span class="s">&quot;yellow&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> perks.heavy <span class="k">then</span> e.damage = e.damage * <span class="n">1.5</span> <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;player_death&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> perks.life <span class="k">then</span>
+    perks.life = <span class="k">false</span>
+    e.cancelled = <span class="k">true</span>
+    <span class="a">game</span>.message(<span class="s">&quot;Second life used!&quot;</span>, <span class="n">4</span>, <span class="s">&quot;orange&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="a">draw</span>.text(e.width - <span class="n">20</span>, <span class="n">20</span>, data.points .. <span class="s">&quot; points  (P: shop)&quot;</span>, <span class="s">&quot;yellow&quot;</span>, <span class="n">20</span>, <span class="s">&quot;right&quot;</span>)
+
+  <span class="k">if</span> perks.radar <span class="k">then</span>
+    <span class="k">local</span> target = <span class="a">world</span>.nearest()
+    <span class="k">if</span> target <span class="k">then</span>
+      <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+      <span class="k">local</span> turn = math.angleDiff(<span class="a">player</span>.yaw(), math.yaw(x, z, target.x, target.z))
+      <span class="k">local</span> cx, cy, r = e.width / <span class="n">2</span>, e.height - <span class="n">90</span>, <span class="n">34</span>
+      <span class="k">local</span> dx, dz = math.forward(turn)
+      <span class="a">draw</span>.circle(cx, cy, r, <span class="s">&quot;#ffffff66&quot;</span>, <span class="n">2</span>)
+      <span class="a">draw</span>.line(cx, cy, cx + dx * r, cy + dz * r, <span class="s">&quot;#ffd040&quot;</span>, <span class="n">3</span>)
+      <span class="a">draw</span>.text(cx, cy + r + <span class="n">4</span>, target.name .. <span class="s">&quot;  &quot;</span> .. math.floor(target.distance / <span class="n">128</span>) .. <span class="s">&quot; m&quot;</span>, <span class="s">&quot;white&quot;</span>, <span class="n">16</span>, <span class="s">&quot;center&quot;</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="k">if</span> shopOpen <span class="k">then</span>
+    shopOpen = <span class="a">ui</span>.window(<span class="s">&quot;Perk shop&quot;</span>, <span class="k">function</span>()
+      <span class="a">ui</span>.text(<span class="s">&quot;Points:&quot;</span>, data.points)
+      <span class="a">ui</span>.separator()
+      <span class="k">for</span> _, item <span class="k">in</span> ipairs(catalog) <span class="k">do</span>
+        <span class="a">ui</span>.id(item.id, <span class="k">function</span>()
+          <span class="a">ui</span>.text(item.name .. <span class="s">&quot;  (&quot;</span> .. item.cost .. <span class="s">&quot;)&quot;</span>)
+          <span class="a">ui</span>.textDisabled(item.text)
+          <span class="k">if</span> perks[item.id] <span class="k">then</span>
+            <span class="a">ui</span>.textColored(<span class="s">&quot;green&quot;</span>, <span class="s">&quot;bought&quot;</span>)
+          <span class="k">elseif</span> <span class="a">ui</span>.button(<span class="s">&quot;Buy&quot;</span>) <span class="k">then</span>
+            <span class="k">if</span> data.points &gt;= item.cost <span class="k">then</span>
+              data.points = data.points - item.cost
+              perks[item.id] = <span class="k">true</span>
+              <span class="a">mod</span>.save(data)
+            <span class="k">else</span>
+              <span class="a">game</span>.message(<span class="s">&quot;Not enough points&quot;</span>, <span class="n">2</span>, <span class="s">&quot;red&quot;</span>)
+            <span class="k">end</span>
+          <span class="k">end</span>
+          <span class="a">ui</span>.spacing()
+        <span class="k">end</span>)
+      <span class="k">end</span>
+    <span class="k">end</span>, { x = e.width / <span class="n">2</span> - <span class="n">170</span>, y = <span class="n">120</span>, w = <span class="n">340</span>, h = <span class="n">330</span>, closable = <span class="k">true</span> })
+    <span class="k">if</span> <span class="k">not</span> shopOpen <span class="k">then</span> setShop(<span class="k">false</span>) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="pet-raptor">Pet Raptor</h2>
+<p>Press <strong>K</strong>: a Velociraptor (in Ice Age a wolf) that follows you. Its AI is switched off; the script turns, moves and
+animates it, with the animation numbers of the <a href="../api/world.html#species">species tables</a>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Pet Raptor: a Velociraptor (Ice Age: a wolf) whose AI is switched off; the script makes it follow the hunter.</span>
+<span class="c">-- Shows: c.ai = false, choosing animations, c:move / c.yaw / c:animate, per-frame control, one mod for both games.</span>
+
+<span class="c">-- the pet of each game and its animations (the species tables of the modding reference: walk, run, first idle)</span>
+<span class="k">local</span> PETS = {
+  dinohunter = { species = <span class="s">&quot;velociraptor&quot;</span>, walk = <span class="n">1</span>, run = <span class="n">0</span>, idle = <span class="k">nil</span>, text = <span class="s">&quot;Your raptor is here. Good boy.&quot;</span> },
+  iceage = { species = <span class="s">&quot;wolf&quot;</span>, walk = <span class="n">0</span>, run = <span class="n">1</span>, idle = <span class="n">2</span>, text = <span class="s">&quot;Your wolf is here. Good boy.&quot;</span> },
+}
+<span class="k">local</span> P = PETS[<span class="a">game</span>.id()]
+<span class="k">local</span> pet, walk, run, idle = <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">nil</span>
+
+<span class="k">local</span> <span class="k">function</span> callPet()
+  <span class="k">if</span> pet <span class="k">and</span> pet.valid <span class="k">and</span> pet.alive <span class="k">then</span> pet:remove() <span class="k">end</span>
+  pet = <span class="a">world</span>.spawnNear(P.species, <span class="n">800</span>)
+  <span class="k">if</span> <span class="k">not</span> pet <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  pet.ai = <span class="k">false</span>                          <span class="c">-- the game&#x27;s AI no longer moves it: we do</span>
+  pet.team = <span class="n">0</span>
+  walk = pet:findAnim(<span class="s">&quot;walk&quot;</span>) <span class="k">or</span> P.walk   <span class="c">-- by name when the .cat names them, else the table above</span>
+  run = pet:findAnim(<span class="s">&quot;run&quot;</span>) <span class="k">or</span> P.run
+  idle = pet:findAnim(<span class="s">&quot;idle&quot;</span>) <span class="k">or</span> pet:findAnim(<span class="s">&quot;stand&quot;</span>) <span class="k">or</span> P.idle <span class="k">or</span> walk
+  pet.anim = idle
+  <span class="a">game</span>.message(P.text, <span class="n">4</span>, <span class="s">&quot;green&quot;</span>)
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;K&quot;</span>, <span class="k">function</span>() <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> callPet() <span class="k">end</span> <span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> (pet <span class="k">and</span> pet.valid <span class="k">and</span> pet.alive) <span class="k">or</span> <span class="a">game</span>.paused() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">local</span> d = pet:distanceTo(x, z)
+  <span class="k">local</span> wanted = idle
+  <span class="k">if</span> d &gt; <span class="n">600</span> <span class="k">then</span>
+    <span class="k">local</span> speed = d &gt; <span class="n">2000</span> <span class="k">and</span> <span class="n">1400</span> <span class="k">or</span> <span class="n">450</span>          <span class="c">-- units per second: run to catch up, walk when close</span>
+    wanted = d &gt; <span class="n">2000</span> <span class="k">and</span> run <span class="k">or</span> walk
+    <span class="k">local</span> goal = math.yaw(pet.x, pet.z, x, z)
+    pet.yaw = pet.yaw + math.clamp(math.angleDiff(pet.yaw, goal), -<span class="n">240</span> * e.dt, <span class="n">240</span> * e.dt)
+    pet:move(speed * e.dt)
+  <span class="k">end</span>
+  <span class="k">if</span> pet.anim ~= wanted <span class="k">then</span> pet.anim = wanted <span class="k">end</span>
+  pet:animate(e.dt)
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hunt_end&quot;</span>, <span class="k">function</span>() pet = <span class="k">nil</span> <span class="k">end</span>)
+</code></pre>
+<h2 id="dino-arena">Dino Arena</h2>
+<p>A complete game mode built only from the API: two teams of dinosaurs (in Ice Age: animals) in pens, a countdown, then
+team against team.
+Team colours on the models (<code>c.tint</code>), health bars, a shrinking zone and hazard strikes drawn on the ground, a director
+camera and a slow-motion kill cam, handicaps, bets with your credits, automatic 1v1 tournaments and a species win-rate
+table that is saved. Set it up in the mod menu's <em>Arena</em> tab, or press <strong>F7</strong> in a hunt.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Dino Arena: team fights between dinosaurs (Ice Age: its animals), made only with the modding API.</span>
+<span class="c">-- F7 in a hunt (or the Arena tab of the mod menu) starts a match with the current setup.</span>
+
+<span class="k">local</span> TEAM = { { name = <span class="s">&quot;RED&quot;</span>, color = <span class="s">&quot;#ff4a3a&quot;</span>, tint = { <span class="n">1</span>, <span class="n">0.35</span>, <span class="n">0.3</span>, <span class="n">0.75</span> } },
+               { name = <span class="s">&quot;BLUE&quot;</span>, color = <span class="s">&quot;#4a8cff&quot;</span>, tint = { <span class="n">0.35</span>, <span class="n">0.55</span>, <span class="n">1</span>, <span class="n">0.75</span> } } }
+
+<span class="c">-- per game (game.id()): the first hunt species&#x27; type (the dinosaurs 16-33, Ice Age&#x27;s animals 116-130) and the</span>
+<span class="c">-- default match</span>
+<span class="k">local</span> GAMES = {
+  dinohunter = { firstType = <span class="n">16</span>, red = <span class="s">&quot;velociraptor&quot;</span>, blue = <span class="s">&quot;allosaurus&quot;</span> },
+  iceage = { firstType = <span class="n">116</span>, red = <span class="s">&quot;wolf&quot;</span>, blue = <span class="s">&quot;bear&quot;</span> },
+}
+<span class="k">local</span> G = GAMES[<span class="a">game</span>.id()]
+
+<span class="k">local</span> speciesIds, speciesNames = {}, {}
+<span class="k">for</span> _, s <span class="k">in</span> ipairs(<span class="a">world</span>.species()) <span class="k">do</span>
+  <span class="k">if</span> s.type &gt;= G.firstType <span class="k">then</span> speciesIds[#speciesIds + <span class="n">1</span>] = s.id; speciesNames[#speciesNames + <span class="n">1</span>] = s.name <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">local</span> <span class="k">function</span> speciesIndex(id) <span class="k">for</span> i, v <span class="k">in</span> ipairs(speciesIds) <span class="k">do</span> <span class="k">if</span> v == id <span class="k">then</span> <span class="k">return</span> i <span class="k">end</span> <span class="k">end</span> <span class="k">return</span> <span class="n">1</span> <span class="k">end</span>
+
+<span class="k">local</span> setup = { speciesIndex(G.red), speciesIndex(G.blue) }   <span class="c">-- red / blue species</span>
+<span class="k">local</span> counts = { <span class="n">4</span>, <span class="n">2</span> }
+<span class="k">local</span> handicap = { <span class="n">100</span>, <span class="n">100</span> }                                                <span class="c">-- damage in percent</span>
+<span class="k">local</span> options = { zone = <span class="k">true</span>, hazards = <span class="k">true</span>, killcam = <span class="k">true</span>, director = <span class="k">true</span>, tournament = <span class="k">false</span> }
+<span class="k">local</span> bet = { team = <span class="n">1</span>, amount = <span class="n">100</span> }
+
+<span class="k">local</span> stats = <span class="a">mod</span>.load() <span class="k">or</span> { species = {} }
+<span class="k">local</span> arena = <span class="k">nil</span>  <span class="c">-- the running match</span>
+
+<span class="k">local</span> <span class="k">function</span> record(id, won)
+  <span class="k">local</span> s = stats.species[id] <span class="k">or</span> { wins = <span class="n">0</span>, games = <span class="n">0</span> }
+  s.games = s.games + <span class="n">1</span>
+  <span class="k">if</span> won <span class="k">then</span> s.wins = s.wins + <span class="n">1</span> <span class="k">end</span>
+  stats.species[id] = s
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> fighters(team)
+  <span class="k">local</span> out = {}
+  <span class="k">for</span> _, c <span class="k">in</span> ipairs(arena.fighters) <span class="k">do</span>
+    <span class="k">if</span> c.valid <span class="k">and</span> c.alive <span class="k">and</span> (<span class="k">not</span> team <span class="k">or</span> c.team == team) <span class="k">then</span> out[#out + <span class="n">1</span>] = c <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="k">return</span> out
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> stop()
+  <span class="k">if</span> <span class="k">not</span> arena <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="a">world</span>.fights(<span class="k">false</span>)
+  <span class="a">camera</span>.follow(<span class="k">nil</span>)
+  <span class="a">game</span>.timeScale(<span class="n">1</span>)
+  arena = <span class="k">nil</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> start(redSpecies, redCount, blueSpecies, blueCount)
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;Start a hunt first&quot;</span>) <span class="k">return</span> <span class="k">end</span>
+  stop()
+  <span class="a">world</span>.removeAll(); <span class="a">world</span>.clearBodies(); <span class="a">world</span>.fights(<span class="k">false</span>)
+  <span class="a">world</span>.invisible(<span class="k">true</span>); <span class="a">world</span>.god(<span class="k">true</span>)
+  <span class="k">local</span> cx, _, cz = <span class="a">world</span>.inFront(<span class="n">5000</span>)
+  <span class="k">local</span> dx, dz = <span class="a">player</span>.forward()
+  arena = { x = cx, z = cz, fighters = {}, phase = <span class="s">&quot;setup&quot;</span>, t = <span class="n">0</span>, zone = <span class="n">7000</span>, hazards = {}, nextHazard = <span class="n">12</span>,
+            pens = { { x = cx - dz * <span class="n">1800</span>, z = cz + dx * <span class="n">1800</span> }, { x = cx + dz * <span class="n">1800</span>, z = cz - dx * <span class="n">1800</span> } },
+            species = { redSpecies, blueSpecies }, bet = <span class="k">nil</span> }
+  <span class="k">for</span> team = <span class="n">1</span>, <span class="n">2</span> <span class="k">do</span>
+    <span class="k">local</span> pen = arena.pens[team]
+    <span class="k">for</span> i = <span class="n">1</span>, team == <span class="n">1</span> <span class="k">and</span> redCount <span class="k">or</span> blueCount <span class="k">do</span>
+      <span class="k">local</span> c = <span class="a">world</span>.spawn(arena.species[team], pen.x + math.random(-<span class="n">500</span>, <span class="n">500</span>), pen.z + math.random(-<span class="n">500</span>, <span class="n">500</span>))
+      <span class="k">if</span> c <span class="k">then</span>
+        c.team, c.tint = team, TEAM[team].tint
+        arena.fighters[#arena.fighters + <span class="n">1</span>] = c
+      <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="k">if</span> bet.amount &gt; <span class="n">0</span> <span class="k">and</span> <span class="a">player</span>.credits() &gt;= bet.amount <span class="k">then</span>
+    <span class="a">player</span>.addCredits(-bet.amount)
+    arena.bet = { team = bet.team, amount = bet.amount }
+  <span class="k">end</span>
+  <span class="a">camera</span>.follow(arena.fighters[<span class="n">1</span>], <span class="n">3500</span>)
+  <span class="a">game</span>.message(<span class="s">&quot;Arena: &quot;</span> .. redCount .. <span class="s">&quot; x &quot;</span> .. redSpecies .. <span class="s">&quot; vs &quot;</span> .. blueCount .. <span class="s">&quot; x &quot;</span> .. blueSpecies, <span class="n">5</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> startFromSetup()
+  start(speciesIds[setup[<span class="n">1</span>]], counts[<span class="n">1</span>], speciesIds[setup[<span class="n">2</span>]], counts[<span class="n">2</span>])
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> randomDuel()
+  <span class="k">local</span> a, b = speciesIds[math.random(#speciesIds)], speciesIds[math.random(#speciesIds)]
+  start(a, <span class="n">1</span>, b, <span class="n">1</span>)
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;F7&quot;</span>, startFromSetup)
+
+<span class="c">-- pens: until the release, nobody leaves its pen</span>
+<span class="a">on</span>(<span class="s">&quot;creature_after_ai&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> arena <span class="k">or</span> arena.phase == <span class="s">&quot;fight&quot;</span> <span class="k">or</span> arena.phase == <span class="s">&quot;over&quot;</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> c = e.creature
+  <span class="k">if</span> c.team ~= <span class="n">1</span> <span class="k">and</span> c.team ~= <span class="n">2</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> pen = arena.pens[c.team]
+  <span class="k">local</span> d = c:distanceTo(pen.x, pen.z)
+  <span class="k">if</span> d &gt; <span class="n">700</span> <span class="k">then</span>
+    c.x = pen.x + (c.x - pen.x) * <span class="n">700</span> / d
+    c.z = pen.z + (c.z - pen.z) * <span class="n">700</span> / d
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- handicaps</span>
+<span class="a">on</span>(<span class="s">&quot;creature_damage&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> arena <span class="k">and</span> e.attacker <span class="k">and</span> (e.attacker.team == <span class="n">1</span> <span class="k">or</span> e.attacker.team == <span class="n">2</span>) <span class="k">then</span>
+    e.damage = e.damage * handicap[e.attacker.team] / <span class="n">100</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- kill cam: slow motion on the winner of a duel</span>
+<span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> arena <span class="k">or</span> arena.phase ~= <span class="s">&quot;fight&quot;</span> <span class="k">or</span> <span class="k">not</span> options.killcam <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> e.killer <span class="k">and</span> e.killer.valid <span class="k">then</span>
+    <span class="a">camera</span>.follow(e.killer, <span class="n">2200</span>)
+    <span class="a">game</span>.timeScale(<span class="n">0.3</span>)
+    arena.killcamUntil = <span class="a">timer</span>.now() + <span class="n">1.2</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="k">local</span> <span class="k">function</span> finish(winner)
+  arena.phase, arena.t = <span class="s">&quot;over&quot;</span>, <span class="n">0</span>
+  arena.winner = winner
+  <span class="a">world</span>.fights(<span class="k">false</span>)
+  <span class="k">for</span> team = <span class="n">1</span>, <span class="n">2</span> <span class="k">do</span> record(arena.species[team], winner == team) <span class="k">end</span>
+  <span class="a">mod</span>.save(stats)
+  <span class="k">if</span> arena.bet <span class="k">then</span>
+    <span class="k">if</span> arena.bet.team == winner <span class="k">then</span>
+      <span class="a">player</span>.addCredits(arena.bet.amount * <span class="n">2</span>)
+      <span class="a">game</span>.message(<span class="s">&quot;You won the bet: +&quot;</span> .. arena.bet.amount * <span class="n">2</span> .. <span class="s">&quot; credits&quot;</span>, <span class="n">6</span>, <span class="s">&quot;yellow&quot;</span>)
+    <span class="k">else</span>
+      <span class="a">game</span>.message(<span class="s">&quot;You lost the bet&quot;</span>, <span class="n">4</span>, <span class="s">&quot;gray&quot;</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> arena <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> arena = <span class="k">nil</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> dt = e.dt
+  arena.t = arena.t + dt
+  <span class="k">if</span> arena.killcamUntil <span class="k">and</span> <span class="a">timer</span>.now() &gt; arena.killcamUntil <span class="k">then</span> <span class="a">game</span>.timeScale(<span class="n">1</span>); arena.killcamUntil = <span class="k">nil</span> <span class="k">end</span>
+
+  <span class="k">if</span> arena.phase == <span class="s">&quot;setup&quot;</span> <span class="k">and</span> arena.t &gt; <span class="n">3</span> <span class="k">then</span>
+    arena.phase, arena.t = <span class="s">&quot;countdown&quot;</span>, <span class="n">0</span>
+  <span class="k">elseif</span> arena.phase == <span class="s">&quot;countdown&quot;</span> <span class="k">and</span> arena.t &gt; <span class="n">3</span> <span class="k">then</span>
+    arena.phase, arena.t = <span class="s">&quot;fight&quot;</span>, <span class="n">0</span>
+    <span class="a">world</span>.fights(<span class="k">true</span>)
+    <span class="a">game</span>.message(<span class="s">&quot;FIGHT!&quot;</span>, <span class="n">2</span>, <span class="s">&quot;orange&quot;</span>)
+  <span class="k">elseif</span> arena.phase == <span class="s">&quot;fight&quot;</span> <span class="k">then</span>
+    <span class="k">local</span> red, blue = #fighters(<span class="n">1</span>), #fighters(<span class="n">2</span>)
+    <span class="k">if</span> red == <span class="n">0</span> <span class="k">or</span> blue == <span class="n">0</span> <span class="k">then</span> finish(red &gt; <span class="n">0</span> <span class="k">and</span> <span class="n">1</span> <span class="k">or</span> (blue &gt; <span class="n">0</span> <span class="k">and</span> <span class="n">2</span> <span class="k">or</span> <span class="n">0</span>)) <span class="k">return</span> <span class="k">end</span>
+    <span class="k">if</span> options.zone <span class="k">then</span>  <span class="c">-- the zone shrinks; outside it, creatures lose health</span>
+      arena.zone = math.max(<span class="n">1500</span>, arena.zone - <span class="n">60</span> * dt)
+      <span class="k">for</span> _, c <span class="k">in</span> ipairs(fighters()) <span class="k">do</span>
+        <span class="k">if</span> c:distanceTo(arena.x, arena.z) &gt; arena.zone <span class="k">then</span> c.health = math.max(<span class="n">0</span>, c.health - c.maxHealth * <span class="n">0.08</span> * dt) <span class="k">end</span>
+      <span class="k">end</span>
+    <span class="k">end</span>
+    <span class="k">if</span> options.hazards <span class="k">and</span> arena.t &gt; arena.nextHazard <span class="k">then</span>  <span class="c">-- a strike: marked first, then it hits</span>
+      <span class="k">local</span> a, r = math.random() * <span class="n">360</span>, math.random() * arena.zone * <span class="n">0.7</span>
+      <span class="k">local</span> hx, hz = math.forward(a)
+      arena.hazards[#arena.hazards + <span class="n">1</span>] = { x = arena.x + hx * r, z = arena.z + hz * r, at = arena.t + <span class="n">2</span> }
+      arena.nextHazard = arena.t + <span class="n">8</span> + math.random() * <span class="n">6</span>
+    <span class="k">end</span>
+    <span class="k">for</span> i = #arena.hazards, <span class="n">1</span>, -<span class="n">1</span> <span class="k">do</span>
+      <span class="k">local</span> h = arena.hazards[i]
+      <span class="k">if</span> arena.t &gt;= h.at <span class="k">then</span>
+        <span class="k">for</span> _, c <span class="k">in</span> ipairs(fighters()) <span class="k">do</span>
+          <span class="k">if</span> c:distanceTo(h.x, h.z) &lt; <span class="n">600</span> <span class="k">then</span> c.health = math.max(<span class="n">0</span>, c.health - c.maxHealth * <span class="n">0.4</span>) <span class="k">end</span>
+        <span class="k">end</span>
+        <span class="a">sound</span>.playAt(<span class="s">&quot;dbsgun_sound_0.wav&quot;</span>, h.x, <span class="a">world</span>.ground(h.x, h.z), h.z, <span class="n">1</span>, <span class="n">30000</span>)
+        table.remove(arena.hazards, i)
+      <span class="k">end</span>
+    <span class="k">end</span>
+    <span class="k">if</span> options.director <span class="k">and</span> <span class="k">not</span> arena.killcamUntil <span class="k">and</span> arena.t - (arena.lastCut <span class="k">or</span> -<span class="n">10</span>) &gt; <span class="n">6</span> <span class="k">then</span>  <span class="c">-- the director: cut to the action</span>
+      <span class="k">local</span> best, bestScore = <span class="k">nil</span>, -<span class="n">1</span>
+      <span class="k">for</span> _, c <span class="k">in</span> ipairs(fighters()) <span class="k">do</span>
+        <span class="k">local</span> score = (c.attacking <span class="k">and</span> <span class="n">100</span> <span class="k">or</span> <span class="n">0</span>) + c.damageDealt
+        <span class="k">if</span> score &gt; bestScore <span class="k">then</span> best, bestScore = c, score <span class="k">end</span>
+      <span class="k">end</span>
+      <span class="k">if</span> best <span class="k">then</span> <span class="a">camera</span>.follow(best, <span class="n">2600</span>); arena.lastCut = arena.t <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">elseif</span> arena.phase == <span class="s">&quot;over&quot;</span> <span class="k">and</span> arena.t &gt; <span class="n">5</span> <span class="k">then</span>
+    <span class="k">if</span> options.tournament <span class="k">then</span> randomDuel() <span class="k">else</span> stop() <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- a world-space circle on the screen</span>
+<span class="k">local</span> <span class="k">function</span> circle(x, z, radius, color, thickness)
+  <span class="k">local</span> px, py
+  <span class="k">for</span> i = <span class="n">0</span>, <span class="n">48</span> <span class="k">do</span>
+    <span class="k">local</span> dx, dz = math.forward(i * <span class="n">7.5</span>)
+    <span class="k">local</span> wx, wz = x + dx * radius, z + dz * radius
+    <span class="k">local</span> sx, sy = <span class="a">game</span>.project(wx, <span class="a">world</span>.ground(wx, wz) + <span class="n">60</span>, wz)
+    <span class="k">if</span> sx <span class="k">and</span> px <span class="k">then</span> <span class="a">draw</span>.line(px, py, sx, sy, color, thickness) <span class="k">end</span>
+    px, py = sx, sy
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> arena <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">for</span> _, c <span class="k">in</span> ipairs(fighters()) <span class="k">do</span>  <span class="c">-- health bars in team colours</span>
+    <span class="k">local</span> sx, sy = c:screen()
+    <span class="k">if</span> sx <span class="k">then</span>
+      <span class="a">draw</span>.text(sx, sy - <span class="n">26</span>, c.name, TEAM[c.team].color, <span class="n">17</span>, <span class="s">&quot;center&quot;</span>)
+      <span class="a">draw</span>.bar(sx - <span class="n">36</span>, sy - <span class="n">6</span>, <span class="n">72</span>, <span class="n">7</span>, c.health / c.maxHealth, TEAM[c.team].color)
+    <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="k">if</span> options.zone <span class="k">and</span> arena.phase == <span class="s">&quot;fight&quot;</span> <span class="k">then</span> circle(arena.x, arena.z, arena.zone, <span class="s">&quot;#ffd04099&quot;</span>, <span class="n">3</span>) <span class="k">end</span>
+  <span class="k">for</span> _, h <span class="k">in</span> ipairs(arena.hazards) <span class="k">do</span> circle(h.x, h.z, <span class="n">600</span>, <span class="s">&quot;#ff2020&quot;</span>, <span class="n">2</span>) <span class="k">end</span>
+  <span class="k">local</span> w = e.width
+  <span class="a">draw</span>.fillRect(w / <span class="n">2</span> - <span class="n">190</span>, <span class="n">10</span>, <span class="n">380</span>, <span class="n">34</span>, <span class="s">&quot;#00000099&quot;</span>, <span class="n">6</span>)
+  <span class="a">draw</span>.text(w / <span class="n">2</span>, <span class="n">15</span>, string.format(<span class="s">&quot;RED %d   vs   %d BLUE&quot;</span>, #fighters(<span class="n">1</span>), #fighters(<span class="n">2</span>)), <span class="s">&quot;white&quot;</span>, <span class="n">22</span>, <span class="s">&quot;center&quot;</span>)
+  <span class="k">if</span> arena.phase == <span class="s">&quot;countdown&quot;</span> <span class="k">then</span>
+    <span class="a">draw</span>.text(w / <span class="n">2</span>, e.height * <span class="n">0.35</span>, tostring(<span class="n">3</span> - math.floor(arena.t)), <span class="s">&quot;white&quot;</span>, <span class="n">96</span>, <span class="s">&quot;center&quot;</span>)
+  <span class="k">elseif</span> arena.phase == <span class="s">&quot;setup&quot;</span> <span class="k">then</span>
+    <span class="a">draw</span>.text(w / <span class="n">2</span>, e.height * <span class="n">0.35</span>, <span class="s">&quot;Get ready&quot;</span>, <span class="s">&quot;white&quot;</span>, <span class="n">48</span>, <span class="s">&quot;center&quot;</span>)
+  <span class="k">elseif</span> arena.phase == <span class="s">&quot;over&quot;</span> <span class="k">then</span>
+    <span class="k">local</span> text = arena.winner == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;DRAW&quot;</span> <span class="k">or</span> (TEAM[arena.winner].name .. <span class="s">&quot; WINS&quot;</span>)
+    <span class="a">draw</span>.text(w / <span class="n">2</span>, e.height * <span class="n">0.35</span>, text, arena.winner == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;white&quot;</span> <span class="k">or</span> TEAM[arena.winner].color, <span class="n">72</span>, <span class="s">&quot;center&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">ui</span>.panel(<span class="s">&quot;Arena&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="a">ui</span>.textDisabled(<span class="s">&quot;Start a hunt, then set up a match here (or press F7).&quot;</span>) <span class="k">end</span>
+  <span class="a">ui</span>.table(<span class="s">&quot;teams&quot;</span>, <span class="n">2</span>, <span class="k">function</span>()
+    <span class="k">for</span> team = <span class="n">1</span>, <span class="n">2</span> <span class="k">do</span>
+      <span class="a">ui</span>.nextColumn()
+      <span class="a">ui</span>.id(team, <span class="k">function</span>()
+        <span class="a">ui</span>.textColored(TEAM[team].color, TEAM[team].name)
+        setup[team] = <span class="a">ui</span>.combo(<span class="s">&quot;Species&quot;</span>, setup[team], speciesNames)
+        counts[team] = <span class="a">ui</span>.sliderInt(<span class="s">&quot;Count&quot;</span>, counts[team], <span class="n">1</span>, <span class="n">12</span>)
+        handicap[team] = <span class="a">ui</span>.sliderInt(<span class="s">&quot;Damage %&quot;</span>, handicap[team], <span class="n">25</span>, <span class="n">300</span>)
+      <span class="k">end</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>)
+  <span class="a">ui</span>.heading(<span class="s">&quot;Options&quot;</span>)
+  options.zone = <span class="a">ui</span>.checkbox(<span class="s">&quot;Shrinking zone&quot;</span>, options.zone); <span class="a">ui</span>.sameLine()
+  options.hazards = <span class="a">ui</span>.checkbox(<span class="s">&quot;Hazard strikes&quot;</span>, options.hazards); <span class="a">ui</span>.sameLine()
+  options.killcam = <span class="a">ui</span>.checkbox(<span class="s">&quot;Kill cam&quot;</span>, options.killcam)
+  options.director = <span class="a">ui</span>.checkbox(<span class="s">&quot;Director camera&quot;</span>, options.director); <span class="a">ui</span>.sameLine()
+  options.tournament = <span class="a">ui</span>.checkbox(<span class="s">&quot;Auto tournament (random 1v1s)&quot;</span>, options.tournament)
+  <span class="a">ui</span>.heading(<span class="s">&quot;Bet (credits: &quot;</span> .. <span class="a">player</span>.credits() .. <span class="s">&quot;)&quot;</span>)
+  <span class="k">if</span> <span class="a">ui</span>.radio(<span class="s">&quot;Red&quot;</span>, bet.team == <span class="n">1</span>) <span class="k">then</span> bet.team = <span class="n">1</span> <span class="k">end</span>; <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.radio(<span class="s">&quot;Blue&quot;</span>, bet.team == <span class="n">2</span>) <span class="k">then</span> bet.team = <span class="n">2</span> <span class="k">end</span>; <span class="a">ui</span>.sameLine()
+  <span class="a">ui</span>.width(<span class="n">160</span>); bet.amount = <span class="a">ui</span>.sliderInt(<span class="s">&quot;Stake&quot;</span>, bet.amount, <span class="n">0</span>, <span class="n">1000</span>)
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Start match (F7)&quot;</span>) <span class="k">then</span> startFromSetup() <span class="k">end</span>; <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Random duel&quot;</span>) <span class="k">then</span> randomDuel() <span class="k">end</span>; <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> arena <span class="k">and</span> <span class="a">ui</span>.button(<span class="s">&quot;Stop&quot;</span>) <span class="k">then</span> stop() <span class="k">end</span>
+  <span class="k">if</span> <span class="a">ui</span>.collapsing(<span class="s">&quot;Species win rates&quot;</span>) <span class="k">then</span>
+    <span class="k">local</span> rows = {}
+    <span class="k">for</span> id, s <span class="k">in</span> pairs(stats.species) <span class="k">do</span> rows[#rows + <span class="n">1</span>] = { id = id, s = s } <span class="k">end</span>
+    table.sort(rows, <span class="k">function</span>(a, b) <span class="k">return</span> a.s.wins / a.s.games &gt; b.s.wins / b.s.games <span class="k">end</span>)
+    <span class="a">ui</span>.table(<span class="s">&quot;rates&quot;</span>, <span class="n">3</span>, <span class="k">function</span>()
+      <span class="k">for</span> _, r <span class="k">in</span> ipairs(rows) <span class="k">do</span>
+        <span class="a">ui</span>.nextRow(); <span class="a">ui</span>.text(r.id)
+        <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.text(r.s.wins .. <span class="s">&quot; / &quot;</span> .. r.s.games)
+        <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.progress(r.s.wins / r.s.games)
+      <span class="k">end</span>
+    <span class="k">end</span>, { <span class="s">&quot;Species&quot;</span>, <span class="s">&quot;Wins&quot;</span>, <span class="s">&quot;Rate&quot;</span> })
+    <span class="k">if</span> <span class="a">ui</span>.smallButton(<span class="s">&quot;Reset&quot;</span>) <span class="k">then</span> stats.species = {}; <span class="a">mod</span>.save(stats) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="clean-hud">Clean HUD</h2>
+<p>Changes the game's own HUD: no MENU tab (Esc opens the menu and closes it again), an ammo counter of its own, the
+compass bigger and higher by settings, and <strong>H</strong> hides the whole HUD for screenshots (H or Esc brings it back).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Clean HUD: changes the game&#x27;s own HUD. No MENU tab (Esc opens the menu, and closes it again), the ammo count replaced</span>
+<span class="c">-- by a counter of its own (loaded / total), the compass bigger and higher, and H hides every part of the HUD for</span>
+<span class="c">-- screenshots. Shows: hud.hide / hud.offset / hud.scale, player.ammo, the back event, settings that apply at once.</span>
+
+<span class="a">mod</span>.setting(<span class="s">&quot;menuTab&quot;</span>, <span class="k">false</span>, { label = <span class="s">&quot;Show the MENU tab&quot;</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;ammo&quot;</span>, <span class="k">true</span>, { label = <span class="s">&quot;Own ammo counter&quot;</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;compassSize&quot;</span>, <span class="n">1.4</span>, { label = <span class="s">&quot;Compass size&quot;</span>, min = <span class="n">0.5</span>, max = <span class="n">3</span> })
+<span class="a">mod</span>.setting(<span class="s">&quot;compassUp&quot;</span>, <span class="n">0</span>, { label = <span class="s">&quot;Compass higher by&quot;</span>, min = <span class="n">0</span>, max = <span class="n">400</span> })
+
+<span class="k">local</span> screenshot = <span class="k">false</span>  <span class="c">-- H: everything hidden</span>
+
+<span class="k">local</span> <span class="k">function</span> apply()
+  <span class="a">hud</span>.reset()
+  <span class="k">if</span> screenshot <span class="k">then</span>
+    <span class="a">hud</span>.hide(<span class="s">&quot;all&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+  <span class="k">if</span> <span class="k">not</span> <span class="a">mod</span>.settings.menuTab <span class="k">then</span> <span class="a">hud</span>.hide(<span class="s">&quot;menu&quot;</span>) <span class="k">end</span>
+  <span class="k">if</span> <span class="a">mod</span>.settings.ammo <span class="k">then</span> <span class="a">hud</span>.hide(<span class="s">&quot;ammo&quot;</span>) <span class="k">end</span>
+  <span class="a">hud</span>.scale(<span class="s">&quot;compass&quot;</span>, <span class="a">mod</span>.settings.compassSize)
+  <span class="a">hud</span>.offset(<span class="s">&quot;compass&quot;</span>, <span class="n">0</span>, -<span class="a">mod</span>.settings.compassUp)
+<span class="k">end</span>
+apply()
+
+<span class="a">on</span>(<span class="s">&quot;setting&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">mod</span> == <span class="a">mod</span>.id <span class="k">then</span> apply() <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">keys</span>.bind(<span class="s">&quot;H&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  screenshot = <span class="k">not</span> screenshot
+  apply()
+<span class="k">end</span>)
+
+<span class="c">-- Esc while the HUD is hidden brings it back instead of opening the menu</span>
+<span class="a">on</span>(<span class="s">&quot;back&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> screenshot <span class="k">and</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="k">not</span> e.menuOpen <span class="k">then</span>
+    screenshot = <span class="k">false</span>
+    apply()
+    e.cancelled = <span class="k">true</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> screenshot <span class="k">or</span> <span class="k">not</span> (<span class="a">mod</span>.settings.ammo <span class="k">and</span> <span class="a">game</span>.inHunt()) <span class="k">or</span> <span class="a">hud</span>.menuOpen() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> total, loaded = <span class="a">player</span>.ammo()
+  <span class="k">if</span> <span class="k">not</span> total <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> text = string.format(<span class="s">&quot;%d / %d&quot;</span>, loaded, total)
+  <span class="k">local</span> w = <span class="a">draw</span>.textSize(text, <span class="n">26</span>)
+  <span class="k">local</span> x, y = e.width - <span class="n">28</span>, e.height - <span class="n">58</span>
+  <span class="a">draw</span>.fillRect(x - w - <span class="n">18</span>, y - <span class="n">8</span>, w + <span class="n">32</span>, <span class="n">44</span>, { <span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45</span> }, <span class="n">8</span>)
+  <span class="a">draw</span>.text(x, y, text, total == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;#ff6040&quot;</span> <span class="k">or</span> <span class="s">&quot;#ffd040&quot;</span>, <span class="n">26</span>, <span class="s">&quot;right&quot;</span>)
+<span class="k">end</span>)
+</code></pre>
+<h2 id="small-recipes">Small recipes</h2>
+<p><strong>Bigger dinosaurs everywhere</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;spawn&quot;</span>, <span class="k">function</span>(e) e.creature.scale = e.creature.scale * <span class="n">1.5</span> <span class="k">end</span>)
+</code></pre>
+<p><strong>One-shot kills with the first weapon</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e) <span class="k">if</span> e.weapon == <span class="n">0</span> <span class="k">then</span> e.damage = <span class="n">100000</span> <span class="k">end</span> <span class="k">end</span>)
+</code></pre>
+<p><strong>A T-Rex every two minutes</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="a">timer</span>.every(<span class="n">120</span>, <span class="k">function</span>() <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>, <span class="n">5000</span>) <span class="k">end</span> <span class="k">end</span>)
+<span class="k">end</span>)
+</code></pre>
+<p><strong>Raptor ambush: ten raptors in a ring around you, five seconds into the hunt</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="a">timer</span>.after(<span class="n">5</span>, <span class="k">function</span>()
+    <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+    <span class="k">for</span> i = <span class="n">1</span>, <span class="n">10</span> <span class="k">do</span>
+      <span class="k">local</span> dx, dz = math.forward(i * <span class="n">36</span>)
+      <span class="k">local</span> r = <span class="a">world</span>.spawn(<span class="s">&quot;velociraptor&quot;</span>, x + dx * <span class="n">4000</span>, z + dz * <span class="n">4000</span>)
+      <span class="k">if</span> r <span class="k">then</span> r:alert() <span class="k">end</span>
+    <span class="k">end</span>
+  <span class="k">end</span>)
+<span class="k">end</span>)
+</code></pre>
+<p><strong>Creature fights between two teams</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;F6&quot;</span>, <span class="k">function</span>()
+  <span class="k">for</span> i = <span class="n">1</span>, <span class="n">4</span> <span class="k">do</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;velociraptor&quot;</span>, <span class="n">2500</span> + i * <span class="n">200</span>).team = <span class="n">1</span> <span class="k">end</span>
+  <span class="k">for</span> i = <span class="n">1</span>, <span class="n">2</span> <span class="k">do</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;allosaurus&quot;</span>, <span class="n">4000</span> + i * <span class="n">300</span>).team = <span class="n">2</span> <span class="k">end</span>
+  <span class="a">world</span>.fights(<span class="k">true</span>)
+<span class="k">end</span>)
+</code></pre>
+<p><strong>Count kills per species, saved</strong></p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> stats = <span class="a">mod</span>.load() <span class="k">or</span> {}
+<span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.byHunter <span class="k">then</span>
+    stats[e.creature.species] = (stats[e.creature.species] <span class="k">or</span> <span class="n">0</span>) + <span class="n">1</span>
+    <span class="a">mod</span>.save(stats)
+  <span class="k">end</span>
+<span class="k">end</span>)
+<span class="a">ui</span>.panel(<span class="s">&quot;My trophies&quot;</span>, <span class="k">function</span>()
+  <span class="k">for</span> species, n <span class="k">in</span> pairs(stats) <span class="k">do</span> <span class="a">ui</span>.text(species, n) <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>content - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html" class="current">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html" class="current">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>content</h1>
+<p class="lead">Species, weapons, maps, prices, rules and licences at run time; script AIs.</p>
+<div class="intro"><p>The run-time side of <a href="../guides/content.html">Content packs</a>: the same registry and the same fields. Kinds are
+<code>"species"</code>, <code>"weapon"</code>, <code>"map"</code> (and <code>"rules"</code> for content.define).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#content.species"><code>content.species</code></a></li>
+<li><a href="#content.weapons"><code>content.weapons</code></a></li>
+<li><a href="#content.maps"><code>content.maps</code></a></li>
+<li><a href="#content.currentMap"><code>content.currentMap</code></a></li>
+<li><a href="#content.weaponInSlot"><code>content.weaponInSlot</code></a></li>
+<li><a href="#content.rules"><code>content.rules</code></a></li>
+<li><a href="#content.define"><code>content.define</code></a></li>
+<li><a href="#content.price"><code>content.price</code></a></li>
+<li><a href="#content.setPrice"><code>content.setPrice</code></a></li>
+<li><a href="#content.ammoPrice"><code>content.ammoPrice</code></a></li>
+<li><a href="#content.setAmmoPrice"><code>content.setAmmoPrice</code></a></li>
+<li><a href="#content.balance"><code>content.balance</code></a></li>
+<li><a href="#content.setBalance"><code>content.setBalance</code></a></li>
+<li><a href="#content.unlocked"><code>content.unlocked</code></a></li>
+<li><a href="#content.unlock"><code>content.unlock</code></a></li>
+<li><a href="#content.drive"><code>content.drive</code></a></li>
+<li><a href="#content.reload"><code>content.reload</code></a></li>
+<li><a href="#content.report"><code>content.report</code></a></li>
+<li><a href="#content.aiNames"><code>content.aiNames</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="content.species">
+<h3><a class="hash" href="#content.species">#</a> <code><span class="fn">content.species</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<div class="desc"><p>Species of the registry.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>one species (default: all)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight}</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, s <span class="k">in</span> ipairs(<span class="a">content</span>.species()) <span class="k">do</span> <span class="k">if</span> s.hunt <span class="k">then</span> <span class="a">print</span>(s.id, s.price) <span class="k">end</span> <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="content.weapons">
+<h3><a class="hash" href="#content.weapons">#</a> <code><span class="fn">content.weapons</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<div class="desc"><p>Weapons of the registry.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime}</td></tr>
+</table>
+</section>
+<section class="entry" id="content.maps">
+<h3><a class="hash" href="#content.maps">#</a> <code><span class="fn">content.maps</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<div class="desc"><p>Maps of the registry.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable}</td></tr>
+</table>
+</section>
+<section class="entry" id="content.currentMap">
+<h3><a class="hash" href="#content.currentMap">#</a> <code><span class="fn">content.currentMap</span>() <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<div class="desc"><p>The map of the hunt being played.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.weaponInSlot">
+<h3><a class="hash" href="#content.weaponInSlot">#</a> <code><span class="fn">content.weaponInSlot</span>(<span class="p">slot</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<div class="desc"><p>The weapon the hunter has in a slot this hunt.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>slot</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.rules">
+<h3><a class="hash" href="#content.rules">#</a> <code><span class="fn">content.rules</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>The economy and hunt rules.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{scoreMultiplier, unlicensedScore, comboBonus, flyerCredits, speciesPriceScale, weaponPriceScale, mapPriceScale, ammoScale, maxSpecies}</td></tr>
+</table>
+</section>
+<section class="entry" id="content.define">
+<h3><a class="hash" href="#content.define">#</a> <code><span class="fn">content.define</span>(<span class="p">kind</span>, <span class="p">fields</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<div class="desc"><p>Adds or changes an entry at run time (new ones appear in the hunt menu).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td>"species", "weapon", "map" or "rules"</td></tr>
+<tr><td><code>fields</code></td><td class="type">table</td><td>the fields of the content pack JSON</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td>the entry's id, or nil and an error</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">content</span>.define(<span class="s">&quot;species&quot;</span>, {id = <span class="s">&quot;night_raptor&quot;</span>, copy = <span class="s">&quot;velociraptor&quot;</span>, name = <span class="s">&quot;Night Raptor&quot;</span>, health = <span class="n">12</span>, price = <span class="n">300</span>})
+<span class="a">content</span>.define(<span class="s">&quot;rules&quot;</span>, {priceScale = <span class="n">0.5</span>})</code></pre>
+</section>
+<section class="entry" id="content.price">
+<h3><a class="hash" href="#content.price">#</a> <code><span class="fn">content.price</span>(<span class="p">kind</span>, <span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>A licence price.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>-1 = unknown</td></tr>
+</table>
+</section>
+<section class="entry" id="content.setPrice">
+<h3><a class="hash" href="#content.setPrice">#</a> <code><span class="fn">content.setPrice</span>(<span class="p">kind</span>, <span class="p">id</span>, <span class="p">price</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Sets a licence price.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>price</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.ammoPrice">
+<h3><a class="hash" href="#content.ammoPrice">#</a> <code><span class="fn">content.ammoPrice</span>(<span class="p">weapon</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>A weapon's ammunition price.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>weapon</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.setAmmoPrice">
+<h3><a class="hash" href="#content.setAmmoPrice">#</a> <code><span class="fn">content.setAmmoPrice</span>(<span class="p">weapon</span>, <span class="p">price</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Sets it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>weapon</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>price</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.balance">
+<h3><a class="hash" href="#content.balance">#</a> <code><span class="fn">content.balance</span>(<span class="p">key</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>One of the game's balance values.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>a balance value of the game, e.g. "RESUPPLIES_COST"</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.setBalance">
+<h3><a class="hash" href="#content.setBalance">#</a> <code><span class="fn">content.setBalance</span>(<span class="p">key</span>, <span class="p">value</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Sets a balance value.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.unlocked">
+<h3><a class="hash" href="#content.unlocked">#</a> <code><span class="fn">content.unlocked</span>(<span class="p">kind</span>, <span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the player owns the licence.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="content.unlock">
+<h3><a class="hash" href="#content.unlock">#</a> <code><span class="fn">content.unlock</span>(<span class="p">kind</span>, <span class="p">id</span>, <span class="p opt">on?</span>)</code></h3>
+<div class="desc"><p>Gives (or takes) a licence.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>default true</td></tr>
+</table>
+</section>
+<section class="entry" id="content.drive">
+<h3><a class="hash" href="#content.drive">#</a> <code><span class="fn">content.drive</span>(<span class="p">species</span>, <span class="p">fn</span>)</code></h3>
+<div class="desc"><p>Replaces the AI of every creature of a species with your function, every frame. Move and animate the creature there (<code>c:move</code>, <code>c.yaw</code>, <code>c.anim</code>, <code>c:animate(e.dt)</code>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type"><a href="../types.html#Species">Species</a></td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function|nil</td><td>fn(e) with e.creature, e.dt; nil = the game's AI again</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">content</span>.drive(<span class="s">&quot;gallimimus&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">local</span> c = e.creature
+  c.yaw = c.yaw + <span class="n">90</span> * e.dt   <span class="c">-- they run in circles</span>
+  c:move(<span class="n">600</span> * e.dt)
+  c:animate(e.dt)
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="content.reload">
+<h3><a class="hash" href="#content.reload">#</a> <code><span class="fn">content.reload</span>()</code></h3>
+<div class="desc"><p>Reads every enabled mod's content packs again.</p></div>
+</section>
+<section class="entry" id="content.report">
+<h3><a class="hash" href="#content.report">#</a> <code><span class="fn">content.report</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>A report of the registry.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>one line per entry and the mods that set it</td></tr>
+</table>
+</section>
+<section class="entry" id="content.aiNames">
+<h3><a class="hash" href="#content.aiNames">#</a> <code><span class="fn">content.aiNames</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>The species whose AI a new species can use.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>species ids</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

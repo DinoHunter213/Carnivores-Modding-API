@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html" class="current">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="getting-started">Getting started</h1>
+<p>This page makes a small script mod from nothing: a message when a hunt starts, a T-Rex on a key press, and a HUD line
+that counts your kills. Everything else in this documentation builds on the same few steps.</p>
+<h2 id="1-find-the-mods-folder">1. Find the mods folder</h2>
+<p>The <code>mods</code> folder is next to the game's executable (<code>carnivores.exe</code> on Windows, <code>carnivores</code> on Linux). The game makes
+it on its first start. In the game: <strong>MODS</strong> on the main menu → <strong>Open the mods folder</strong>.</p>
+<h2 id="2-make-a-mod-folder">2. Make a mod folder</h2>
+<p>Make a folder inside <code>mods</code>, for example <code>mods/hello</code>. The folder's name is your mod's <strong>id</strong>: keep it short, lower
+case, no spaces (<code>hello</code>, <code>raptor_pack</code>, <code>arena</code>).</p>
+<p>Put a file <strong><code>mod.json</code></strong> into it:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{
+  &quot;name&quot;: &quot;Hello Hunter&quot;,
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;author&quot;: &quot;you&quot;,
+  &quot;description&quot;: &quot;My first mod&quot;,
+  &quot;games&quot;: [&quot;dinohunter&quot;, &quot;iceage&quot;]
+}
+</code></pre>
+<p><code>"games"</code> says which games the mod is for: the PC port runs Carnivores: Dinosaur Hunter HD (<code>"dinohunter"</code>) and
+Carnivores: Ice Age (<code>"iceage"</code>) from the same <code>mods</code> folder, and each game loads only the mods made for it. Without
+<code>"games"</code> a mod is for Dinosaur Hunter only. This mod spawns a T-Rex, so in Ice Age it spawns a mammoth instead (see
+<code>game.id()</code> below).</p>
+<h2 id="3-write-mainlua">3. Write main.lua</h2>
+<p>Next to it, make <strong><code>main.lua</code></strong>:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">print</span>(<span class="s">&quot;Hello from &quot;</span> .. <span class="a">mod</span>.name)
+
+<span class="k">local</span> kills = <span class="n">0</span>
+
+<span class="c">-- when a hunt starts</span>
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  kills = <span class="n">0</span>
+  <span class="a">game</span>.message(<span class="s">&quot;Welcome back, hunter!&quot;</span>)
+<span class="k">end</span>)
+
+<span class="c">-- count the hunter&#x27;s kills</span>
+<span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.byHunter <span class="k">then</span>
+    kills = kills + <span class="n">1</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- press T: a T-Rex appears 2000 units in front of you (in Ice Age: a mammoth; game.id() says which game runs)</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;T&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span>
+    <span class="a">world</span>.spawnNear(<span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span> <span class="k">and</span> <span class="s">&quot;mammoth&quot;</span> <span class="k">or</span> <span class="s">&quot;trex&quot;</span>, <span class="n">2000</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- draw a line of text every frame</span>
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span>
+    <span class="a">draw</span>.text(<span class="n">20</span>, e.height - <span class="n">40</span>, <span class="s">&quot;Kills: &quot;</span> .. kills, <span class="s">&quot;yellow&quot;</span>, <span class="n">24</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p>The folder now looks like this:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>mods/
+  hello/
+    mod.json
+    main.lua
+</code></pre>
+<h2 id="4-run-it">4. Run it</h2>
+<p>Start the game. Mods are found at start; new ones are switched on. Open the console with <strong><code>** (the key under Esc):
+you should see</code>[hello] Hello from Hello Hunter<code>and</code>[hello] loaded Hello Hunter 1.0`. Start a hunt, press </strong>T**, and
+shoot the T-Rex.</p>
+<p><strong>Change the code while the game runs</strong>: save <code>main.lua</code>, press <strong>F9</strong>, and every script mod reloads, mid-hunt included.</p>
+<h2 id="5-when-something-goes-wrong">5. When something goes wrong</h2>
+<p>Errors never crash the game. They go to the console in red, with the file and line:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>[hello] error in kill: hello/main.lua:12: attempt to perform arithmetic on a nil value (global &#x27;kils&#x27;)
+</code></pre>
+<p>The mod menu (<strong>F1</strong>, tab <em>Scripts</em>) shows each script mod as <em>running</em> or <em>failed</em> with its error. Fix, save, <strong>F9</strong>.</p>
+<p>The console also runs Lua: type <code>world.count()</code> or <code>inspect(player.pos())</code> and press Enter. Everything a mod can use
+works there, which makes it the quickest way to try the API.</p>
+<h2 id="where-next">Where next</h2>
+<ul>
+<li><a href="mods.html">Mod folders, load order, file mods</a>: <code>mod.json</code>, zips, the load order, replacing game files.</li>
+<li><a href="scripting.html">Scripting basics</a>: events, creatures, coordinates, the sandbox, performance.</li>
+<li><a href="examples.html">Examples</a>: complete small mods to copy from.</li>
+<li>The <strong>Lua API</strong> pages on the left: every function, with its parameters and an example.</li>
+<li><a href="content.html">Content packs</a>: new dinosaurs, weapons and maps without code.</li>
+</ul>
+<p><strong>Editor support:</strong> download <code>carnivores.d.lua</code> (left, under <em>Downloads</em>) into your mod's folder. With VS Code and its
+<em>Lua</em> extension (by sumneko) you get autocompletion and these docs while typing.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

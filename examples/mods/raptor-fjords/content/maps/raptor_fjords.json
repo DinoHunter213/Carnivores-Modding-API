@@ -1,0 +1,24 @@
+{
+  "id": "raptor_fjords",
+  "terrain": "area3",
+  "name": "Raptor Fjords",
+  "info": "The fjords after the outpost was abandoned.\nPacks of raptors hunt in the mist, day and\nnight. Only small game and raptors\nare licensed here.",
+  "difficulty": "Deadly difficulty.",
+  "price": 400,
+  "times": ["dawn", "night"],
+  "icon": "button_area_active_3",
+  "iconLocked": "button_area_inactive_3",
+  "iconColor": [255, 120, 110],
+  "species": [
+    {"id": "velociraptor", "count": [4, 7]},
+    {"id": "utahraptor", "count": [2, 3]},
+    {"id": "brachiosaurus", "count": 3}
+  ],
+  "huntable": ["velociraptor", "utahraptor", "troodon", "coelophysis", "oviraptor", "parasaurolophus"],
+  "hunt": {
+    "ambientCount": [300, 340],
+    "ambient": {"gallimimus": 3, "moschops": 2, "dimetrodon": 1},
+    "dinoCount": [20, 26],
+    "bonus": {"count": 1, "spawns": 3, "pool": ["velociraptor", "troodon"]}
+  }
+}

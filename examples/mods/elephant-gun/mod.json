@@ -1,0 +1,9 @@
+{
+  "name": "Elephant Gun",
+  "version": "1.0",
+  "author": "Carnivores PC port examples",
+  "description": "A weapon variant: a heavy two-shot rifle. It takes the rifle's slot in a hunt; its own .cat puts the double-barrel shotgun's blast on the rifle's model.",
+  "games": [
+    "dinohunter"
+  ]
+}

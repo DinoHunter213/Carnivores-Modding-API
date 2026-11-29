@@ -1,0 +1,11 @@
+{
+  "name": "Boss Rex",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Press B in a hunt: a giant T-Rex boss (Ice Age: a mammoth) with a health bar, an enraged phase and helpers.",
+  "games": [
+    "dinohunter",
+    "iceage"
+  ],
+  "api": 2
+}

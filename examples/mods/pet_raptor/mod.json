@@ -1,0 +1,11 @@
+{
+  "name": "Pet Raptor",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Press K for a tame Velociraptor (Ice Age: a wolf) that follows you, driven entirely by the script.",
+  "games": [
+    "dinohunter",
+    "iceage"
+  ],
+  "api": 2
+}

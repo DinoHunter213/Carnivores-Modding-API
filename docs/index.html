@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnivores: Dinosaur Hunter HD &amp; Ice Age - PC port</title><link rel="stylesheet" href="style.css"></head>
+<body><aside id="side"><div class="brand"><a href="index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="index.html" class="current">Overview</a></li>
+<li><a href="guides/getting-started.html">Getting started</a></li>
+<li><a href="guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="guides/scripting.html">Scripting basics</a></li>
+<li><a href="guides/examples.html">Examples</a></li>
+<li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="guides/network.html">Multiplayer and networking</a></li>
+<li><a href="guides/formats.html">Data file formats</a></li>
+<li><a href="guides/files.html">The game&#x27;s files</a></li>
+<li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="events.html">Events</a></li>
+<li><a href="api/globals.html">Globals and the sandbox</a></li>
+<li><a href="api/events.html">events (on, emit)</a></li>
+<li><a href="api/game.html">game</a></li>
+<li><a href="api/player.html">player</a></li>
+<li><a href="api/world.html">world</a></li>
+<li><a href="api/camera.html">camera</a></li>
+<li><a href="api/ui.html">ui</a></li>
+<li><a href="api/draw.html">draw</a></li>
+<li><a href="api/hud.html">hud</a></li>
+<li><a href="api/sound.html">sound</a></li>
+<li><a href="api/keys.html">keys</a></li>
+<li><a href="api/timer.html">timer</a></li>
+<li><a href="api/mod.html">mod</a></li>
+<li><a href="api/mods.html">mods</a></li>
+<li><a href="api/net.html">net</a></li>
+<li><a href="api/content.html">content</a></li>
+<li><a href="api/json.html">json</a></li>
+<li><a href="api/extras.html">math, string, table extras</a></li>
+<li><a href="types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><section class="hero"><div class="hero-text"><p class="eyebrow">PC port &middot; Windows &amp; Linux &middot; two games</p><h1>Carnivores: Dinosaur Hunter HD &amp; Ice Age</h1><p class="lead">Two hunting classics in one program: dinosaurs, or mammoths, smilodons and bears in the snow, with mouse and keyboard and a switch between the games on the main menu &mdash; and mods for everything: new animals, weapons and maps, Lua script mods with their own menus, multiplayer.</p><div class="buttons"><a class="btn primary" href="https://github.com/DinoHunter213/Carnivores-PC/releases/latest">Download</a><a class="btn" href="guides/getting-started.html">Start modding</a><a class="btn" href="https://github.com/DinoHunter213/Carnivores-PC">GitHub</a></div></div><div class="hero-shots"><img class="hero-shot" src="assets/hunt-labels.jpg" alt="A Dinosaur Hunter HD hunt, with a script mod&#x27;s names and health bars over the dinosaurs"><img class="hero-shot" src="assets/iceage-hunt.jpg" alt="Two mammoths in a snowy forest in Carnivores: Ice Age"></div></section><div class="features"><div class="feature"><b>Two games, one program</b><span>Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age in one executable, each with its own saves, settings and trophies. Install one of them or both.</span></div><div class="feature"><b>Switch anytime</b><span>More → Switch to Ice Age / Dinosaur Hunter on the main menu restarts in the other game. Not installed yet? The setup asks for its APK first.</span></div><div class="feature"><b>Mouse and keyboard</b><span>PC controls from the start, every key rebindable, any window size, Windows and Linux.</span></div><div class="feature"><b>Your own copy</b><span>Bring each game&#x27;s Android APK (2.0.1) once: the first start checks it and unpacks the game data.</span></div><div class="feature"><b>File mods</b><span>Replace textures, models, sounds, maps and texts by dropping files into a mod folder.</span></div><div class="feature"><b>Content packs</b><span>New animals, weapons and maps in the hunt menu, and every price and rule, in plain JSON.</span></div><div class="feature"><b>Lua scripting</b><span>Events, creatures, the hunter, HUDs, menus, sounds, saves: a full API with an in-game console. One mod can run in both games.</span></div><div class="feature"><b>Multiplayer</b><span>Host or join a hunt: mods get networking and an automatic sync of creatures and players.</span></div></div><h2>Play</h2><ol class="steps"><li><b>Download</b> the zip (Windows) or tar.gz (Linux) from the <a href="https://github.com/DinoHunter213/Carnivores-PC/releases/latest">latest release</a> and unpack it anywhere.</li><li><b>Start</b> <code>carnivores.exe</code> or <code>./carnivores</code>.</li><li><b>Drop your APK</b> of Carnivores: Dinosaur Hunter HD 2.0.1 or Carnivores: Ice Age 2.0.1 onto the setup window (or both). Done &mdash; it happens once per game.</li><li><b>Switch</b> between the games any time: <b>More &rarr; Switch to &hellip;</b> on the main menu.</li></ol><h2>Modding</h2><p>The PC port of Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age loads <strong>mods</strong>: folders or zip files in the
+<code>mods</code> folder, one folder for both games (a mod's mod.json says which games it is for: <a href="guides/mods.html#games">Games</a>).
+A mod can do any mix of three things:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>What it is</th>
+<th>What it can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>File mod</strong></td>
+<td>game files with the same names as the originals</td>
+<td>new textures, models, sounds, maps, menu art, texts</td>
+</tr>
+<tr>
+<td><strong>Content pack</strong></td>
+<td>JSON files in <code>content/</code></td>
+<td>new dinosaurs, weapons and maps in the hunt menu; every price, reward and hunt rule</td>
+</tr>
+<tr>
+<td><strong>Script mod</strong></td>
+<td>Lua code (<code>main.lua</code>)</td>
+<td>anything at run time: spawn and control creatures, game modes, HUDs, menus, shops, events, multiplayer</td>
+</tr>
+</tbody>
+</table>
+<p>Mods combine: a "Velociraptor pack" can ship new models (files), make them huntable with prices (content) and give
+them pack-hunting behaviour (script). In the game, <strong>MODS</strong> on the main menu switches mods on and off and orders them,
+<strong>F1</strong> opens the mod menu (script mods' panels and settings), <strong>`</strong> opens the Lua console, <strong>F9</strong> reloads every script.</p>
+<p>New here? Start with <a href="guides/getting-started.html">Getting started</a>: a working mod in five minutes.</p><h2>Guides</h2><div class="cards"><a class="card" href="guides/getting-started.html"><b>Getting started</b></a><a class="card" href="guides/mods.html"><b>Mod folders, load order, file mods</b></a><a class="card" href="guides/scripting.html"><b>Scripting basics</b></a><a class="card" href="guides/examples.html"><b>Examples</b></a><a class="card" href="guides/content.html"><b>Content packs: species, weapons, maps, prices</b></a><a class="card" href="guides/network.html"><b>Multiplayer and networking</b></a><a class="card" href="guides/formats.html"><b>Data file formats</b></a><a class="card" href="guides/files.html"><b>The game&#x27;s files</b></a><a class="card" href="guides/troubleshooting.html"><b>Troubleshooting</b></a></div><h2>Lua API reference</h2><div class="cards"><a class="card" href="events.html"><b>Events</b><span>everything mods can react to</span></a><a class="card" href="api/globals.html"><b>Globals and the sandbox</b><span>print, require, on, inspect, class and the standard library a mod gets.</span></a><a class="card" href="api/events.html"><b>events (on, emit)</b><span>Listen for game events, add your own, talk to other mods.</span></a><a class="card" href="api/game.html"><b>game</b><span>The game&#x27;s state: which game, stage, hunt, version, screen, messages.</span></a><a class="card" href="api/player.html"><b>player</b><span>The hunter: position, view, health, items.</span></a><a class="card" href="api/world.html"><b>world</b><span>Creatures: spawn, find, kill; fights, god mode; the ground.</span></a><a class="card" href="api/camera.html"><b>camera</b><span>A follow camera on any creature.</span></a><a class="card" href="api/ui.html"><b>ui</b><span>Windows, buttons, sliders, tabs, tables: Dear ImGui for mods, and the mod menu.</span></a><a class="card" href="api/draw.html"><b>draw</b><span>HUD drawing: text, shapes, bars, over the game.</span></a><a class="card" href="api/hud.html"><b>hud</b><span>The game&#x27;s own HUD: hide, move or resize its parts, open and close the hunt&#x27;s menu.</span></a><a class="card" href="api/sound.html"><b>sound</b><span>Play sounds, from the game or your mod.</span></a><a class="card" href="api/keys.html"><b>keys</b><span>Keyboard and mouse.</span></a><a class="card" href="api/timer.html"><b>timer</b><span>Run code later, or again and again.</span></a><a class="card" href="api/mod.html"><b>mod</b><span>Your own mod: files, saved data, settings, exports.</span></a><a class="card" href="api/mods.html"><b>mods</b><span>Other mods: their exports, the list, reloading.</span></a><a class="card" href="api/net.html"><b>net</b><span>Multiplayer: host, join, messages, the automatic sync, other players.</span></a><a class="card" href="api/content.html"><b>content</b><span>Species, weapons, maps, prices, rules and licences at run time; script AIs.</span></a><a class="card" href="api/json.html"><b>json</b><span>Read and write JSON.</span></a><a class="card" href="api/extras.html"><b>math, string, table extras</b><span>Helpers added to Lua&#x27;s own libraries.</span></a></div><h2>Screenshots</h2><div class="gallery"><figure><a href="assets/menu.jpg"><img src="assets/menu.jpg" alt="Dinosaur Hunter HD: the new main menu, with MODS and QUIT" loading="lazy"></a><figcaption>Dinosaur Hunter HD: the new main menu, with MODS and QUIT</figcaption></figure><figure><a href="assets/iceage-menu.jpg"><img src="assets/iceage-menu.jpg" alt="Ice Age: the other game, in the same program" loading="lazy"></a><figcaption>Ice Age: the other game, in the same program</figcaption></figure><figure><a href="assets/iceage-huntmenu.jpg"><img src="assets/iceage-huntmenu.jpg" alt="Ice Age&#x27;s hunt menu: 15 animals to hunt, from the wild boar to the yeti" loading="lazy"></a><figcaption>Ice Age&#x27;s hunt menu: 15 animals to hunt, from the wild boar to the yeti</figcaption></figure><figure><a href="assets/more-switch.jpg"><img src="assets/more-switch.jpg" alt="More → Switch to Ice Age, and back again" loading="lazy"></a><figcaption>More → Switch to Ice Age, and back again</figcaption></figure><figure><a href="assets/arena.jpg"><img src="assets/arena.jpg" alt="Dino Arena, a whole game mode made of one Lua file" loading="lazy"></a><figcaption>Dino Arena, a whole game mode made of one Lua file</figcaption></figure><figure><a href="assets/mod-menu.jpg"><img src="assets/mod-menu.jpg" alt="The mod menu (F1): a mod&#x27;s own admin panel" loading="lazy"></a><figcaption>The mod menu (F1): a mod&#x27;s own admin panel</figcaption></figure><figure><a href="assets/setup.jpg"><img src="assets/setup.jpg" alt="The first start: either APK in, or both; the game data out" loading="lazy"></a><figcaption>The first start: either APK in, or both; the game data out</figcaption></figure><figure><a href="assets/console.jpg"><img src="assets/console.jpg" alt="The Lua console: try the API while you play" loading="lazy"></a><figcaption>The Lua console: try the API while you play</figcaption></figure><figure><a href="assets/controls.jpg"><img src="assets/controls.jpg" alt="Every key rebindable" loading="lazy"></a><figcaption>Every key rebindable</figcaption></figure></div></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "";</script><script src="search-index.js"></script><script src="site.js"></script>
+</body></html>

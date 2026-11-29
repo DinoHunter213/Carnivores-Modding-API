@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>game - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html" class="current">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>game</h1>
+<p class="lead">The game's state: which game, stage, hunt, version, screen, messages.</p>
+<div class="intro"><p><strong>Two games, one API.</strong> The PC port runs Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age; each is its own copy
+of the game, and <code>game.id()</code> tells a mod which one it runs in. A mod runs in a game only when its mod.json lists that
+game in <code>"games"</code> (<a href="../guides/mods.html#games">Mod folders</a>). Every function, event and field is the same in both;
+what differs is the game's content: the species (ids and type numbers, see the
+<a href="../api/world.html#species">species tables</a>), the maps (<code>game.area()</code> 0-6 in Dinosaur Hunter, 0-4 in Ice Age), the texts
+(<code>STR_*</code> keys) and the content registry's built-ins.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#game.id"><code>game.id</code></a></li>
+<li><a href="#game.stage"><code>game.stage</code></a></li>
+<li><a href="#game.inHunt"><code>game.inHunt</code></a></li>
+<li><a href="#game.area"><code>game.area</code></a></li>
+<li><a href="#game.version"><code>game.version</code></a></li>
+<li><a href="#game.apiVersion"><code>game.apiVersion</code></a></li>
+<li><a href="#game.timeScale"><code>game.timeScale</code></a></li>
+<li><a href="#game.text"><code>game.text</code></a></li>
+<li><a href="#game.setText"><code>game.setText</code></a></li>
+<li><a href="#game.language"><code>game.language</code></a></li>
+<li><a href="#game.platform"><code>game.platform</code></a></li>
+<li><a href="#game.screen"><code>game.screen</code></a></li>
+<li><a href="#game.paused"><code>game.paused</code></a></li>
+<li><a href="#game.dt"><code>game.dt</code></a></li>
+<li><a href="#game.shots"><code>game.shots</code></a></li>
+<li><a href="#game.message"><code>game.message</code></a></li>
+<li><a href="#game.project"><code>game.project</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="game.id">
+<h3><a class="hash" href="#game.id">#</a> <code><span class="fn">game.id</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<span class="badge since">since API 2</span>
+<div class="desc"><p>Which game the mod runs in. Each game is its own copy of the program, so this never changes while a mod runs. Use it to pick species and texts in a mod made for both games.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>"dinohunter" (Carnivores: Dinosaur Hunter HD) or "iceage" (Carnivores: Ice Age)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> boss = <span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span> <span class="k">and</span> <span class="s">&quot;mammoth&quot;</span> <span class="k">or</span> <span class="s">&quot;trex&quot;</span>
+<span class="a">world</span>.spawnNear(boss, <span class="n">6000</span>)</code></pre>
+</section>
+<section class="entry" id="game.stage">
+<h3><a class="hash" href="#game.stage">#</a> <code><span class="fn">game.stage</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>Which screen the game is on.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>the current stage: menu_main, menu_hunt, menu_options, menu_more, menu_help, menu_about, menu_shop, loading, hunt, menu_privacy, privacy_terms, privacy_policy (or none)</td></tr>
+</table>
+</section>
+<section class="entry" id="game.inHunt">
+<h3><a class="hash" href="#game.inHunt">#</a> <code><span class="fn">game.inHunt</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether a hunt is running.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true while hunting (the hunter exists)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="game.area">
+<h3><a class="hash" href="#game.area">#</a> <code><span class="fn">game.area</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>The hunt's map.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>the area chosen in the hunt menu: 0 to 6 (Dinosaur Hunter), 0 to 4 (Ice Age)</td></tr>
+</table>
+</section>
+<section class="entry" id="game.version">
+<h3><a class="hash" href="#game.version">#</a> <code><span class="fn">game.version</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>The game version.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>"2.0.1-pc"</td></tr>
+</table>
+</section>
+<section class="entry" id="game.apiVersion">
+<h3><a class="hash" href="#game.apiVersion">#</a> <code><span class="fn">game.apiVersion</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>The version of this API. It grows by one with every release that adds to it; nothing is removed. A mod that needs newer functions says so in mod.json (<code>"api": 2</code>); older games then show why it does not run.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>the modding API's version (2 in this release)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">game</span>.apiVersion() &gt;= <span class="n">2</span> <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;running in &quot;</span> .. <span class="a">game</span>.id()) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="game.timeScale">
+<h3><a class="hash" href="#game.timeScale">#</a> <code><span class="fn">game.timeScale</span>(<span class="p opt">factor?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>Slow motion or fast forward for the whole game (creatures, the hunter, animations, timers of the game).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>factor</code> <span class="optional">optional</span></td><td class="type">number</td><td>0.05 to 4; 1 = normal</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the factor</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;V&quot;</span>, <span class="k">function</span>() <span class="a">game</span>.timeScale(<span class="a">game</span>.timeScale() == <span class="n">1</span> <span class="k">and</span> <span class="n">0.25</span> <span class="k">or</span> <span class="n">1</span>) <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="game.text">
+<h3><a class="hash" href="#game.text">#</a> <code><span class="fn">game.text</span>(<span class="p">key</span>, <span class="p opt">language?</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<div class="desc"><p>One of the game's texts in the current (or a given) language.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>a key of the game's strings.csv, e.g. "STR_T_REX"</td></tr>
+<tr><td><code>language</code> <span class="optional">optional</span></td><td class="type">string</td><td>"en", "de", "fr", "es" ...</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td>the text, nil when there is no such key</td></tr>
+</table>
+</section>
+<section class="entry" id="game.setText">
+<h3><a class="hash" href="#game.setText">#</a> <code><span class="fn">game.setText</span>(<span class="p">key</span>, <span class="p">text</span>)</code></h3>
+<div class="desc"><p>Replaces one of the game's texts (menus, messages, names). Texts the game shows from now on use it; menus already built show it the next time they are made. Letters outside Latin-1 become <code>?</code> (the game's fonts lack them).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>text</code></td><td class="type">string|nil</td><td>the new text; nil = the original again</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">game</span>.setText(<span class="s">&quot;STR_T_REX&quot;</span>, <span class="s">&quot;Rexy&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="game.language">
+<h3><a class="hash" href="#game.language">#</a> <code><span class="fn">game.language</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>The game's language.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>"en", "de", "fr", "es" ...</td></tr>
+</table>
+</section>
+<section class="entry" id="game.platform">
+<h3><a class="hash" href="#game.platform">#</a> <code><span class="fn">game.platform</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>The operating system.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>"linux" or "windows"</td></tr>
+</table>
+</section>
+<section class="entry" id="game.screen">
+<h3><a class="hash" href="#game.screen">#</a> <code><span class="fn">game.screen</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>The window size in UI units (the coordinates of draw.* and ui.window).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="game.paused">
+<h3><a class="hash" href="#game.paused">#</a> <code><span class="fn">game.paused</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the hunt is paused.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true while the game menu (pause) is open</td></tr>
+</table>
+</section>
+<section class="entry" id="game.dt">
+<h3><a class="hash" href="#game.dt">#</a> <code><span class="fn">game.dt</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>The game's time step of the last frame (0 while paused).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>seconds</td></tr>
+</table>
+</section>
+<section class="entry" id="game.shots">
+<h3><a class="hash" href="#game.shots">#</a> <code><span class="fn">game.shots</span>() <span class="arrow">&rarr;</span> <span class="ret">integer, integer</span></code></h3>
+<div class="desc"><p>The hunt's shooting statistics.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>shots fired this hunt</td></tr>
+<tr><td class="type">integer</td><td>shots that hit</td></tr>
+</table>
+</section>
+<section class="entry" id="game.message">
+<h3><a class="hash" href="#game.message">#</a> <code><span class="fn">game.message</span>(<span class="p">text</span>, <span class="p opt">seconds?</span>, <span class="p opt">color?</span>)</code></h3>
+<div class="desc"><p>Shows a short message at the bottom right (the same as ui.toast).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td>the message</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>how long it shows (default 4)</td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>text colour (default white)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">game</span>.message(<span class="s">&quot;A T-Rex is near!&quot;</span>, <span class="n">5</span>, <span class="s">&quot;orange&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="game.project">
+<h3><a class="hash" href="#game.project">#</a> <code><span class="fn">game.project</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Where a world point appears on the screen, for labels and markers.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td>world x</td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td>world y (height)</td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td>world z</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>screen x (nothing when the point is behind the camera or not in a hunt)</td></tr>
+<tr><td class="type">number?</td><td>screen y</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> sx, sy = <span class="a">game</span>.project(x, <span class="a">world</span>.ground(x, z) + <span class="n">300</span>, z)
+<span class="k">if</span> sx <span class="k">then</span> <span class="a">draw</span>.text(sx, sy, <span class="s">&quot;X marks the spot&quot;</span>, <span class="s">&quot;red&quot;</span>, <span class="n">20</span>, <span class="s">&quot;center&quot;</span>) <span class="k">end</span></code></pre>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

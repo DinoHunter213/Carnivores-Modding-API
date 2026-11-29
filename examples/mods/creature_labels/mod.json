@@ -1,0 +1,7 @@
+{
+  "name": "Creature Labels",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Names and health bars over nearby creatures.",
+  "games": ["dinohunter", "iceage"]
+}
