@@ -1,0 +1,7 @@
+{
+  "name": "Admin Menu",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "A mod menu tab (F1) to spawn any species, switch god mode, fights and more, and inspect every creature.",
+  "games": ["dinohunter", "iceage"]
+}

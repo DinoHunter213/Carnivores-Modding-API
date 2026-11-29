@@ -1,0 +1,7 @@
+{
+  "name": "Perk Shop",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Earn points for kills, spend them in a shop window (P) on perks: radar, heavy rounds, a second life.",
+  "games": ["dinohunter", "iceage"]
+}

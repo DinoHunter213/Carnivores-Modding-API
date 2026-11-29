@@ -1,0 +1,9 @@
+{
+  "name": "Cheap Hunting",
+  "version": "1.0",
+  "author": "Carnivores PC port examples",
+  "description": "A rules override: half-price licences, maps and weapons, cheaper supplies, more dinosaurs per hunt, ten species per hunt and a better start.",
+  "games": [
+    "dinohunter"
+  ]
+}

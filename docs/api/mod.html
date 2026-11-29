@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mod - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html" class="current">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>mod</h1>
+<p class="lead">Your own mod: files, saved data, settings, exports.</p>
+<div class="intro"><p><code>mod</code> is your mod's own table (every mod has a different one).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#mod.id"><code>mod.id</code></a></li>
+<li><a href="#mod.name"><code>mod.name</code></a></li>
+<li><a href="#mod.version"><code>mod.version</code></a></li>
+<li><a href="#mod.exports"><code>mod.exports</code></a></li>
+<li><a href="#mod.settings"><code>mod.settings</code></a></li>
+<li><a href="#mod.setting"><code>mod.setting</code></a></li>
+<li><a href="#mod.save"><code>mod.save</code></a></li>
+<li><a href="#mod.load"><code>mod.load</code></a></li>
+<li><a href="#mod.read"><code>mod.read</code></a></li>
+<li><a href="#mod.exists"><code>mod.exists</code></a></li>
+<li><a href="#mod.files"><code>mod.files</code></a></li>
+<li><a href="#mod.writeData"><code>mod.writeData</code></a></li>
+<li><a href="#mod.readData"><code>mod.readData</code></a></li>
+<li><a href="#mod.deleteData"><code>mod.deleteData</code></a></li>
+<li><a href="#mod.dataFiles"><code>mod.dataFiles</code></a></li>
+</ul></div>
+<h2>Fields</h2><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="mod.id"><td><code>mod.id</code></td><td class="type">string</td><td>read</td><td>your mod's id: its folder or zip name</td></tr>
+<tr id="mod.name"><td><code>mod.name</code></td><td class="type">string</td><td>read</td><td>the name from mod.json</td></tr>
+<tr id="mod.version"><td><code>mod.version</code></td><td class="type">string</td><td>read</td><td>the version from mod.json</td></tr>
+<tr id="mod.exports"><td><code>mod.exports</code></td><td class="type">table</td><td>read / write</td><td>what other mods get with <code>mods.get("yourid")</code>: put functions and data here</td></tr>
+<tr id="mod.settings"><td><code>mod.settings</code></td><td class="type">table</td><td>read</td><td>the current values of your settings (see mod.setting)</td></tr>
+</table>
+<h2>Functions</h2>
+<section class="entry" id="mod.setting">
+<h3><a class="hash" href="#mod.setting">#</a> <code><span class="fn">mod.setting</span>(<span class="p">key</span>, <span class="p">default</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<div class="desc"><p>Declares a setting the player can change in the mod menu's Settings tab. Values are saved; read them from <code>mod.settings</code> (always current); the <code>setting</code> event tells you when one changed.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>default</code></td><td class="type">boolean|number|string</td><td>its type sets the widget</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>label, help (tooltip), min + max (a slider), options (a list of strings: a drop-down)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td>the current value (saved from earlier, or the default)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">mod</span>.setting(<span class="s">&quot;count&quot;</span>, <span class="n">3</span>, {label = <span class="s">&quot;Raptors per wave&quot;</span>, min = <span class="n">1</span>, max = <span class="n">20</span>})
+<span class="a">mod</span>.setting(<span class="s">&quot;hard&quot;</span>, <span class="k">false</span>, {label = <span class="s">&quot;Hard mode&quot;</span>})
+<span class="c">-- later:</span>
+<span class="k">for</span> i = <span class="n">1</span>, <span class="a">mod</span>.settings.count <span class="k">do</span> <span class="a">world</span>.spawnNear(<span class="s">&quot;velociraptor&quot;</span>, <span class="n">2500</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="mod.save">
+<h3><a class="hash" href="#mod.save">#</a> <code><span class="fn">mod.save</span>(<span class="p">value</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Saves data for your mod (JSON in the game's save folder, moddata/<id>.json). One value; use a table for many.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td>tables, strings, numbers, booleans</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td>true, or nil and an error</td></tr>
+</table>
+</section>
+<section class="entry" id="mod.load">
+<h3><a class="hash" href="#mod.load">#</a> <code><span class="fn">mod.load</span>() <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<div class="desc"><p>Loads what mod.save saved.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td>what mod.save saved, nil when nothing</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> data = <span class="a">mod</span>.load() <span class="k">or</span> {bestScore = <span class="n">0</span>}</code></pre>
+</section>
+<section class="entry" id="mod.read">
+<h3><a class="hash" href="#mod.read">#</a> <code><span class="fn">mod.read</span>(<span class="p">path</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil, string?</span></code></h3>
+<div class="desc"><p>Reads a file of your mod (e.g. JSON data).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>path</code></td><td class="type">string</td><td>relative to your mod's folder</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td>the contents</td></tr>
+<tr><td class="type">string?</td><td>error</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> waves = <span class="a">json</span>.decode(<span class="a">mod</span>.read(<span class="s">&quot;waves.json&quot;</span>))</code></pre>
+</section>
+<section class="entry" id="mod.exists">
+<h3><a class="hash" href="#mod.exists">#</a> <code><span class="fn">mod.exists</span>(<span class="p">path</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether your mod has the file.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>path</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="mod.files">
+<h3><a class="hash" href="#mod.files">#</a> <code><span class="fn">mod.files</span>(<span class="p opt">folder?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Lists files of your mod.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>folder</code> <span class="optional">optional</span></td><td class="type">string</td><td>default: the mod's folder</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>names, sorted; folders end in /</td></tr>
+</table>
+</section>
+<section class="entry" id="mod.writeData">
+<h3><a class="hash" href="#mod.writeData">#</a> <code><span class="fn">mod.writeData</span>(<span class="p">name</span>, <span class="p">text</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Writes a file into your mod's data folder (moddata/<id>/ in the save folder): logs, exported data, many save slots.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a file name, may contain folders: "maps/arena1.json"</td></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td>the contents (text or binary, up to 16 MB)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td>true, or nil and an error</td></tr>
+</table>
+</section>
+<section class="entry" id="mod.readData">
+<h3><a class="hash" href="#mod.readData">#</a> <code><span class="fn">mod.readData</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<div class="desc"><p>Reads a file of your data folder.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="mod.deleteData">
+<h3><a class="hash" href="#mod.deleteData">#</a> <code><span class="fn">mod.deleteData</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Deletes a file of your data folder.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="mod.dataFiles">
+<h3><a class="hash" href="#mod.dataFiles">#</a> <code><span class="fn">mod.dataFiles</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Lists the files of your data folder.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>names (with folders), sorted</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

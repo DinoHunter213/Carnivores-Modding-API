@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>player - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html" class="current">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>player</h1>
+<p class="lead">The hunter: position, view, health, items.</p>
+<div class="intro"><p>Functions that read return nothing outside a hunt (<code>player.pos()</code> gives no values); functions that change the hunter
+raise an error outside a hunt: check <code>game.inHunt()</code> first. <strong>Yaw</strong> is the game's heading in degrees: 0 looks along -z,
+90 along +x, 180 along +z, 270 along -x (on the game's own map: east, south, west, north); creatures use the same yaw.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#player.exists"><code>player.exists</code></a></li>
+<li><a href="#player.pos"><code>player.pos</code></a></li>
+<li><a href="#player.setPos"><code>player.setPos</code></a></li>
+<li><a href="#player.teleport"><code>player.teleport</code></a></li>
+<li><a href="#player.yaw"><code>player.yaw</code></a></li>
+<li><a href="#player.setYaw"><code>player.setYaw</code></a></li>
+<li><a href="#player.pitch"><code>player.pitch</code></a></li>
+<li><a href="#player.setPitch"><code>player.setPitch</code></a></li>
+<li><a href="#player.forward"><code>player.forward</code></a></li>
+<li><a href="#player.health"><code>player.health</code></a></li>
+<li><a href="#player.setHealth"><code>player.setHealth</code></a></li>
+<li><a href="#player.maxHealth"><code>player.maxHealth</code></a></li>
+<li><a href="#player.alive"><code>player.alive</code></a></li>
+<li><a href="#player.weapon"><code>player.weapon</code></a></li>
+<li><a href="#player.ammo"><code>player.ammo</code></a></li>
+<li><a href="#player.aim"><code>player.aim</code></a></li>
+<li><a href="#player.eye"><code>player.eye</code></a></li>
+<li><a href="#player.credits"><code>player.credits</code></a></li>
+<li><a href="#player.addCredits"><code>player.addCredits</code></a></li>
+<li><a href="#player.camouflage"><code>player.camouflage</code></a></li>
+<li><a href="#player.scent"><code>player.scent</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="player.exists">
+<h3><a class="hash" href="#player.exists">#</a> <code><span class="fn">player.exists</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the hunter exists.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true in a hunt</td></tr>
+</table>
+</section>
+<section class="entry" id="player.pos">
+<h3><a class="hash" href="#player.pos">#</a> <code><span class="fn">player.pos</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The hunter's position.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>y (the ground under him)</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, y, z = <span class="a">player</span>.pos()</code></pre>
+</section>
+<section class="entry" id="player.setPos">
+<h3><a class="hash" href="#player.setPos">#</a> <code><span class="fn">player.setPos</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">z</span>)</code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Moves the hunter. <code>player.setPos(x, z)</code> puts him on the ground there.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td>height; with two arguments (x, z) he stands on the ground</td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.teleport">
+<h3><a class="hash" href="#player.teleport">#</a> <code><span class="fn">player.teleport</span>(<span class="p">x</span>, <span class="p">z</span>)</code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Moves the hunter to x, z on the ground.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.yaw">
+<h3><a class="hash" href="#player.yaw">#</a> <code><span class="fn">player.yaw</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Where the hunter looks (the heading).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>degrees 0-360</td></tr>
+</table>
+</section>
+<section class="entry" id="player.setYaw">
+<h3><a class="hash" href="#player.setYaw">#</a> <code><span class="fn">player.setYaw</span>(<span class="p">yaw</span>)</code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Turns the hunter.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>yaw</code></td><td class="type">number</td><td>degrees</td></tr>
+</table>
+</section>
+<section class="entry" id="player.pitch">
+<h3><a class="hash" href="#player.pitch">#</a> <code><span class="fn">player.pitch</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>How far up or down he looks.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>degrees, + up / - down</td></tr>
+</table>
+</section>
+<section class="entry" id="player.setPitch">
+<h3><a class="hash" href="#player.setPitch">#</a> <code><span class="fn">player.setPitch</span>(<span class="p">pitch</span>)</code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Tilts the view.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>pitch</code></td><td class="type">number</td><td>degrees (-89 to 89)</td></tr>
+</table>
+</section>
+<section class="entry" id="player.forward">
+<h3><a class="hash" href="#player.forward">#</a> <code><span class="fn">player.forward</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The unit direction he looks along, on the ground.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>dx</td></tr>
+<tr><td class="type">number</td><td>dz</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> dx, dz = <span class="a">player</span>.forward()
+<span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="a">world</span>.spawn(<span class="s">&quot;velociraptor&quot;</span>, x + dx * <span class="n">3000</span>, z + dz * <span class="n">3000</span>)</code></pre>
+</section>
+<section class="entry" id="player.health">
+<h3><a class="hash" href="#player.health">#</a> <code><span class="fn">player.health</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The hunter's health.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>current health</td></tr>
+</table>
+</section>
+<section class="entry" id="player.setHealth">
+<h3><a class="hash" href="#player.setHealth">#</a> <code><span class="fn">player.setHealth</span>(<span class="p">health</span>)</code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Sets his health (he dies only by the game's own causes).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>health</code></td><td class="type">number</td><td>above 0, at most player.maxHealth()</td></tr>
+</table>
+</section>
+<section class="entry" id="player.maxHealth">
+<h3><a class="hash" href="#player.maxHealth">#</a> <code><span class="fn">player.maxHealth</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>The hunter's full health.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.alive">
+<h3><a class="hash" href="#player.alive">#</a> <code><span class="fn">player.alive</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the hunter is alive (false outside a hunt).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.weapon">
+<h3><a class="hash" href="#player.weapon">#</a> <code><span class="fn">player.weapon</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>The current weapon.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>the weapon slot in hand, -1 = none</td></tr>
+</table>
+</section>
+<section class="entry" id="player.ammo">
+<h3><a class="hash" href="#player.ammo">#</a> <code><span class="fn">player.ammo</span>(<span class="p opt">slot?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer?, integer?</span></code></h3>
+<div class="desc"><p>A weapon's ammunition; nothing outside a hunt, without a weapon in hand, or for the photo camera.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>slot</code> <span class="optional">optional</span></td><td class="type">integer</td><td>a weapon slot (default: the one in hand)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer?</td><td>the ammunition left (what the HUD shows)</td></tr>
+<tr><td class="type">integer?</td><td>the rounds loaded</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> total, loaded = <span class="a">player</span>.ammo()
+<span class="k">if</span> total <span class="k">then</span> <span class="a">draw</span>.text(<span class="n">20</span>, <span class="n">20</span>, loaded .. <span class="s">&quot; / &quot;</span> .. total) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="player.aim">
+<h3><a class="hash" href="#player.aim">#</a> <code><span class="fn">player.aim</span>(<span class="p opt">distance?</span>) <span class="arrow">&rarr;</span> <span class="ret">string?, number?, number?, number?, Creature?</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>What is under the crosshair: a ray from the hunter's eyes along his view.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>distance</code> <span class="optional">optional</span></td><td class="type">number</td><td>how far to look (default 20000)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>"terrain", "water", "object" or "creature" (nothing when nothing is hit)</td></tr>
+<tr><td class="type">number?</td><td>x of the point hit</td></tr>
+<tr><td class="type">number?</td><td>y</td></tr>
+<tr><td class="type">number?</td><td>z</td></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature?</a></td><td>the creature hit</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> kind, x, y, z, c = <span class="a">player</span>.aim()
+<span class="k">if</span> c <span class="k">then</span> <span class="a">draw</span>.text(<span class="n">20</span>, <span class="n">60</span>, <span class="s">&quot;Target: &quot;</span> .. c.name, <span class="s">&quot;white&quot;</span>, <span class="n">20</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="player.eye">
+<h3><a class="hash" href="#player.eye">#</a> <code><span class="fn">player.eye</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Where the hunter's eyes (the camera) are.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>y</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="player.credits">
+<h3><a class="hash" href="#player.credits">#</a> <code><span class="fn">player.credits</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>The player's credits (the hunt menu's money).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.addCredits">
+<h3><a class="hash" href="#player.addCredits">#</a> <code><span class="fn">player.addCredits</span>(<span class="p">n</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Gives or takes credits (kept with the game's save): rewards, shops, bets.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code></td><td class="type">integer</td><td>credits to give; negative takes (not below 0)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>the new amount</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;kill&quot;</span>, <span class="k">function</span>(e) <span class="k">if</span> e.byHunter <span class="k">then</span> <span class="a">player</span>.addCredits(<span class="n">25</span>) <span class="k">end</span> <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="player.camouflage">
+<h3><a class="hash" href="#player.camouflage">#</a> <code><span class="fn">player.camouflage</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The camouflage item: creatures see the hunter worse.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch it on / off</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether it is on</td></tr>
+</table>
+</section>
+<section class="entry" id="player.scent">
+<h3><a class="hash" href="#player.scent">#</a> <code><span class="fn">player.scent</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The cover-scent item: creatures smell the hunter worse.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch it on / off</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether it is on</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

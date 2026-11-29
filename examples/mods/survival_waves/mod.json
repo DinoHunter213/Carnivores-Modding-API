@@ -1,0 +1,11 @@
+{
+  "name": "Survival Waves",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Waves of predators (raptors; wolves in Ice Age) that grow every round. Three lives. Your best wave is saved.",
+  "games": [
+    "dinohunter",
+    "iceage"
+  ],
+  "api": 2
+}

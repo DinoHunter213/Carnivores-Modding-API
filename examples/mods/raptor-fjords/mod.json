@@ -1,0 +1,9 @@
+{
+  "name": "Raptor Fjords",
+  "version": "1.0",
+  "author": "Carnivores PC port examples",
+  "description": "A map variant: the Vengar Fjords terrain under a new name, at dawn or night only, overrun by raptors (they always live there), without flyers.",
+  "games": [
+    "dinohunter"
+  ]
+}

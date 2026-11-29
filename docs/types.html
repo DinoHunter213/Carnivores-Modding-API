@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types</title><link rel="stylesheet" href="style.css"></head>
+<body><aside id="side"><div class="brand"><a href="index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="guides/getting-started.html">Getting started</a></li>
+<li><a href="guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="guides/scripting.html">Scripting basics</a></li>
+<li><a href="guides/examples.html">Examples</a></li>
+<li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="guides/network.html">Multiplayer and networking</a></li>
+<li><a href="guides/formats.html">Data file formats</a></li>
+<li><a href="guides/files.html">The game&#x27;s files</a></li>
+<li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="events.html">Events</a></li>
+<li><a href="api/globals.html">Globals and the sandbox</a></li>
+<li><a href="api/events.html">events (on, emit)</a></li>
+<li><a href="api/game.html">game</a></li>
+<li><a href="api/player.html">player</a></li>
+<li><a href="api/world.html">world</a></li>
+<li><a href="api/camera.html">camera</a></li>
+<li><a href="api/ui.html">ui</a></li>
+<li><a href="api/draw.html">draw</a></li>
+<li><a href="api/hud.html">hud</a></li>
+<li><a href="api/sound.html">sound</a></li>
+<li><a href="api/keys.html">keys</a></li>
+<li><a href="api/timer.html">timer</a></li>
+<li><a href="api/mod.html">mod</a></li>
+<li><a href="api/mods.html">mods</a></li>
+<li><a href="api/net.html">net</a></li>
+<li><a href="api/content.html">content</a></li>
+<li><a href="api/json.html">json</a></li>
+<li><a href="api/extras.html">math, string, table extras</a></li>
+<li><a href="types.html" class="current">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>Types</h1>
+<p class="lead">The value types the API uses besides Lua's own.</p>
+<section class="entry" id="Creature"><h3><a class="hash" href="#Creature">#</a> Creature</h3><p>A handle to one creature of the hunt. See <strong>world</strong> for its fields and methods. Handles compare equal (<code>==</code>) when they are the same creature and can be table keys. A handle goes stale (<code>c.valid == false</code>) when the creature is removed or a new hunt begins; using a stale handle raises an error.</p></section>
+<section class="entry" id="Color"><h3><a class="hash" href="#Color">#</a> Color</h3><p>A colour: <code>"#rgb"</code>, <code>"#rrggbb"</code>, <code>"#rrggbbaa"</code> (hex), a name (<code>white black red green blue yellow orange gray cyan magenta transparent</code>), or a table <code>{r = 1, g = 0.5, b = 0, a = 1}</code> / <code>{1, 0.5, 0, 1}</code> with values 0-1.</p></section>
+<section class="entry" id="Species"><h3><a class="hash" href="#Species">#</a> Species</h3><p>A species: its id (<code>"trex"</code>, Ice Age <code>"mammoth"</code>) or its type number (<code>24</code>). Each game has its own built-in species: the tables on the world page (<code>game.id()</code> tells which game a mod runs in); content packs add their own.</p></section>
+<section class="entry" id="Filter"><h3><a class="hash" href="#Filter">#</a> Filter</h3><p>Which creatures <code>world.creatures</code>, <code>world.nearest</code> and <code>world.count</code> look at: a species, or a table <code>{species = "trex", radius = 5000, x = ..., z = ..., team = 1, dead = false, all = false}</code> (every field optional).</p></section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "";</script><script src="search-index.js"></script><script src="site.js"></script>
+</body></html>

@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data file formats</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/formats.html" class="current">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="data-file-formats">Data file formats</h1>
+<p>This is the reference for every file format the game reads: what each file is, when the game loads it, its exact
+layout, its limits and what happens when it is missing or broken, for the PC port of Carnivores: Dinosaur Hunter HD.
+Everything was checked against the files of the Android release 2.0.1 (the data the PC port extracts from your APK).
+Where the meaning of a value is not known, this page says <strong>unknown</strong>. Carnivores: Ice Age (the PC port's second game)
+uses the same formats with its own files: five maps, its animals with their own animation order, and its texts in
+<code>strings_ia.csv</code> before <code>strings.csv</code> (<a href="files.html#ice-age">Ice Age's files</a>, <a href="#ice-age-strings_iacsv">its texts</a>).</p>
+<p>The catalog of the actual files (which dinosaur uses which files, which files are safe to replace) is
+<a href="files.html">The game's files</a>. How mods are installed and ordered is in <a href="mods.html">Mod folders, load order, file mods</a>;
+adding <em>new</em> species, weapons and maps (instead of replacing the game's) is done with <a href="content.html">content packs</a>.</p>
+<p><strong>Contents</strong></p>
+<ol>
+<li><a href="#how-the-game-finds-files">How the game finds files</a></li>
+<li><a href="#units-and-coordinates">Units and coordinates</a></li>
+<li><a href="#text-files-the-common-syntax">Text files: the common syntax</a></li>
+<li><a href="#characters-cat">Characters (.cat)</a></li>
+<li><a href="#models-3dn">Models (.3dn)</a></li>
+<li><a href="#animations-ani">Animations (.ani)</a></li>
+<li><a href="#textures-tga-pkm-crt">Textures (.tga, .pkm, .crt)</a></li>
+<li><a href="#sounds-wav">Sounds (.wav)</a></li>
+<li><a href="#maps-man">Maps (.man)</a></li>
+<li><a href="#map-resources-rst">Map resources (.rst)</a></li>
+<li><a href="#map-textures-sky-water-and-fog">Map textures, sky, water and fog</a></li>
+<li><a href="#weapons-and-the-hunters-hands">Weapons and the hunter's hands</a></li>
+<li><a href="#other-3d-assets-hunter-ships-compass-particles">Other 3D assets: hunter, ships, compass, particles</a></li>
+<li><a href="#fonts-fnt-fnthd">Fonts (.fnt, .fnthd)</a></li>
+<li><a href="#localisation-stringscsv">Localisation (strings.csv)</a></li>
+<li><a href="#menu-and-hud-art-sprite-cfg">Menu and HUD art (sprite .cfg)</a></li>
+<li><a href="#shaders-vsh-fsh">Shaders (.vsh, .fsh)</a></li>
+<li><a href="#other-files">Other files</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#missing-and-broken-files">Missing and broken files</a></li>
+<li><a href="#compared-with-the-19981999-pc-games">Compared with the 1998/1999 PC games</a></li>
+<li><a href="#how-to-checklists">How to: checklists</a></li>
+</ol>
+<p>Conventions on this page: all binary numbers are <strong>little-endian</strong> (except inside the PKM header, which is
+big-endian); <code>int32</code> / <code>int16</code> are signed, <code>uint8</code> / <code>uint16</code> / <code>uint32</code> unsigned, <code>float32</code> is an IEEE single.
+Offsets are in bytes from the start of the file or record.</p>
+<hr />
+<h2 id="how-the-game-finds-files">How the game finds files</h2>
+<ul>
+<li><strong>By bare file name.</strong> The game asks for <code>allo.cat</code>, never <code>characters/allo.cat</code>. The data folder is indexed once at
+  start: every file name maps to one path, whatever sub-folder it is in. The sub-folders of <code>data/</code> only keep things
+  tidy.</li>
+<li><strong>Exact spelling.</strong> Names are compared byte for byte, case included, on Windows too: <code>Allo.cat</code> does not replace
+  <code>allo.cat</code>.</li>
+<li><strong>Mods win.</strong> The files of the enabled mods (<code>mods/&lt;mod&gt;/...</code>, any sub-folder) are put over the game's names in load
+  order; the last mod with a name wins. <code>mod.json</code>, <code>README.txt</code>, <code>README.md</code> and the content pack files
+  (<code>content/**/*.json</code>) are not indexed. Files with new names are added. Mods only work when the game runs from a
+  data folder (the normal case); when it reads the APK directly (<code>carnivores the.apk</code>) no mods are loaded.</li>
+<li><strong>Two game files with one name:</strong> the first path in sorted order wins and the log warns. The shipped data has no such
+  case.</li>
+<li><strong>Fallback extensions.</strong> Some loaders try more than one extension:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Asked for</th>
+<th>Tried in this order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a texture <code>name.tga</code> (every texture request)</td>
+<td><code>name.pkm</code>, <code>name.tga</code>, <code>name.crthd</code>, <code>name.tga</code>, <code>name.crt</code>, <code>name.tga</code> - so effectively <strong>.pkm, then .tga, then .crthd, then .crt</strong></td>
+</tr>
+<tr>
+<td>a font <code>name</code></td>
+<td><code>name.fnthd</code>, then <code>name.fnt</code></td>
+</tr>
+<tr>
+<td>an image <code>name</code> read as pixels (grass mask)</td>
+<td><code>name.png</code>: if it exists the load <strong>fails</strong> (PNG is not decoded); else <code>name.tga</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first rule matters for texture mods: <strong>a <code>.tga</code> never replaces a game texture that ships as <code>.pkm</code></strong> (see
+  <a href="#textures-tga-pkm-crt">Textures</a>).</p>
+<p><strong>When files are read.</strong> Files are read when the game needs them; most are kept in memory afterwards. Changing a mod
+takes effect the next time the game loads the file:</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What is loaded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Game start (engine)</td>
+<td>the shaders, <code>strings.csv</code>, <code>user_privacy_config.json</code>, the <code>.tag</code> check files</td>
+</tr>
+<tr>
+<td>Game start (once, after the engine)</td>
+<td>fonts; the sprite <code>.cfg</code> files and the textures they name (menu and HUD art); <code>vignette_screen</code>, <code>binoculars</code>, <code>photoframe</code>, <code>particle</code>, <code>white</code>, <code>compas</code> textures; the hunter's dead body <code>hunter1.cat</code>, the ships <code>ship2a.cat</code> / <code>sship1.cat</code>, the supply bag <code>bag1.cat</code>, the ambient creatures <code>mosh</code>, <code>gall</code>, <code>dimor2</code>, <code>ptera</code>, <code>dimet</code>, <code>brachi1</code> (<code>.cat</code> with their models, textures, animations, sounds); the decoy calls <code>call&lt;N&gt;_a/b/c.wav</code>; the muzzle flash; the hunter's step, water, bush and death sounds; the photo camera sounds; the menu music</td>
+</tr>
+<tr>
+<td>Each hunt (loading screen)</td>
+<td>the map (<code>.man</code>, <code>.rst</code> and everything the <code>.rst</code> names), the hunted species' <code>.cat</code> files, the chosen weapons' <code>.cat</code> files; they are unloaded when the hunt ends</td>
+</tr>
+<tr>
+<td>Trophy room</td>
+<td><code>trophy.man</code> / <code>trophy.rst</code> and the <code>.cat</code> of every trophy's species</td>
+</tr>
+</tbody>
+</table>
+<p>So: menu art, fonts, texts and the always-loaded creatures change after a <strong>restart</strong>; maps, hunted dinosaurs and
+weapons change at the <strong>next hunt</strong>. Textures and models are shared by name while loaded (a second request for
+<code>allo.3dn</code> reuses the loaded one).</p>
+<p><strong>Text encoding.</strong> All text files are single-byte <strong>Windows-1252</strong> (Latin-1 plus the 0x80-0x9F punctuation); line ends
+may be CRLF or LF.</p>
+<hr />
+<h2 id="units-and-coordinates">Units and coordinates</h2>
+<p>These conventions hold for every format below (and for the Lua API, which uses the same world units).</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>World unit</td>
+<td><strong>1/128 metre</strong> (128 units = 1 m)</td>
+<td>the binoculars show distance / 128 as metres; the hunt statistics count the path / 128 as metres</td>
+</tr>
+<tr>
+<td>Terrain cell</td>
+<td>256 units = 2 m</td>
+<td><code>.man</code> layers are per cell</td>
+</tr>
+<tr>
+<td>Map size</td>
+<td>1024 x 1024 cells = 262144 units = 2048 m per side</td>
+<td></td>
+</tr>
+<tr>
+<td>Height step</td>
+<td>64 units = 0.5 m</td>
+<td>ground height = heightmap byte x 64; 0..255 gives 0..16320 units (127.5 m)</td>
+</tr>
+<tr>
+<td>Water level, fog altitude</td>
+<td>x 64 units (same steps as the heightmap)</td>
+<td><code>.rst</code> <code>[water] level</code>, <code>[fog] altitude</code></td>
+</tr>
+<tr>
+<td>Hunter's eye</td>
+<td>256 units above the ground (2 m); 180 under water</td>
+<td>the camera height while walking</td>
+</tr>
+<tr>
+<td>View distance</td>
+<td>76 cells = 19456 units (152 m)</td>
+<td>fog distances in the <code>.rst</code> are fractions of it</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>seconds</td>
+<td>animations: frames per second (<code>kps</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Axes.</strong> +Y is up. The map lies in +X and <strong>-Z</strong>:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>cell x = X / 256          (0..1023, X from 0 to 262144)
+cell z = -Z / 256         (0..1023, Z from 0 to -262144)
+ground vertex (x, z) = (x * 256,  height[x][z] * 64,  -z * 256)
+</code></pre>
+<p>Map layers are stored <code>[x][z]</code>: byte offset <code>x * 1024 + z</code> (low-resolution layers <code>x/2 * 512 + z/2</code>). Viewed as an
+image with the first byte at the top left and rows going down, a layer lines up with the in-game area map picture:
+<strong>rows = cell x (top = 0), columns = cell z (left = 0)</strong>.</p>
+<p><strong>Compass.</strong> On the area map picture and in the <code>.rst</code> bound keys: north = top = <strong>-X</strong>, south = <strong>+X</strong>,
+west = left = <strong>+Z</strong>, east = right = <strong>-Z</strong>.</p>
+<p><strong>Angles.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Unit</th>
+<th>Direction it faces / walks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The hunter (<code>rot.x</code>), <code>.rst</code> birthplace <code>alpha</code></td>
+<td>degrees</td>
+<td>forward = (sin h, -cos h) in (X, Z): 0 = east (-Z), 90 = south (+X), 180 = west, 270 (or -90) = north</td>
+</tr>
+<tr>
+<td>The hunter's pitch (<code>rot.y</code>), birthplace <code>beta</code></td>
+<td>degrees</td>
+<td>look up / down</td>
+</tr>
+<tr>
+<td>Creatures (heading <code>alpha</code>)</td>
+<td>radians</td>
+<td>forward = (cos a, sin a) in (X, Z): 0 = south (+X), pi/2 = west (+Z), pi = north, 3pi/2 = east. Creature alpha = hunter heading - 90 degrees</td>
+</tr>
+<tr>
+<td>Map objects</td>
+<td>90-degree steps</td>
+<td>2 bits per cell in the flags layer</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model space</strong> (what is inside a <code>.3dn</code> / <code>.ani</code>): the files use the 1998 games' left-handed axes and the loader
+negates X when it reads them.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>In the file</th>
+<th>Scale at load / draw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creature</td>
+<td>+Y up, feet at Y = 0, the creature faces <strong>-Z</strong>, file <strong>+X is the creature's left side</strong></td>
+<td>x 1; drawn x (scale0 + random x scaleA) x 64/55 (scale0, scaleA: per-species values built into the game)</td>
+</tr>
+<tr>
+<td>Map object</td>
+<td>+Y up, base at Y = 0</td>
+<td><strong>x 2</strong> at load (1 model unit = 2 world units)</td>
+</tr>
+<tr>
+<td>Weapon (with hands)</td>
+<td>camera space: origin at the eye, +X right, +Y up (negative = below the eye), <strong>+Z forward</strong></td>
+<td>x 1</td>
+</tr>
+<tr>
+<td>Supply bag</td>
+<td>as a creature</td>
+<td>drawn x 2</td>
+</tr>
+</tbody>
+</table>
+<p>Faces are <strong>counter-clockwise seen from outside</strong> in file coordinates read as right-handed (the normal
+(b - a) x (c - a) points out; checked on the shipped models). The loader mirrors X and reverses the order, which keeps
+them facing out. Back faces are culled unless the face is double-sided (flag 1).</p>
+<hr />
+<h2 id="text-files-the-common-syntax">Text files: the common syntax</h2>
+<p><code>.cat</code>, <code>.rst</code>, the sprite <code>.cfg</code> files and the <code>.fnt</code> fonts are read by the same simple word splitter:</p>
+<ul>
+<li>The file is split at <strong>delimiters</strong>: space, tab, CR, LF, <code>=</code> and, for <code>.cat</code> / <code>.rst</code> / <code>.cfg</code>, also <code>"</code> and <code>,</code>.
+  So <code>model = "allo.3dn"</code>, <code>model allo.3dn</code> and <code>model=allo.3dn</code> all give the same two tokens.</li>
+<li>For <code>.cat</code> and <code>.rst</code> the <strong>first token of the file is skipped</strong> (it is a header word: <code>carnivores_character</code>,
+  <code>carnivores_area_resources</code>). Keep a header word; without it the first real token is lost.</li>
+<li>A section starts at its header token (<code>[general]</code>, <code>[animations]</code> ...). Then tokens are read as <strong>key, value</strong>. A
+  known key reads as many value tokens as it needs (a colour reads three). An <strong>unknown key skips exactly one token</strong>.</li>
+<li>There are <strong>no comments.</strong> <code>#</code> or <code>//</code> are ordinary tokens.</li>
+<li><strong>Values cannot contain spaces, tabs, commas, quotes or <code>=</code></strong>: quotes do not protect them. <code>title = "My Dino"</code> is
+  read as <code>title</code>=<code>My</code>, then <code>Dino</code> as a key that swallows the next real key.</li>
+</ul>
+<p>The last two rules are the usual cause of broken mods: an unknown key with two values (<code>foo = 1, 2</code>) or a value with
+a space shifts every following key by one. The shipped <code>.rst</code> files contain keys the game does not read
+(<code>shadow_circle_radius</code>, <code>[fog] color</code>, <code>distance</code>, <code>density</code> ...); they parse correctly only because each has an odd
+number of tokens (a three-number colour is one skipped value plus a skipped "key, value" pair).</p>
+<hr />
+<h2 id="characters-cat">Characters (.cat)</h2>
+<p><strong>What:</strong> a creature, weapon or vehicle: which model, which animations, which sounds, and which sound plays with which
+animation. Text file, <code>characters/&lt;name&gt;.cat</code>. The <code>.cat</code> holds no behaviour: health, speed, size, senses and the AI
+are built into the game (and can be changed with <a href="content.html">content packs</a>).</p>
+<p><strong>Who loads it:</strong> the game, by fixed names: at game start for the always-loaded characters, when a hunt loads for
+the hunted species and the weapons (<a href="files.html#characters-and-weapons">table</a>).</p>
+<h3 id="layout">Layout</h3>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>carnivores_character            &lt;- header word (skipped)
+
+[general]
+title = MyDino                  &lt;- not used by the game
+model = mydino.3dn              &lt;- model file, with extension
+
+[animations]
+count = 3
+animation_id 0
+    file = mydino_walk          &lt;- mydino_walk.ani (no extension here)
+    sound_index = 0             &lt;- optional: sound slot played with this animation
+animation_id 1
+    file = mydino_run
+animation_id 2
+    file = mydino_die
+    sound_index = 1
+
+[sounds]
+count = 2
+sound_id 0
+    file = mydino_step          &lt;- mydino_step.wav (no extension here)
+sound_id 1
+    file = mydino_die
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Key</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[general]</code></td>
+<td><code>model</code></td>
+<td>file name with extension</td>
+<td>must end in <code>.3dn</code>; max 31 characters</td>
+</tr>
+<tr>
+<td></td>
+<td>other keys</td>
+<td>one token</td>
+<td>skipped (<code>title</code> is one of them)</td>
+</tr>
+<tr>
+<td><code>[animations]</code></td>
+<td><code>count</code></td>
+<td>0..64</td>
+<td>number of animation slots used</td>
+</tr>
+<tr>
+<td></td>
+<td><code>animation_id</code></td>
+<td>0..63</td>
+<td>selects the slot the next keys fill</td>
+</tr>
+<tr>
+<td></td>
+<td><code>file</code></td>
+<td>base name</td>
+<td><code>&lt;file&gt;.ani</code>; max 31 characters</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sound_index</code></td>
+<td>0..63</td>
+<td>sound slot played when the animation starts; slots without it play nothing</td>
+</tr>
+<tr>
+<td><code>[sounds]</code></td>
+<td><code>count</code></td>
+<td>0..64</td>
+<td>number of sound slots used</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sound_id</code></td>
+<td>0..63</td>
+<td>selects the slot the next <code>file</code> fills</td>
+</tr>
+<tr>
+<td></td>
+<td><code>file</code></td>
+<td>base name</td>
+<td><code>&lt;file&gt;.wav</code>; max <strong>27</strong> characters (".wav" is appended in a 32-byte buffer)</td>
+</tr>
+</tbody>
+</table>
+<p>Ids and counts are <strong>not range-checked</strong>: an id of 64 or more writes outside the tables (memory corruption). Slots are
+loaded <code>0 .. count-1</code>; a slot without a <code>file</code> has an empty name and fails to load (logged).</p>
+<p><strong>How sounds attach to animations.</strong> When the AI switches a creature to animation <em>n</em>, it plays sound slot
+<code>sound_index[n]</code> from the creature's position, if the hunter is within the sound's range. Weapons play the sound of
+their animation when the weapon changes state (draw, fire, holster, reload). The range of a creature sound is set by
+the game per species and sound slot, not by the file: max distance 7680 units (60 m) by default, up to 30720 for roars
+and calls; the min distance (full volume) is 0.2 x max. Sounds of the ships and the supply bag are played by slot
+number. So <strong>keep the slot order</strong> of the game's <code>.cat</code> when you replace a character's sounds.</p>
+<p><strong>Animation slots</strong> are chosen by the game: each species' AI uses fixed slot numbers for walk, run, idle, eat, die,
+sleep ... A replacement <code>.cat</code> must keep the <strong>same number and order of animations</strong> as the game's file. The slots of
+every species are listed in <a href="files.html#animation-slots">The game's files</a>.</p>
+<hr />
+<h2 id="models-3dn">Models (.3dn)</h2>
+<p><strong>What:</strong> a static mesh: points, triangles with texture coordinates, and the name of its texture. Used for creatures,
+weapons (with the hunter's hands), map objects, vehicles, the compass, the muzzle flash and the sky sphere.</p>
+<p><strong>Who loads it:</strong> the game, when a <code>.cat</code> names it (<code>model</code>), for the map's <code>[objects]</code> (scale 2), and by fixed
+name for <code>sky_sphere.3dn</code>, <code>compas.3dn</code>, <code>muzzle_flash.3dn</code>. A model already loaded under the same name is reused.
+The texture is loaded at the same time.</p>
+<h3 id="layout_1">Layout</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x00</td>
+<td>int32</td>
+<td><code>pointCount</code> (V)</td>
+<td></td>
+</tr>
+<tr>
+<td>0x04</td>
+<td>int32</td>
+<td><code>faceCount</code> (F)</td>
+<td>at most 21845 (see limits)</td>
+</tr>
+<tr>
+<td>0x08</td>
+<td>int32</td>
+<td><code>boneCount</code> (B)</td>
+<td>skipped by the game; B bone records follow the faces</td>
+</tr>
+<tr>
+<td>0x0C</td>
+<td>char[32]</td>
+<td><code>texture</code></td>
+<td>base name, NUL-terminated, max <strong>27</strong> characters; ".tga" is appended and the <a href="#textures-tga-pkm-crt">texture rules</a> apply; empty = no texture</td>
+</tr>
+<tr>
+<td>0x2C</td>
+<td>int32</td>
+<td><code>hasSprite</code></td>
+<td>not 0: a char[32] sprite name follows; skipped by the game (shipped objects name <code>&lt;model&gt;_sprite</code>)</td>
+</tr>
+<tr>
+<td>0x30 (0x50 if hasSprite)</td>
+<td>point[V]</td>
+<td>points</td>
+<td>16 bytes each</td>
+</tr>
+<tr>
+<td>...</td>
+<td>face[F]</td>
+<td>faces</td>
+<td>52 bytes each</td>
+</tr>
+<tr>
+<td>...</td>
+<td>bone[B]</td>
+<td>bones</td>
+<td>48 bytes each; ignored</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing after the faces is read; the shipped files end exactly after the bone records.</p>
+<p><strong>Point</strong> (16 bytes)</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>float32</td>
+<td>x</td>
+<td>model units; negated at load</td>
+</tr>
+<tr>
+<td>4</td>
+<td>float32</td>
+<td>y</td>
+<td>up</td>
+</tr>
+<tr>
+<td>8</td>
+<td>float32</td>
+<td>z</td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td>int16</td>
+<td>owner</td>
+<td>ignored (a group or bone number of the modelling tool)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>int16</td>
+<td>hide</td>
+<td>ignored</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Face</strong> (52 bytes)</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>int32 x 3</td>
+<td>a, b, c</td>
+<td>point indices (counter-clockwise from outside, see <a href="#units-and-coordinates">axes</a>)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>int16 x 6</td>
+<td>ua, va, ub, vb, uc, vc</td>
+<td>texture coordinates, <strong>interleaved per corner</strong>. 0..255 spans the whole texture whatever its size (the shader multiplies by 1/255); v = 0 is the top row of the image; values outside 0..255 repeat</td>
+</tr>
+<tr>
+<td>24</td>
+<td>uint32</td>
+<td>flags</td>
+<td>see below</td>
+</tr>
+<tr>
+<td>28</td>
+<td>24 bytes</td>
+<td>-</td>
+<td>skipped; mostly zero in the shipped files, meaning unknown</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Face flags</strong> used by the game:</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>double-sided (drawn from both sides)</td>
+</tr>
+<tr>
+<td>2, 3</td>
+<td>4, 8</td>
+<td>the face is ignored by shots and collision traces (leaves, glass, see-through parts)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>16</td>
+<td><strong>instant kill</strong>: a shot that hits this face kills the creature at once (the T-Rex's eyes, the Pachycephalosaurus' head ...)</td>
+</tr>
+</tbody>
+</table>
+<p>Other bits occur in the shipped files (32, 64, 128 ...) and have no effect in this game. Transparency is not a face
+flag: world models cut out texels whose alpha is below 0.6.</p>
+<p><strong>Bone</strong> (48 bytes, ignored by the game): char[32] name, float32 x, y, z, int16 parent (-1 = none), int16 unknown.</p>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Bounds for culling (height, radius) are computed from the static points; an animation that moves far outside them
+  may pop out of view at the screen edge.</li>
+<li>Shading: creature and weapon faces are lit uniformly (the colour comes from the light map under the creature). Map
+  objects with <code>use_lod = 0</code> get per-vertex shading from their normals.</li>
+<li>When no animation plays (map objects, or after an animation error) the static points are drawn.</li>
+</ul>
+<hr />
+<h2 id="animations-ani">Animations (.ani)</h2>
+<p><strong>What:</strong> one vertex animation: every point of the model, for every frame. One file per animation slot of a <code>.cat</code>
+(and <code>muzzle_flash_fire.ani</code> for the revolver's flash).</p>
+<h3 id="layout_2">Layout</h3>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x00</td>
+<td>int32</td>
+<td><code>kps</code></td>
+<td>frames per second</td>
+</tr>
+<tr>
+<td>0x04</td>
+<td>int32</td>
+<td><code>frameCount</code> (N)</td>
+<td></td>
+</tr>
+<tr>
+<td>0x08</td>
+<td>int32</td>
+<td><code>pointCount</code> (P)</td>
+<td>must equal the model's V</td>
+</tr>
+<tr>
+<td>0x0C</td>
+<td>int16[N][P][3]</td>
+<td>frames</td>
+<td>x, y, z of each point, <strong>in 1/8 model units</strong> (value / 8), x negated like the model's</td>
+</tr>
+</tbody>
+</table>
+<p>File size = 12 + N x P x 6 bytes (true for every shipped file).</p>
+<h3 id="timing">Timing</h3>
+<ul>
+<li>Length = <strong>(N - 1) / kps seconds</strong>. Frame <code>f = floor(t x kps)</code>, blended linearly with frame <code>f + 1</code>; at the end the
+  time wraps to 0 (looping animations) or holds (deaths). For a seamless loop make the last frame equal to the first.</li>
+<li>The animation's points <strong>replace</strong> the model's static points while it plays.</li>
+<li>When a creature changes animation, the old and the new one are cross-faded over 0.25 s.</li>
+<li><code>kps</code> must be at least 1 and N at least 2. With N = 1 the length is 0 and the game <strong>hangs</strong> (the AI subtracts the
+  length from the time until it is smaller, forever); the same happens when an animation file is missing.</li>
+</ul>
+<h3 id="errors">Errors</h3>
+<ul>
+<li>P smaller than the model's V (data too short): "Animation data overflow" in the log; the static model is shown.</li>
+<li>P larger: the frames are read with the model's point count as stride and look scrambled (no error).</li>
+<li>A frame beyond the end: "Current frame overflow" in the log; the last frame is held.</li>
+</ul>
+<hr />
+<h2 id="textures-tga-pkm-crt">Textures (.tga, .pkm, .crt)</h2>
+<p><strong>Who loads them:</strong> the game, by name. Every request names a <code>.tga</code> (models append ".tga" to their
+texture name, sprite files and <code>.rst</code> keys too); the <a href="#how-the-game-finds-files">fallback order</a> then picks the
+first existing file of <strong><code>&lt;base&gt;.pkm</code>, <code>&lt;base&gt;.tga</code>, <code>&lt;base&gt;.crthd</code>, <code>&lt;base&gt;.crt</code></strong>. The format is chosen by the
+extension of the file found.</p>
+<p>Consequences for mods:</p>
+<ul>
+<li>To replace a texture that ships as <strong>.pkm</strong> you must ship a <code>.pkm</code> of the same base name, <em>or</em> give the model (or
+  sprite file / <code>.rst</code>) a new texture name and ship that as <code>.tga</code>.</li>
+<li>A texture shipped as <strong>.tga</strong> or <strong>.crt</strong> can be replaced by a <code>.tga</code> of the same base name (a <code>.tga</code> is found before
+  a <code>.crt</code>).</li>
+</ul>
+<p>All textures: linear filtering, <strong>no mipmaps</strong>, repeat wrap. Sizes: use <strong>powers of two</strong> (64 ... 2048; the shipped
+ones are all powers of two). The GL ES 2 rules allow repeat only on power-of-two textures, so other sizes can render
+black on some drivers.</p>
+<p><strong>Logical size.</strong> The game treats every texture as half its pixel size (<code>width / 2</code>, <code>height / 2</code>): an HD texture
+stands in for a 1998-size one. Sprite coordinates and atlas tiles are given in these logical units (see
+<a href="#menu-and-hud-art-sprite-cfg">sprites</a>).</p>
+<h3 id="tga-tga">TGA (.tga)</h3>
+<p>Standard Truevision TGA, read field by field from the 18-byte header:</p>
+<table>
+<thead>
+<tr>
+<th>Supported</th>
+<th>Not supported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>image type 2 (true colour) or 3 (greyscale), uncompressed</td>
+<td>RLE (types 9, 10, 11), colour maps (type 1)</td>
+</tr>
+<tr>
+<td>8 bits (greyscale, uploaded as luminance), 24 bits (BGR), 32 bits (BGRA)</td>
+<td>16 bits (rejected)</td>
+</tr>
+<tr>
+<td>bottom-up (descriptor bit 5 = 0) or top-down (bit 5 = 1)</td>
+<td>right-to-left (bit 4 is ignored)</td>
+</tr>
+<tr>
+<td>a TGA 2.0 footer (ignored)</td>
+<td>an <strong>image ID field: <code>idLength</code> must be 0</strong> (the ID is not skipped; pixels would be read from the wrong place)</td>
+</tr>
+</tbody>
+</table>
+<p>8-bit images are uploaded in file row order (not flipped); 24/32-bit images are put top row first. Alpha of 32-bit
+textures: world models cut out texels with alpha &lt; 0.6; sprites and fonts blend.</p>
+<h3 id="pkm-pkm-etc1">PKM (.pkm): ETC1</h3>
+<p>Compressed RGB, no alpha. The 16-byte header:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>char[4]</td>
+<td>magic</td>
+<td><code>50 4B 4D 20</code> ("PKM "); anything else is rejected</td>
+</tr>
+<tr>
+<td>4</td>
+<td>char[2]</td>
+<td>version</td>
+<td>skipped (shipped: "10")</td>
+</tr>
+<tr>
+<td>6</td>
+<td>uint16 BE</td>
+<td>type</td>
+<td>skipped (shipped: 0 = ETC1 RGB without mipmaps)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>uint16 BE</td>
+<td>width</td>
+<td>padded width (multiple of 4); used</td>
+</tr>
+<tr>
+<td>10</td>
+<td>uint16 BE</td>
+<td>height</td>
+<td>padded height; used</td>
+</tr>
+<tr>
+<td>12</td>
+<td>uint16 BE</td>
+<td>original width</td>
+<td>skipped</td>
+</tr>
+<tr>
+<td>14</td>
+<td>uint16 BE</td>
+<td>original height</td>
+<td>skipped</td>
+</tr>
+<tr>
+<td>16</td>
+<td></td>
+<td>ETC1 blocks</td>
+<td>(width / 4) x (height / 4) x 8 bytes, block rows top first</td>
+</tr>
+</tbody>
+</table>
+<p>Tools that write ETC1 <code>.pkm</code> files (for example <code>etc1tool</code> from the Android SDK) produce this layout. On PC the
+blocks go to the driver as ETC1 (OpenGL ES context) or as ETC2 (desktop OpenGL fallback: OpenGL 4.3 or
+<code>ARB_ES3_compatibility</code>).</p>
+<h3 id="crt-crt-crthd-crtlm">CRT (.crt, .crthd, .crtlm)</h3>
+<p>Tatem's own raw format (<code>.crthd</code> and <code>.crtlm</code> are read the same way; only <code>.crt</code> is shipped):</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Type</th>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>uint16</td>
+<td>width</td>
+<td>pixels</td>
+</tr>
+<tr>
+<td>2</td>
+<td>uint16</td>
+<td>height</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>uint8</td>
+<td>bpp</td>
+<td>8, 24 or 32; with bit 7 set (0x98, 0xA0): PVRTC 4 bpp</td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td>pixels</td>
+<td><strong>top row first</strong>, R G B (A) byte order, no padding: width x height x bpp/8 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>PVRTC variant: after the bpp byte an uint32 data size, then the PVRTC data (RGB if bpp &amp; 0x7F = 24, else RGBA). PC
+drivers do not decode PVRTC; the one shipped PVRTC file (<code>trophy_sprites.crt</code>) is not used. Other bpp values create an
+empty texture without an error.</p>
+<p>A CRT is the easiest format to write from a script: 5 header bytes and raw RGBA. Example header of a 256 x 256 RGBA
+file: <code>00 01 00 01 20</code>.</p>
+<h3 id="png-jpg">PNG, JPG</h3>
+<p>Not decoded by the game. (<code>Help/*.png</code> and <code>Help/hud_control.jpg</code> belong to the Android help pages, which the PC
+version does not show.)</p>
+<hr />
+<h2 id="sounds-wav">Sounds (.wav)</h2>
+<p><strong>What:</strong> every sound and the menu music. RIFF WAVE files.</p>
+<p><strong>Who loads them:</strong> the game, by name: the <code>.cat</code> <code>[sounds]</code>, the <code>.rst</code> <code>[sounds]</code> and <code>[ambients]</code>, and fixed names
+(<a href="files.html#sounds">list</a>). Each request reads the file again (sounds are not shared by
+name).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shipped formats</td>
+<td>IMA ADPCM 4-bit (466 files), 16-bit PCM (40), mono, 22050 Hz (some 44100 / 48000)</td>
+</tr>
+<tr>
+<td>Read by the PC port</td>
+<td>its SDL3 sound decoder: PCM 8/16/24/32-bit, float, IMA ADPCM, MS ADPCM, A-law, mu-law; any sample rate (resampled to 48 kHz); stereo is mixed down to mono</td>
+</tr>
+<tr>
+<td>Recommended</td>
+<td>mono 16-bit PCM or IMA ADPCM, 22050 or 44100 Hz</td>
+</tr>
+<tr>
+<td>Looping</td>
+<td>decided by the game (ambients and the menu music loop), not by the file</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>creature, weapon, call and map random sounds are positional with linear roll-off between min and max distance (set by the game); ambients, the menu music and the hunter's own sounds are not</td>
+</tr>
+</tbody>
+</table>
+<p>Limit: 512 sounds loaded at once (the game uses far fewer). A missing or undecodable sound is logged ("Failed to open
+sound file", "Cannot add sound") and stays silent.</p>
+<hr />
+<h2 id="maps-man">Maps (.man)</h2>
+<p><strong>What:</strong> the terrain of one area: heights, three light maps, flags, tiles, objects, object heights, water, fog and
+ambient zones. Binary, <code>areas/&lt;area&gt;.man</code>. Read when a hunt loads (first loading steps). The <code>.man</code> file is
+opened twice: the height map at its start is read last.</p>
+<h3 id="layout_3">Layout</h3>
+<p>Uncompressed part (always at these offsets):</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Layer</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x000000</td>
+<td>1024 x 1024</td>
+<td>heights</td>
+<td>0..255, x 64 units, at the cell corners (vertex x, z)</td>
+</tr>
+<tr>
+<td>0x100000</td>
+<td>1024 x 1024</td>
+<td>light map, dawn</td>
+<td>0..255 brightness (1/255) for creatures and objects</td>
+</tr>
+<tr>
+<td>0x200000</td>
+<td>1024 x 1024</td>
+<td>light map, day</td>
+<td></td>
+</tr>
+<tr>
+<td>0x300000</td>
+<td>1024 x 1024</td>
+<td>light map, night</td>
+<td>only the one for the chosen time of day is kept</td>
+</tr>
+<tr>
+<td>0x400000</td>
+<td>1024 x 1024</td>
+<td>flags</td>
+<td>bits below</td>
+</tr>
+<tr>
+<td>0x500000</td>
+<td>512 x 512</td>
+<td>low-resolution flags</td>
+<td>low nibble: rotation 0..3 of the low-resolution tile (keep the high nibble 0)</td>
+</tr>
+</tbody>
+</table>
+<p>Then seven <strong>RLE-compressed</strong> layers, one after the other (from 0x540000):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decompressed size</th>
+<th>Layer</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1024 x 1024</td>
+<td>tiles</td>
+<td>tile index into the tiles atlas</td>
+</tr>
+<tr>
+<td>2</td>
+<td>512 x 512</td>
+<td>low-resolution tiles</td>
+<td>tile index, used for ground farther than 5888 units (23 cells) or everywhere with <code>use_second_lod</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>1024 x 1024</td>
+<td>objects</td>
+<td>0..253 = index into <code>[objects]</code>; <strong>0xFE</strong> = a hunter start place; <strong>0xFF</strong> = none</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1024 x 1024</td>
+<td>object heights</td>
+<td>base height of the object on that cell, x 64 units</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1024 x 1024</td>
+<td>water</td>
+<td>low nibble = index into <code>[water]</code>; only cells with even x <strong>and</strong> even z are read</td>
+</tr>
+<tr>
+<td>6</td>
+<td>512 x 512</td>
+<td>fog</td>
+<td>0 = none, 1..15 = <code>[fog]</code> entry 0..14</td>
+</tr>
+<tr>
+<td>7</td>
+<td>512 x 512</td>
+<td>ambient zones</td>
+<td>0..15 = index into <code>[ambients]</code></td>
+</tr>
+</tbody>
+</table>
+<p>The file ends after layer 7 (no trailing data in the shipped files).</p>
+<p><strong>RLE layer:</strong> an int32 <code>size</code>, then <code>size</code> bytes of (value, count) byte pairs; each pair writes <code>value</code> <code>count</code> times.
+<code>size</code> counts the compressed bytes (it must be even and greater than 0) and the pairs must expand to <strong>exactly</strong> the
+layer size: more writes past the buffer (memory corruption), fewer leaves stale data from the previous map. Counts are
+1..255 (0 writes nothing). Example: <code>06 00 00 00 | 05 03 FF 02 00 01</code> expands to <code>05 05 05 FF FF 00</code>.</p>
+<p><strong>Flags layer bits:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-1</td>
+<td>0x03</td>
+<td>ground tile rotation, 0..3 x 90 degrees</td>
+</tr>
+<tr>
+<td>2-3</td>
+<td>0x0C</td>
+<td>object rotation, 0..3 x 90 degrees</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0x10</td>
+<td>the cell's two triangles are split along the other diagonal (corner (x+1, z) to (x, z+1) instead of (x, z) to (x+1, z+1))</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0x20</td>
+<td>creatures may not be placed on or around this cell (the Brachiosaurus instead needs water: 0x80)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0x40</td>
+<td>unknown (set in a few shipped maps; no code reads it)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0x80</td>
+<td>water on this cell</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hunter start places</strong> come from three sources, in this order: every <strong>0xFE</strong> cell of the objects layer becomes one
+(at the cell centre, heading -90 degrees = north; the cell is then empty); a <code>[birthplaces]</code> section in the <code>.rst</code>
+<strong>replaces</strong> that list (its <code>count</code> resizes it, its entries overwrite it); in the trophy room the game sets 24 fixed
+places. A hunt starts at a random place (never the same twice in a row); with no place at all the hunter starts at
+(65536, -65536).</p>
+<p><strong>Objects:</strong> an object on cell (x, z) stands at ((x + 0.5) x 256, objectHeight x 64 - 18, -(z + 0.5) x 256), rotated by
+flag bits 2-3. <code>additional_rise</code> of the object type and <code>additional_objects_rise</code> of the map are added to the object
+height byte at load (byte arithmetic, it wraps). Objects whose index is not below the <code>[objects]</code> count, or whose type
+is <code>disabled</code>, are removed at load.</p>
+<p><strong>Missing <code>.man</code>:</strong> the hunt still starts, with the map data that was in memory (flat or the previous map). No error
+screen.</p>
+<hr />
+<h2 id="map-resources-rst">Map resources (.rst)</h2>
+<p><strong>What:</strong> the text part of a map: sky, light colours, fog distances, the tile atlases, the object types, sounds,
+water and fog levels. <code>areas/&lt;area&gt;.rst</code>, read at hunt start step 2 (before the atlases, objects and sounds load).
+<a href="#text-files-the-common-syntax">Common syntax</a> applies; header word <code>carnivores_area_resources</code>.</p>
+<p>Missing <code>.rst</code>: logged ("File '...rst' not found!"); the defaults below apply, with no objects, sounds or water.</p>
+<h3 id="general">[general]</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>detailmap_texture</code></td>
+<td>texture base name</td>
+<td><code>detailmap_default</code> (also used when the named one is missing)</td>
+<td>detail texture repeated once per cell over the ground near the camera</td>
+</tr>
+<tr>
+<td><code>bound_north</code></td>
+<td>cells</td>
+<td>36</td>
+<td>the hunter cannot go below X = value x 256</td>
+</tr>
+<tr>
+<td><code>bound_south</code></td>
+<td>cells</td>
+<td>988</td>
+<td>... above X = value x 256</td>
+</tr>
+<tr>
+<td><code>bound_west</code></td>
+<td>cells</td>
+<td>36</td>
+<td>... above Z = -value x 256</td>
+</tr>
+<tr>
+<td><code>bound_east</code></td>
+<td>cells</td>
+<td>988</td>
+<td>... below Z = -value x 256</td>
+</tr>
+<tr>
+<td><code>use_second_lod</code></td>
+<td>0 / 1</td>
+<td>0</td>
+<td>1 = draw all ground with the low-resolution tiles (and use them for the grass mask)</td>
+</tr>
+<tr>
+<td><code>additional_objects_rise</code></td>
+<td>int</td>
+<td>0</td>
+<td>added to every object height byte</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sky">[sky]</h3>
+<p>Most keys exist three times, prefixed <code>dawn_</code>, <code>day_</code> and <code>night_</code>; only the one for the hunt's time of day is used.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>use_sky_sphere</code></td>
+<td>0 / 1</td>
+<td>1 = draw <code>sky_sphere.3dn</code> with the sky sphere texture plus a cloud plane; 0 = a flat sky fan with the sky texture (every shipped map uses 1)</td>
+</tr>
+<tr>
+<td><code>*_sky_sphere_texture</code></td>
+<td>texture</td>
+<td>gradient on the sky sphere (mapped by the sphere model's UVs)</td>
+</tr>
+<tr>
+<td><code>*_sky_plane_texture</code></td>
+<td>texture</td>
+<td>cloud layer over the camera; repeats, scrolls</td>
+</tr>
+<tr>
+<td><code>*_sky_plane_color</code></td>
+<td>R, G, B (0..255)</td>
+<td>cloud layer tint</td>
+</tr>
+<tr>
+<td><code>*_sky_plane_opacity</code></td>
+<td>0..255</td>
+<td>cloud layer alpha at the zenith (fades to 0 at the horizon)</td>
+</tr>
+<tr>
+<td><code>*_sky_texture</code></td>
+<td>texture</td>
+<td>the sky without sphere (<code>use_sky_sphere = 0</code>)</td>
+</tr>
+<tr>
+<td><code>*_sky_color</code></td>
+<td>R, G, B</td>
+<td>distance fog colour</td>
+</tr>
+<tr>
+<td><code>*_sun_color</code></td>
+<td>R, G, B</td>
+<td>light colour (ground and the light-level colour table of creatures / objects)</td>
+</tr>
+<tr>
+<td><code>*_shadows_color</code></td>
+<td>R, G, B</td>
+<td>ambient colour added in shadow</td>
+</tr>
+<tr>
+<td><code>*_fog_start</code>, <code>*_fog_end</code></td>
+<td>fraction of 19456 units</td>
+<td>distance fog; defaults 38 and 76 cells (0.5, 1.0)</td>
+</tr>
+<tr>
+<td><code>*_clouds_shadows_texture</code></td>
+<td>base name</td>
+<td>cloud shadows: <code>&lt;name&gt;.raw</code> (128 x 128 bytes, darkens creatures / objects) and <code>&lt;name&gt;.tga</code> (darkens the ground); both tile every 128 cells and drift; at night the shadows are halved</td>
+</tr>
+<tr>
+<td><code>*_clouds_speed_scale</code></td>
+<td>number</td>
+<td>drift speed of clouds and cloud shadows (default 1)</td>
+</tr>
+<tr>
+<td><code>snow_density</code></td>
+<td>number</td>
+<td>stored, but no code reads it in this version</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tiles">[tiles]</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>atlas_texture</code></td>
+<td>texture</td>
+<td>the ground tiles atlas: tiles of <strong>64 x 64 pixels</strong>, of which the inner 60 x 60 are sampled (2-pixel border)</td>
+</tr>
+<tr>
+<td><code>atlas_tiles_in_row</code></td>
+<td>power of two</td>
+<td>tiles per row (8 or 16 in the shipped maps)</td>
+</tr>
+<tr>
+<td><code>atlas_tiles_in_column</code></td>
+<td>int</td>
+<td>tiles per column</td>
+</tr>
+<tr>
+<td><code>sprites_atlas_texture</code></td>
+<td>texture</td>
+<td>far-away objects: 128 x 128-pixel sprites, picked by <code>lod_sprite_index</code></td>
+</tr>
+<tr>
+<td><code>grass_atlas_texture</code></td>
+<td>texture</td>
+<td>grass blades: 128 x 128-pixel cells</td>
+</tr>
+<tr>
+<td><code>grass_mask_texture</code></td>
+<td>image base name</td>
+<td>where grass grows (TGA only; see <a href="#map-textures-sky-water-and-fog">grass</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Tile index <em>t</em> is at column <code>t % tilesInRow</code>, row <code>t / tilesInRow</code> (top row 0). The tile count per row must be a power
+of two (the game uses bit masks).</p>
+<h3 id="birthplaces">[birthplaces]</h3>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>[birthplaces]
+count = 2
+birthplace_id 0
+    position = 128000, 0, -96000     &lt;- X, (ignored), Z in world units
+    alpha = 270                      &lt;- heading in degrees (270 = north)
+    beta = 0                         &lt;- pitch in degrees
+birthplace_id 1
+    position = 64000, 0, -64000
+    alpha = 0
+    beta = 0
+</code></pre>
+<p><code>count</code> resizes the start list (and so replaces the 0xFE places of the <code>.man</code>). An id outside 0..count-1 is ignored
+with a warning.</p>
+<h3 id="objects">[objects]</h3>
+<p><code>count</code> (max 256; more are cut with a warning), then per type <code>object_id &lt;n&gt;</code> and its keys:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>base name</td>
+<td><code>&lt;model&gt;.3dn</code>, loaded with scale 2</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td>0 / 1</td>
+<td>1 = the type is not loaded and its cells are emptied</td>
+</tr>
+<tr>
+<td><code>use_lod</code></td>
+<td>0 / 1</td>
+<td>0 = never replaced by a sprite; also gives the model per-vertex shading</td>
+</tr>
+<tr>
+<td><code>lod_sprite_index</code></td>
+<td>int</td>
+<td>sprite in the sprites atlas used far away</td>
+</tr>
+<tr>
+<td><code>lod_dist_factor</code></td>
+<td>number</td>
+<td>larger = the model is drawn farther before the sprite takes over; compared with the <strong>squared</strong> distance x a quality factor from the settings</td>
+</tr>
+<tr>
+<td><code>wind_waving</code></td>
+<td>0 / 1</td>
+<td>the model sways (offset grows with height)</td>
+</tr>
+<tr>
+<td><code>make_noise</code></td>
+<td>0 / 1</td>
+<td>a bush: a rustling sound (<code>bush1..3.wav</code>) when the hunter comes within 64 units of its cell centre</td>
+</tr>
+<tr>
+<td><code>radial_collision_detection</code></td>
+<td>0 / 1</td>
+<td>1 = the hunter collides with a cylinder of radius <code>bound_radius</code>; 0 = with a square of half-size <code>bound_radius</code></td>
+</tr>
+<tr>
+<td><code>face_collision_detection</code></td>
+<td>0 / 1</td>
+<td>1 = the hunter collides with the model's faces instead (faces with flag 4 / 8 excepted)</td>
+</tr>
+<tr>
+<td><code>bound_radius</code></td>
+<td>world units</td>
+<td>collision radius (0 = no collision); creatures are not placed within it when it is 8 or more and walk around it when it is 10 or more</td>
+</tr>
+<tr>
+<td><code>bound_bottom</code>, <code>bound_top</code></td>
+<td>world units, above the object's base</td>
+<td>vertical extent of the collision volume; the hunter can stand on <code>bound_top</code></td>
+</tr>
+<tr>
+<td><code>additional_rise</code></td>
+<td>height steps</td>
+<td>added to this type's object height bytes</td>
+</tr>
+<tr>
+<td><code>use_custom_light</code></td>
+<td>0 / 1</td>
+<td>1 = ignore the light map</td>
+</tr>
+<tr>
+<td><code>custom_light_intensity</code></td>
+<td>0..255</td>
+<td>the light level used then</td>
+</tr>
+<tr>
+<td><code>transparent</code></td>
+<td>0 / 1</td>
+<td>stored; no code reads it</td>
+</tr>
+</tbody>
+</table>
+<p>Other keys of the shipped files (<code>shadow_line_length</code>, <code>shadow_line_intensity</code>, <code>shadow_circle_radius</code>,
+<code>shadow_circle_intensity</code>, <code>static_light</code>) are skipped. Object models share the 128 model slots with everything else
+(see <a href="#limits">limits</a>).</p>
+<h3 id="sounds">[sounds]</h3>
+<p><code>count</code>, then <code>sound_id &lt;n&gt;</code> with <code>file = &lt;base name&gt;</code> (<code>.wav</code>). These are the <strong>random sounds</strong> of the ambients:
+positional, min distance 1536, max 7680 units. Max 64; an id of 64 or more is replaced by 0 with a warning.</p>
+<h3 id="ambients">[ambients]</h3>
+<p><code>count</code>, then <code>ambient_id &lt;n&gt;</code> (max 32; only 0..15 can be addressed by the ambient zone layer):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code></td>
+<td>base name</td>
+<td>looping background sound of the zone (2D)</td>
+</tr>
+<tr>
+<td><code>volume</code></td>
+<td>0..1</td>
+<td>its volume</td>
+</tr>
+<tr>
+<td><code>random_sounds_count</code></td>
+<td>0..16</td>
+<td>random sounds of the zone</td>
+</tr>
+<tr>
+<td><code>random_sound_id</code></td>
+<td>0..15</td>
+<td>selects the random sound the next keys fill (not range-checked)</td>
+</tr>
+<tr>
+<td><code>random_sound_index</code></td>
+<td>int</td>
+<td>index into <code>[sounds]</code></td>
+</tr>
+<tr>
+<td><code>random_sound_volume</code></td>
+<td>0..1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>random_sound_frequency</code></td>
+<td>seconds</td>
+<td>time between random sounds = frequency x 1.5; <strong>only the first random sound's value is used</strong> for the zone</td>
+</tr>
+<tr>
+<td><code>random_sound_daytime_only</code></td>
+<td>0 / 1</td>
+<td>not played at night</td>
+</tr>
+</tbody>
+</table>
+<p>A random sound plays at a random point up to 4096 units around the hunter. Under water the ambient is replaced by
+<code>a_underw.wav</code>.</p>
+<h3 id="water">[water]</h3>
+<p><code>count</code>, then <code>water_id &lt;n&gt;</code> (max 16):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>level</code></td>
+<td>height steps</td>
+<td>water surface at level x 64 units</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>R, G, B</td>
+<td>water colour (dawn and day); default 0, 26, 13</td>
+</tr>
+<tr>
+<td><code>night_color</code></td>
+<td>R, G, B</td>
+<td>water colour at night; default 0, 13, 26</td>
+</tr>
+<tr>
+<td><code>tile_index</code>, <code>opacity</code></td>
+<td></td>
+<td>stored; no code reads them</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fog">[fog]</h3>
+<p><code>count</code>, then <code>fog_id &lt;n&gt;</code> (max 16; zones address 1..15):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>altitude</code></td>
+<td>height steps</td>
+<td>fog top at altitude x 64 units</td>
+</tr>
+<tr>
+<td><code>poisonous</code></td>
+<td>0 / 1</td>
+<td>1 = the hunter loses health below the fog top (and dies in it)</td>
+</tr>
+</tbody>
+</table>
+<p><code>color</code>, <code>distance</code> and <code>density</code> in the shipped files are skipped: this version draws no fog volumes.</p>
+<hr />
+<h2 id="map-textures-sky-water-and-fog">Map textures, sky, water and fog</h2>
+<p>Besides the textures named in the <code>.rst</code>, each map loads files whose names are built from the map name:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Format, size in the shipped maps</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;area&gt;_&lt;dawn/day/night&gt;_shadowmap.tga</code></td>
+<td>1024 x 1024 (one texel per cell), shipped as <code>.pkm</code></td>
+<td>brightness of the ground (red channel), times the cloud shadow. If missing: <code>&lt;area&gt;_shadowmap.tga</code>, then <code>white.tga</code></td>
+</tr>
+<tr>
+<td><code>&lt;area&gt;_&lt;dawn/day/night&gt;_map.tga</code></td>
+<td><strong>256 x 256</strong>, shipped as <code>.crt</code> or <code>.tga</code></td>
+<td>the picture on the in-game map screen; not used in the trophy room</td>
+</tr>
+<tr>
+<td><code>&lt;clouds&gt;.raw</code> / <code>&lt;clouds&gt;.tga</code></td>
+<td>128 x 128 bytes / 128 x 128 8-bit TGA</td>
+<td>cloud shadows (see <code>[sky]</code>)</td>
+</tr>
+<tr>
+<td><code>sky_sphere.3dn</code></td>
+<td>model, radius about 1015</td>
+<td>the sky dome when <code>use_sky_sphere = 1</code></td>
+</tr>
+<tr>
+<td><code>a_underw.wav</code></td>
+<td>sound</td>
+<td>ambient under water</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Area map picture.</strong> Drawn at 256 x 256 screen units over the whole map: one picture pixel = 4 x 4 cells, row = cell
+x / 4 from the top, column = cell z / 4 from the left (the same orientation as the <code>.man</code> layers seen as images). The
+hunter, creature and supply bag markers are placed with that mapping, so the picture must be exactly 256 x 256 pixels.</p>
+<p><strong>Shadow map orientation.</strong> The terrain shaders sample the shadow map at u = cell z / 1024 and v = -(cell x) / 1024
+(wrapped). The shipped shadow maps are stored in the same row order as the <code>.man</code> layers (row = cell x from the top
+of the file): to stay consistent with the game, store yours the same way.</p>
+<p><strong>Grass.</strong> Drawn on cells near the camera when the graphics settings allow, the map has a sprites atlas, and the grass
+mask loaded. The mask is an image <strong>laid over the tiles atlas</strong> (same proportions; the shipped masks are 512 x 512 or
+1024 x 512, like their atlases): for each grass position the game takes the ground texel's atlas coordinates and reads
+the mask's first channel there (red for 24/32-bit, grey for 8-bit). Values below 64 grow nothing; above, the blade
+size grows with the value. So grass grows on tiles, not on cells: paint the mask over the tile pictures. Not on water.
+The blade picture is one of the grass atlas cells.</p>
+<p><strong>Water.</strong> A cell is water when flag 0x80 is set; its level and colour come from <code>[water]</code> entry
+<code>waterLayer[x &amp; ~1][z &amp; ~1] &amp; 0x0F</code>. The hunter counts as under water when the surface is above his eyes (about
+2 m deep); he then loses health and can drown.</p>
+<p><strong>Light.</strong> Creatures and objects take their colour from the chosen light map (x the cloud shadow map, x 0.85 + 0.15),
+converted through a colour table built from <code>*_sun_color</code> and <code>*_shadows_color</code>. The ground uses the shadow map
+texture instead.</p>
+<hr />
+<h2 id="weapons-and-the-hunters-hands">Weapons and the hunter's hands</h2>
+<p>Each weapon is a <a href="#characters-cat">.cat</a> whose model contains the weapon <strong>and the hunter's hands and arms</strong> (one
+texture with both; there is no separate hands file). The model is drawn in camera space (see
+<a href="#units-and-coordinates">model space</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Weapon</th>
+<th>Character type</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Pistol</td>
+<td>0</td>
+<td><code>pistol.cat</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Shotgun</td>
+<td>1</td>
+<td><code>shotgun.cat</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Double-barrel shotgun</td>
+<td>2</td>
+<td><code>dbsgun.cat</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Crossbow</td>
+<td>3</td>
+<td><code>x_bow.cat</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rifle</td>
+<td>4</td>
+<td><code>rifle.cat</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sniper rifle</td>
+<td>5</td>
+<td><code>sniper.cat</code> (the model is <strong>not drawn</strong>: the scope overlay is shown instead)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Photo camera</td>
+<td>34</td>
+<td>loads <code>pistol.cat</code> again for its timing and sounds; the model is not drawn</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Revolver</td>
+<td>41</td>
+<td><code>revolver.cat</code>, plus <code>muzzle_flash.3dn</code> + <code>muzzle_flash_fire.ani</code> while firing</td>
+</tr>
+</tbody>
+</table>
+<p>Naming in the shipped files: <code>&lt;weapon&gt;.3dn</code>, texture <code>&lt;weapon&gt;</code> (<code>.pkm</code> or <code>.crt</code>), animations
+<code>&lt;weapon&gt;_animation_0..3</code> (revolver: <code>revolver_up</code>, <code>_fire</code>, <code>_down</code>, <code>_reload</code>), sounds <code>&lt;weapon&gt;_sound_0..3</code>.</p>
+<p><strong>Animation slots of a weapon</strong> (fixed by the game):</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Played when</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>taking the weapon out</td>
+<td>its <code>sound_index</code>, at the start</td>
+</tr>
+<tr>
+<td>1</td>
+<td>firing (also the idle pose: frame 0 while not firing)</td>
+<td>at each shot</td>
+</tr>
+<tr>
+<td>2</td>
+<td>putting the weapon away</td>
+<td>at the start</td>
+</tr>
+<tr>
+<td>3</td>
+<td>reloading (not used by the crossbow and the sniper rifle; <code>x_bow.cat</code> has 3 slots)</td>
+<td>at the start</td>
+</tr>
+</tbody>
+</table>
+<p>Firing rate, damage, ammunition and magazine size are code / balance values (changeable with
+<a href="content.html">content packs</a>), not part of the files.</p>
+<hr />
+<h2 id="other-3d-assets-hunter-ships-compass-particles">Other 3D assets: hunter, ships, compass, particles</h2>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Files</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hunter's dead body</td>
+<td><code>hunter1.cat</code> (+ <code>hunter1.3dn</code>, texture <code>hunter1</code>)</td>
+<td>shown when the hunter dies. Slot 0: killed on land (loops); slot 1: drowning, then slot 2 (held). Slot 3: unknown</td>
+</tr>
+<tr>
+<td>Drop ship</td>
+<td><code>ship2a.cat</code></td>
+<td>1 animation (the flight); 6 sound slots played by number</td>
+</tr>
+<tr>
+<td>Supply ship</td>
+<td><code>sship1.cat</code></td>
+<td>no animation; 2 sound slots</td>
+</tr>
+<tr>
+<td>Supply bag</td>
+<td><code>bag1.cat</code></td>
+<td>drawn at scale 2; 2 sound slots</td>
+</tr>
+<tr>
+<td>Compass</td>
+<td><code>compas.3dn</code>, texture <code>compas</code></td>
+<td>drawn in screen space</td>
+</tr>
+<tr>
+<td>Muzzle flash</td>
+<td><code>muzzle_flash.3dn</code>, <code>muzzle_flash.tga</code>, <code>muzzle_flash_fire.ani</code></td>
+<td>revolver only</td>
+</tr>
+<tr>
+<td>Particles</td>
+<td><code>particle.tga</code> (shipped <code>.crt</code>, 64 x 64 RGBA)</td>
+<td>every particle (blood, splashes); colours are set by the game; up to 2048 particles</td>
+</tr>
+<tr>
+<td>Screen overlays</td>
+<td><code>vignette_screen</code>, <code>binoculars</code>, <code>viewfinder</code>, <code>photoframe</code> textures</td>
+<td>sprites / full-screen images</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="fonts-fnt-fnthd">Fonts (.fnt, .fnthd)</h2>
+<p><strong>What:</strong> bitmap fonts in the AngelCode <strong>BMFont text format</strong>, one page. The game loads four by name at start:
+<code>ccra14</code>, <code>lith18</code>, <code>ofs13</code>, <code>ofs15</code> (tries <code>&lt;name&gt;.fnthd</code>, then <code>&lt;name&gt;.fnt</code>). A <code>.fnthd</code> is an HD font: its
+metrics are in pixels of a double-size texture and the game draws it at <strong>half scale</strong>; a <code>.fnt</code> is drawn 1:1.</p>
+<p>The file must start with the <code>info</code> line (its first word is skipped like a header). Lines and keys read (other keys
+skip one token, see <a href="#text-files-the-common-syntax">syntax</a>; here <code>"</code> and <code>,</code> are <strong>not</strong> delimiters):</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Keys used</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>info</code></td>
+<td><code>unicode</code></td>
+<td>must be 0 (else the font is rejected)</td>
+</tr>
+<tr>
+<td><code>common</code></td>
+<td><code>lineHeight</code>, <code>scaleW</code>, <code>scaleH</code>, <code>pages</code></td>
+<td><code>pages</code> must be 1</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td><code>file</code></td>
+<td>the texture, <strong>in quotes</strong> (the first and last character are cut off), no spaces; loaded through the <a href="#textures-tga-pkm-crt">texture rules</a></td>
+</tr>
+<tr>
+<td><code>chars</code></td>
+<td>-</td>
+<td></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>id</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>xoffset</code>, <code>yoffset</code>, <code>xadvance</code></td>
+<td><code>id</code> 0..255 (a higher id writes outside the glyph table)</td>
+</tr>
+<tr>
+<td><code>kernings</code></td>
+<td><code>count</code></td>
+<td>below 2048</td>
+</tr>
+<tr>
+<td><code>kerning</code></td>
+<td><code>first</code>, <code>second</code>, <code>amount</code></td>
+<td>only pairs of characters below 128 work</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Glyph texture coordinates are <code>x / scaleW</code>, <code>y / scaleH</code>, top-left origin. The texture may be larger than
+  scaleW x scaleH as long as it has the same proportions (<code>ccra14.fnt</code> declares 128 x 128, its texture is 256 x 256).</li>
+<li><strong>No spaces in any value.</strong> BMFont writes <code>face="Some Name"</code>: a space in the face name shifts the following keys
+  (and can hide <code>common</code>). Remove the face name or write it without spaces.</li>
+<li>Characters are bytes, Windows-1252 (the same as <code>strings.csv</code>); a character without a glyph is skipped.</li>
+<li>In printed text <code>#</code> starts a colour code: <code>#1</code> .. <code>#9</code> pick a colour, <code>#p</code> pulses the alpha, <code>#</code> + anything else
+  returns to the default colour. A <code>#</code> cannot be printed. Up to 3072 glyphs per printed text.</li>
+</ul>
+<hr />
+<h2 id="localisation-stringscsv">Localisation (strings.csv)</h2>
+<p><strong>What:</strong> every text of the game in four languages: <code>localizations/strings.csv</code>. Read once at start.
+<code>strings_ia.csv</code> (Ice Age's texts) is not read by Dinosaur Hunter; Ice Age reads it first (<a href="#ice-age-strings_iacsv">below</a>).</p>
+<h3 id="format">Format</h3>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>key,en,de,fr,es
+STR_EXAMPLE,&quot;Text&quot;,&quot;Text&quot;,&quot;Texte&quot;,&quot;Texto&quot;
+STR_WITH_COMMA,&quot;Up, then down&quot;,&quot;...&quot;,&quot;...&quot;,&quot;...&quot;
+</code></pre>
+<ul>
+<li>First line: the column names. The language columns are found <strong>by name</strong>: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>.</li>
+<li>One line per key; the key is in the first column. A key is looked up by exact string.</li>
+<li>Cells are separated by <code>,</code> or <code>;</code> outside quotes. <code>"</code> toggles quoting and is removed. A backslash escapes:
+  <code>\n</code> new line, <code>\t</code>, <code>\r</code>, <code>\a</code>, <code>\b</code>, <code>\f</code>, <code>\v</code>, and <code>\x</code> = <code>x</code> for any other character (<code>\"</code>, <code>\\</code>, <code>\,</code>).</li>
+<li>CR is ignored; a line ends at LF. <strong>The file must end with a line break</strong> (an unterminated last line is not
+  counted).</li>
+<li><strong>Every line must have the same number of cells as the first.</strong> Cells are stored one after the other, so one missing
+  or extra cell shifts every following line (the log warns "Error in line N").</li>
+<li>Encoding: Windows-1252 bytes. Use only characters the fonts have (codes 32..255; not every font has every glyph).</li>
+<li>In-text markup: <code>#1</code>..<code>#9</code> colours (see <a href="#fonts-fnt-fnthd">fonts</a>).</li>
+</ul>
+<p>Limits: file size 256 KiB (262144 bytes), at most 8192 cells (lines x columns). The shipped file has 335 keys x 5
+columns.</p>
+<h3 id="languages">Languages</h3>
+<p>The language is chosen at start: <code>de</code>, <code>fr</code>, <code>es</code> (and <code>es-MX</code>) select their column, anything else selects <code>en</code>.
+On PC the language comes from the environment variable <code>CARNIVORES_LANG</code>, then <code>LC_ALL</code>, <code>LC_MESSAGES</code>, <code>LANG</code> (the
+part before <code>_</code>, <code>.</code>, <code>@</code> or <code>-</code>), else the system's preferred language. A new language cannot be added as a column
+(only these four names are looked up), but a mod can put any language into one of the four columns.</p>
+<p>If the language's column is missing, column 1 is used. A missing key shows the key itself (and logs an error).</p>
+<h3 id="notes_1">Notes</h3>
+<ul>
+<li>Some texts are copied into fixed 32-byte buffers: <strong>species names, weapon names and area names must stay below 32
+  bytes</strong> (longer ones overwrite memory).</li>
+<li>The PC port reads these optional keys if a mod adds them (English is used otherwise): <code>STR_PORT_LOCK_TROPHY</code>,
+  <code>STR_PORT_UNLOCK_TROPHY</code>, <code>STR_PORT_DELETE_TROPHY</code>.</li>
+<li>A mod replaces the whole file: two mods that both change texts conflict (the later one wins entirely). Content
+  packs can set names and texts of their entries without touching <code>strings.csv</code>, and script mods can replace single
+  texts with <code>game.setText</code>.</li>
+</ul>
+<h3 id="ice-age-strings_iacsv">Ice Age: strings_ia.csv</h3>
+<p>Carnivores: Ice Age reads <code>strings_ia.csv</code> (its own texts: 70 keys, LF line ends) and then its <code>strings.csv</code>, joined
+into <strong>one table</strong> in that order; the game takes the first line with a key, so a key in <code>strings_ia.csv</code> wins. The
+format, the encoding (Windows-1252) and the limits are the same, counted over both files together (256 KiB, 8192
+cells). Ice Age's own keys: the animals <code>STR_ANIMAL1</code> .. <code>STR_ANIMAL15</code> (types 116 .. 130) with <code>_INFO</code> cards,
+<code>STR_PIG</code>, <code>STR_ARCHAEOPTERYX</code>, the maps <code>STR_AREA1</code> .. <code>STR_AREA5</code>, the weapons and Ice Age's wording of hunt and
+option texts. A mod for Ice Age that changes a text replaces <code>strings_ia.csv</code> for those keys (or uses <code>game.setText</code>).</p>
+<hr />
+<h2 id="menu-and-hud-art-sprite-cfg">Menu and HUD art (sprite .cfg)</h2>
+<p><strong>What:</strong> every picture of the menus and the HUD is a <strong>sprite</strong>: a named rectangle of a texture atlas. The rectangles
+are defined in <code>ui/*.cfg</code>; the game draws sprites by name. Loaded at start from
+<code>sprites_backgrounds.cfg</code>, <code>sprites_buttons.cfg</code>, <code>sprites_game_gui.cfg</code>, <code>sprites_menu.cfg</code>,
+<code>sprites_free_to_play_shop.cfg</code>, <code>sprites_menu_dinhunter.cfg</code>, in this order.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>sprite my_button {
+    texture = &quot;gui&quot;            &lt;- atlas texture base name (&quot;.tga&quot; appended; max 27 characters)
+    tc_x = 128                 &lt;- left, in logical pixels (texture pixels / 2)
+    tc_y = 0                   &lt;- top, logical pixels, top-left origin
+    tc_width = 90              &lt;- 0 = the whole texture width
+    tc_height = 160
+
+    tablet_texture = &quot;gui&quot;     &lt;- optional: used instead in the tablet layout
+    tablet_tc_x = 884          &lt;- in texture pixels (the game halves them)
+    tablet_tc_y = 480
+    tablet_tc_width = 140
+    tablet_tc_height = 240
+}
+</code></pre>
+<ul>
+<li>Syntax: the words <code>sprite &lt;name&gt;</code>, then <code>{</code>, keys, <code>}</code> (the braces are separate tokens). The
+  <a href="#text-files-the-common-syntax">common syntax</a> applies. Names up to 31 characters.</li>
+<li>Coordinates: <code>tc_*</code> are in <strong>logical pixels = texture pixels / 2</strong> (a 1024 x 2048 atlas is 512 x 1024 logical);
+  <code>tablet_tc_*</code> are in texture pixels. The drawn size on screen is the logical size (times the scale the game asks for)
+  in the game's virtual screen: 480 units wide when the window is narrower than 3:2 (height = 480 / aspect),
+  otherwise 320 units high (width = 320 x aspect).</li>
+<li>The PC port uses the <strong>tablet layout</strong> by default (<code>--phone</code> selects the phone layout), so <code>tablet_*</code> keys win
+  when present.</li>
+<li>A sprite name defined again (in a later file or a mod's file) updates the earlier definition.</li>
+<li>Max 1024 sprites in all.</li>
+</ul>
+<p>To change menu art, either paint over the atlas with the same layout (keeping the <a href="#textures-tga-pkm-crt">texture rules</a>:
+<code>menu_01</code> ships as <code>.pkm</code>, most others as <code>.tga</code> / <code>.crt</code>), or ship a changed <code>.cfg</code> that points sprites at your own
+texture. New sprite names are only drawn if code or a script asks for them (content packs can list extra <code>.cfg</code>
+files). The sprite names the game uses are listed in <a href="files.html#menu-and-hud-art">The game's files</a>.</p>
+<hr />
+<h2 id="shaders-vsh-fsh">Shaders (.vsh, .fsh)</h2>
+<p><code>shaders/*.vsh</code> / <code>*.fsh</code>: GLSL ES 1.00 sources (each starts with <code>#ifndef GL_ES</code> defines so desktop GL compiles them
+too), loaded at start by name (<code>sh_world_terrain</code>, <code>sh_world_model</code>, <code>sh_gui_sprite</code> ...). They can be replaced, but
+the attribute and uniform names (<code>input_position</code>, <code>input_texCoord</code>, <code>input_tex_scale</code>, <code>input_mvp</code> ...) must stay.
+A shader that <strong>does not compile ends the game at once</strong>; a
+missing shader file leaves the effect empty and the game crashes when it draws with it. <code>sh_gui_postscreen</code>,
+<code>sh_world_clip_plane</code> and the lone <code>.vsh</code>/<code>.fsh</code> halves not listed in <a href="files.html#shaders">The game's files</a> are not used.</p>
+<hr />
+<h2 id="other-files">Other files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common.tag</code>, <code>common_android.tag</code>, <code>dinhunter.tag</code>, <code>dinhunter_android.tag</code></td>
+<td>presence check</td>
+<td>must exist (any content, shipped: 3 bytes), else the game stops at start with "Failed to find TAG file"</td>
+</tr>
+<tr>
+<td><code>user_privacy/user_privacy_config.json</code>, <code>PrivacyPolicy.txt</code>, <code>TermsOfUse.txt</code></td>
+<td>the first-start privacy consent</td>
+<td>JSON listing the documents; leave alone</td>
+</tr>
+<tr>
+<td><code>Help/*.html</code>, <code>*.png</code>, <code>*.jpg</code>, <code>style.css</code></td>
+<td>Android help pages</td>
+<td>not used on PC</td>
+</tr>
+<tr>
+<td><code>lut/lut.tga</code>, <code>lut_normal.tga</code></td>
+<td>colour look-up tables</td>
+<td>not read by the game</td>
+</tr>
+<tr>
+<td>Save folder: <code>carnivores.st</code> (+ <code>.bak</code>, <code>.tmp</code>)</td>
+<td>the player profile</td>
+<td>binary, encrypted and checksummed; not for modding</td>
+</tr>
+<tr>
+<td>Save folder: <code>config_settings.json</code></td>
+<td>settings</td>
+<td>written by the game</td>
+</tr>
+<tr>
+<td>Save folder: <code>carnivores.content.json</code>, <code>moddata/</code></td>
+<td>content pack and script mod data</td>
+<td>see <a href="content.html">content</a>, <a href="mods.html">mods</a></td>
+</tr>
+</tbody>
+</table>
+<p>The game reads no balance file: balance values (health, prices, weapon power ...) are built in; content packs change
+them (<code>rules.json</code> <code>balance</code>).</p>
+<hr />
+<h2 id="limits">Limits</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Limit</th>
+<th>What happens beyond</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Models loaded at once</td>
+<td>128 (characters, weapons, map objects, sky, compass, flash together; a hunt uses about 50)</td>
+<td>"too many models", the model is not loaded</td>
+</tr>
+<tr>
+<td>Faces per model</td>
+<td>21845 (3 x faces must fit 16-bit indices)</td>
+<td>broken drawing</td>
+</tr>
+<tr>
+<td>Points per model</td>
+<td>no fixed limit</td>
+<td></td>
+</tr>
+<tr>
+<td>Model / texture name in a <code>.3dn</code></td>
+<td>27 characters (texture), 31 (model)</td>
+<td>memory corruption / cut off</td>
+</tr>
+<tr>
+<td>Animations per <code>.cat</code></td>
+<td>64</td>
+<td>memory corruption</td>
+</tr>
+<tr>
+<td>Sounds per <code>.cat</code></td>
+<td>64, names 27 characters</td>
+<td>memory corruption</td>
+</tr>
+<tr>
+<td>Animation coordinates</td>
+<td>int16 / 8: -4096 .. +4095.875 model units</td>
+<td>wraps</td>
+</tr>
+<tr>
+<td>Draws per frame</td>
+<td>1024 model instances, 256 per model</td>
+<td>the rest is not drawn</td>
+</tr>
+<tr>
+<td>Sounds loaded at once</td>
+<td>512</td>
+<td>not loaded</td>
+</tr>
+<tr>
+<td>Character types</td>
+<td>256 (content packs use 36 and up)</td>
+<td></td>
+</tr>
+<tr>
+<td>Creatures alive</td>
+<td>1024</td>
+<td></td>
+</tr>
+<tr>
+<td>Map object types</td>
+<td>256 in the <code>.rst</code>; 254 addressable (0xFE, 0xFF reserved); in practice bounded by the 128 model slots</td>
+<td>cut with a warning</td>
+</tr>
+<tr>
+<td>Map sounds / ambients / waters / fogs</td>
+<td>64 / 32 (16 addressable) / 16 / 16 (15 addressable)</td>
+<td>warning, id set to 0 (no check on <code>count</code>)</td>
+</tr>
+<tr>
+<td>Random sounds per ambient</td>
+<td>16</td>
+<td>memory corruption</td>
+</tr>
+<tr>
+<td>Tiles in an atlas</td>
+<td>256 (tile index is a byte), tiles per row a power of two</td>
+<td></td>
+</tr>
+<tr>
+<td>Sprites</td>
+<td>1024</td>
+<td>"Too many sprites"</td>
+</tr>
+<tr>
+<td>Glyphs per text</td>
+<td>3072</td>
+<td>the rest is not drawn</td>
+</tr>
+<tr>
+<td>Kerning pairs per font</td>
+<td>2047</td>
+<td>font rejected</td>
+</tr>
+<tr>
+<td><code>strings.csv</code></td>
+<td>256 KiB; 8192 cells</td>
+<td>larger file: not loaded, every text shows its key; more cells: the cells are not stored and the game crashes at the first text</td>
+</tr>
+<tr>
+<td>Texture size</td>
+<td>no limit in the game; the driver's maximum (2048 is safe)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="missing-and-broken-files">Missing and broken files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Missing</th>
+<th>Broken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.tag</code> files</td>
+<td>the game does not start ("Failed to find TAG file")</td>
+<td>(content not checked)</td>
+</tr>
+<tr>
+<td>shader</td>
+<td>crash when it is used</td>
+<td>compile error: the game ends at once</td>
+</tr>
+<tr>
+<td><code>strings.csv</code></td>
+<td>every text shows its key</td>
+<td>wrong cell count: texts shift to other keys; over 8192 cells: crash</td>
+</tr>
+<tr>
+<td>font</td>
+<td>"font not found", texts in that font are not drawn</td>
+<td>rejected (unicode, pages, kernings): same</td>
+</tr>
+<tr>
+<td>sprite <code>.cfg</code></td>
+<td>logged; its sprites are not drawn</td>
+<td>parsing shifts: wrong pictures</td>
+</tr>
+<tr>
+<td>texture</td>
+<td>logged ("Texture '...' not found!"); the model is drawn with whatever texture was bound before</td>
+<td>"Unsupported format" / "Failed to read": the same</td>
+</tr>
+<tr>
+<td><code>.cat</code></td>
+<td>logged ("Character file '...' not found!"); the type has no model and no animations. Hunt species: the PC port leaves the species out of the hunt. Always-loaded characters and weapons: invisible, and the game can hang when their animation runs (length 0)</td>
+<td>as for its model, animations and sounds</td>
+</tr>
+<tr>
+<td><code>.3dn</code></td>
+<td>logged ("model '...' not found!"); invisible</td>
+<td>wrong counts: reads past the end, garbage</td>
+</tr>
+<tr>
+<td><code>.ani</code></td>
+<td>logged ("Animation file '...' not found!"); <strong>the game can hang</strong> when that animation plays</td>
+<td>too short: static pose, logged; wrong point count: scrambled</td>
+</tr>
+<tr>
+<td><code>.wav</code></td>
+<td>silent, logged</td>
+<td>silent, logged</td>
+</tr>
+<tr>
+<td><code>.man</code></td>
+<td>the hunt starts with stale / empty map data</td>
+<td>RLE size wrong: memory corruption or stale layers</td>
+</tr>
+<tr>
+<td><code>.rst</code></td>
+<td>defaults, no objects / sounds / water</td>
+<td>key misalignment (see <a href="#text-files-the-common-syntax">syntax</a>)</td>
+</tr>
+<tr>
+<td>shadow map</td>
+<td>falls back to <code>&lt;area&gt;_shadowmap</code>, then <code>white</code></td>
+<td></td>
+</tr>
+<tr>
+<td>area map picture</td>
+<td>logged; the map screen shows a wrong or empty picture</td>
+<td></td>
+</tr>
+<tr>
+<td>grass mask</td>
+<td>no grass</td>
+<td>a <code>.png</code> of the same name blocks it</td>
+</tr>
+</tbody>
+</table>
+<p>The log is the game's standard output; error lines name the file.</p>
+<hr />
+<h2 id="compared-with-the-19981999-pc-games">Compared with the 1998/1999 PC games</h2>
+<p>The HD game's data is derived from the PC games of Action Forms (Carnivores, Carnivores 2, Ice Age), but <strong>none of the
+old formats is read</strong>, and no tool made for the old formats reads the HD ones directly.</p>
+<table>
+<thead>
+<tr>
+<th>1998/1999</th>
+<th>HD (this game)</th>
+<th>Differences</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.car</code> (character: model, texture, animations and sounds in one binary)</td>
+<td><code>.cat</code> text file + <code>.3dn</code> + one <code>.ani</code> per animation + <code>.wav</code> + a texture file</td>
+<td>split into separate files; behaviour stays built into the game</td>
+</tr>
+<tr>
+<td><code>.3df</code> (static model)</td>
+<td><code>.3dn</code></td>
+<td>texture name in the header instead of embedded 16-bit pixels; points come before the faces; texture coordinates are 16-bit, interleaved per corner, and span 0..255 whatever the texture size; 52-byte face record; the same kind of point record (x, y, z, owner, hide), face flags (1 double-sided, 4/8, 16 "mortal") and bone table</td>
+</tr>
+<tr>
+<td>animation frames inside <code>.car</code></td>
+<td><code>.ani</code>: kps, frame count, point count, int16 x 8 coordinates</td>
+<td>the vertex data is the same kind (fixed point, x 8)</td>
+</tr>
+<tr>
+<td><code>.map</code> + <code>.rsc</code></td>
+<td><code>.man</code> (binary layers) + <code>.rst</code> (text) + separate textures, models and sounds</td>
+<td>the <code>.man</code> has the same kinds of layers (heights, three light maps, flags, tiles, low-resolution tiles, objects, object heights, water, fog, ambient zones) but RLE-compressed and in its own order; the <code>.rsc</code>'s embedded tiles, objects, sky and sounds became separate files named in the <code>.rst</code></td>
+</tr>
+<tr>
+<td>16-bit textures embedded in the files</td>
+<td>TGA / ETC1 PKM / CRT files at twice the old resolution</td>
+<td>"logical size" = half the pixel size</td>
+</tr>
+</tbody>
+</table>
+<p>The descriptions of the 1998 formats in this table are those commonly used in the Carnivores modding community; they
+were not checked here. Community editors for the old formats (for example <strong>C3Dit</strong> for <code>.car</code> / <code>.3df</code>) can still be
+part of a workflow through a small converter: the model content (points, faces with flags, texture coordinates, bones)
+maps one to one, but the byte layout does not.</p>
+<hr />
+<h2 id="how-to-checklists">How to: checklists</h2>
+<p>The file names below are in <a href="files.html">The game's files</a>. Put every file into your mod folder
+(<code>mods/&lt;your mod&gt;/</code>, any sub-folder) with exactly the game's name.</p>
+<h3 id="retexture-a-dinosaur">Retexture a dinosaur</h3>
+<ol>
+<li>Look up the species in <a href="files.html#characters-and-weapons">the character table</a>: its <code>.3dn</code> and the texture it names,
+   with the shipped format. Example: Allosaurus, <code>allo.3dn</code>, texture <code>allo</code>, shipped as <code>allo.pkm</code> 256 x 256.</li>
+<li>Get the shipped layout: decode the shipped texture (a TGA or CRT is direct; a PKM needs an ETC1 decoder) and paint
+   over it. The model's texture coordinates span the whole image (0..255), so keep the layout.</li>
+<li>Save it in one of two ways:
+   - <strong>Same name, same format family:</strong> shipped <code>.pkm</code> → write an ETC1 <code>.pkm</code> (power of two, multiple of 4; no alpha).
+     Shipped <code>.tga</code> / <code>.crt</code> → write <code>&lt;name&gt;.tga</code> (24 or 32-bit, uncompressed, <code>idLength</code> 0) or a <code>.crt</code>.
+   - <strong>New name, any format:</strong> copy the <code>.3dn</code>, change the 32-byte texture name at offset 0x0C (max 27 characters,
+     pad with zero bytes), ship the changed <code>.3dn</code> and <code>&lt;newname&gt;.tga</code>. This also lets two mods retexture different
+     species without touching each other's files.</li>
+<li>Start a hunt with that species (or restart, for the always-loaded Moschops, Gallimimus, Dimorphodon, Pteranodon,
+   Dimetrodon, Brachiosaurus). If it looks wrong, search the log for the texture name.</li>
+</ol>
+<h3 id="replace-a-sound">Replace a sound</h3>
+<ol>
+<li>Find the file: creature and weapon sounds in their <code>.cat</code> <code>[sounds]</code> section, map sounds in the <code>.rst</code>, fixed names
+   in <a href="files.html#sounds">the sound list</a>.</li>
+<li>Make a RIFF WAV, mono, 16-bit PCM (or IMA ADPCM), 22050 or 44100 Hz. Stereo works but is mixed down.</li>
+<li>Name it exactly like the game's file (<code>allo_sound_4.wav</code>), put it into the mod.</li>
+<li>Range and looping are set by the game, not the file: a quieter sound needs a quieter recording.</li>
+<li>Test: next hunt for map, hunted-species and weapon sounds; restart for the rest.</li>
+</ol>
+<h3 id="new-map-from-an-existing-one">New map from an existing one</h3>
+<p>Replacing an area (file mod) or adding a new one with its own name (a <a href="content.html">content pack</a> map with a new
+<code>terrain</code>) needs the same files:</p>
+<ol>
+<li>Start from a copy of <code>areaN.man</code> and <code>areaN.rst</code> (new name: <code>&lt;terrain&gt;.man</code> / <code>.rst</code>).</li>
+<li>Edit the <code>.man</code> with a script: read the 0x540000-byte uncompressed part, expand the seven RLE layers, change them,
+   compress them again (exact layer sizes!). Edit layers as 1024 x 1024 greyscale images: row = cell x, column = cell
+   z.
+   - Heights 0..255 (0.5 m steps). Keep the outer cells low or blocked: the hunter stays inside <code>bound_*</code>.
+   - Tiles: indices below the atlas tile count; rotation in flags bits 0-1. Low-resolution tiles (512 x 512) for the
+     distance.
+   - Water: flag 0x80 on the cells, the water index in the water layer at even (x, z), levels and colours in <code>[water]</code>.
+   - Objects: type index per cell; the object height layer = the ground height under it (the shipped maps mostly
+     hold the rounded average of the cell's four corner heights); rotation in flags bits 2-3; 0xFE for start places
+     (or a <code>[birthplaces]</code> section).
+   - No-go cells for creatures: flag 0x20. Ambient zones and fog zones: the 512 x 512 layers.
+   - Recompute the three light maps if you changed the terrain shape (creatures and objects use them).</li>
+<li>Edit the <code>.rst</code>: atlas names, <code>[objects]</code> (models you ship or the game's), sounds, waters, fogs, sky.</li>
+<li>Ship the pictures: <code>&lt;terrain&gt;_&lt;dawn/day/night&gt;_map.tga</code> (256 x 256) and the shadow maps (1024 x 1024). When you
+   keep a shipped name, remember that a shipped <code>.pkm</code> shadow map can only be replaced by a <code>.pkm</code>.</li>
+<li>Name and description: <code>STR_AREAn</code> / <code>STR_AREAn_INFO</code> in <code>strings.csv</code> for a replaced area (keep the name below 32
+   bytes), or <code>name</code> / <code>info</code> in the content pack.</li>
+<li>Test each time of day; watch the log for missing files.</li>
+</ol>
+<h3 id="change-menu-text-in-all-languages">Change menu text in all languages</h3>
+<ol>
+<li>Copy the game's <code>strings.csv</code> into your mod (the whole file: a mod cannot change single lines).</li>
+<li>Edit the <code>en</code>, <code>de</code>, <code>fr</code> and <code>es</code> cells of the keys you want. Keep the quotes, the commas, the number of cells per
+   line, the final line break, and Windows-1252 encoding (save as "ANSI" / "Western (Windows-1252)", not UTF-8).</li>
+<li>Keep species, weapon and area names below 32 bytes. Use <code>\n</code> for line breaks inside a text.</li>
+<li>Test every language: start the game with <code>CARNIVORES_LANG=de</code> (<code>fr</code>, <code>es</code>, <code>en</code>). Texts are read at start, so
+   restart after each change.</li>
+</ol>
+<h3 id="new-character-model">New character model</h3>
+<p>Replace a species' model (file mod), or give a <a href="content.html">content pack</a> species your own <code>.cat</code> (<code>"file"</code>) while
+it uses the AI of a shipped species (<code>"ai"</code>). Either way the AI decides which animation slot plays when:</p>
+<ol>
+<li>Pick the species whose AI you want and open its <code>.cat</code>: you need <strong>the same number of animations in the same
+   order</strong> (<a href="files.html#animation-slots">slot table</a>) and the same sound slots (ranges come from the slot number).</li>
+<li>Build the mesh: up to 21845 triangles, +Y up, feet at Y = 0, facing <strong>-Z</strong>, file +X on the creature's left
+   (mirror X when you export from a right-handed tool), counter-clockwise faces seen from outside, 128 units per
+   metre. Remember the game scales creatures by about 1.16 x the species' random scale.</li>
+<li>Mark the instant-kill faces (flag 16) and the faces shots go through (flag 4 or 8); double-sided faces flag 1.</li>
+<li>Texture coordinates 0..255 over the texture, interleaved per corner; texture name in the header (27 characters).</li>
+<li>Export every animation as an <code>.ani</code> with exactly the model's point count, coordinates x 8 as int16 (same X
+   mirroring), <code>kps</code> &gt;= 1, at least 2 frames; for loops make the last frame equal the first.</li>
+<li>Write the <code>.cat</code> (<code>model</code>, one <code>file</code> per slot, <code>sound_index</code> where a sound should play, <code>[sounds]</code>), keeping all
+   names within the length limits and without spaces.</li>
+<li>Ship <code>.cat</code>, <code>.3dn</code>, <code>.ani</code> files, the texture and the <code>.wav</code> files. Test in a hunt (or spawn it with a script)
+   and check the log for "overflow" and "not found" lines.</li>
+</ol></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

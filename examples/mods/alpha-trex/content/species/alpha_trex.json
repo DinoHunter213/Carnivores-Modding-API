@@ -1,0 +1,27 @@
+{
+  // a new species: starts as a copy of its "ai" species (the T-Rex), then takes these fields
+  "id": "alpha_trex",
+  "ai": "trex",
+  "file": "tirex",
+  "name": {"en": "Alpha T-Rex", "de": "Alpha-T-Rex", "fr": "Tyrannosaure alpha", "es": "T. rex alfa"},
+  "card": {
+    "length": "42-52 ft (13-16 m)",
+    "weight": "up to 12 tons",
+    "diet": "Everything that moves",
+    "danger": "The old king of the island.\nOnly a shot in the eye\nbrings him down."
+  },
+  "health": 2048,
+  "score": 140,
+  "price": 2500,
+  "scale": [1.15, 1.4],
+  "mass": 9,
+  "size": 14,
+  "radius": 520,
+  "smell": 0.95,
+  "sight": 0.9,
+  "hearing": 0.85,
+  "carryHeight": 210,
+  "icon": "button_dino_active_9",
+  "iconLocked": "button_dino_inactive_9",
+  "iconColor": [255, 150, 120]
+}
