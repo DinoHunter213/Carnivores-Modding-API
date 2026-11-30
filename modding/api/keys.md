@@ -15,15 +15,15 @@ left right run jump fire zoom binoculars weapon slot1`-`slot9` `map call resuppl
 
 ## Functions
 
-### `keys.bind(key, fn, priority?)` &rarr; `integer`
+### `keys.bind(key, fn, options?)` &rarr; `integer`
 
-Calls fn when the key goes down. The game does not see the key, unless fn returns false.
+Calls fn when the key goes down. The game does not see the key, unless fn returns false. With `touch`, a phone shows an on-screen button for the key (see `touch.button`); the PC only has the key.
 
 | Parameter | Type | |
 |---|---|---|
 | `key` | `string` | key name |
 | `fn` | `function` | fn(e), the key event |
-| `priority` *(optional)* | `integer` |  |
+| `options` *(optional)* | `integer` \| `table` | a priority, or a table: priority, touch (a touch.button options table: on a phone a button that presses this key; since API 3) |
 
 | Returns | |
 |---|---|
@@ -34,6 +34,9 @@ keys.bind("H", function()
   world.god(not world.god())
   game.message("God mode " .. (world.god() and "on" or "off"))
 end)
+
+-- the same, with a button on a phone
+keys.bind("H", toggleGod, {touch = {label = "GOD"}})
 ```
 
 ### `keys.down(key)` &rarr; `boolean`

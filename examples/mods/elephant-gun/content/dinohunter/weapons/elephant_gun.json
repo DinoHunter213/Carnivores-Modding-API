@@ -1,0 +1,7 @@
+{
+  // Dinosaur Hunter: a licence, and the ammunition paid each hunt
+  "id": "elephant_gun",
+  "info": "A double rifle for the biggest game. Two\nheavy rounds, then a long reload. Every\ncarnivore on the island hears it.\n\nPower: ==== Precision: ==={\nLoudness: ==== Firing Rate: ={^^",
+  "price": 1250,
+  "ammoPrice": 60
+}

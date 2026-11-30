@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>group - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html" class="current">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>group</h1>
+<p class="lead">Herds and packs: groups that follow a leader, share alerts, flee and hunt together (since API 3).</p>
+<div class="intro"><p>A <strong>group</strong> is a set of creatures with a leader. The others keep a formation (or a loose distance) around it and move
+with it; when one member notices danger the whole group reacts; a <strong>herd</strong> flees together, a <strong>pack</strong> hunts together:
+it spreads around its target, then attacks in turns while the others circle. A group can have a territory (a home
+zone it returns to) and zones it avoids, and it regroups when it was split.</p>
+<p>Groups steer the game's own AIs through their walk targets and alert state, so the creatures keep their own animations
+and movement; script-driven members (<code>c.ai = false</code>) get the same targets (<code>c.targetX</code> / <code>c.targetZ</code>, <code>c.state</code>, or
+<code>g:slot(c)</code>) and are moved by the group when it has <code>drive = true</code>. A script's groups end with a new hunt and with a
+reload; <a href="population.html">populations</a> make groups for every hunt. The guide: <a href="../guides/world.html">Zones, populations, herds and
+packs</a>.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#group.create"><code>group.create</code></a></li>
+<li><a href="#group.of"><code>group.of</code></a></li>
+<li><a href="#group.get"><code>group.get</code></a></li>
+<li><a href="#group.list"><code>group.list</code></a></li>
+<li><a href="#group"><b>Group</b> fields and methods</a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="group.create">
+<h3><a class="hash" href="#group.create">#</a> <code><span class="fn">group.create</span>(<span class="p">def</span>) <span class="arrow">&rarr;</span> <span class="ret">Group</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Makes a group of creatures.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>def</code></td><td class="type">table</td><td><code>kind</code> ("herd", "pack" or "group"), <code>members</code> = {creatures}, <code>leader</code> = a creature (default: the first member), <code>name</code>, and any options (see the guide): <code>formation</code>, <code>spacing</code>, <code>spread</code>, <code>sharedAlert</code>, <code>flee</code> ("together", "own", false), <code>hunt</code>, <code>huntHunter</code>, <code>prey</code> = {species}, <code>huntRange</code>, <code>surround</code>, <code>attackers</code>, <code>turnTime</code>, <code>ring</code>, <code>territory</code> (a Zone or its name), <code>leash</code>, <code>avoid</code> = {zones}, <code>regroup</code>, <code>wary</code>, <code>drive</code>, <code>feedTime</code>, <code>huntCooldown</code></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/group.html#group">Group</a></td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> herd = {}
+<span class="k">for</span> i = <span class="n">1</span>, <span class="n">5</span> <span class="k">do</span> herd[i] = <span class="a">world</span>.spawn(<span class="s">&quot;parasaurolophus&quot;</span>, x + i * <span class="n">400</span>, z) <span class="k">end</span>
+<span class="k">local</span> g = <span class="a">group</span>.create{kind = <span class="s">&quot;herd&quot;</span>, members = herd, formation = <span class="s">&quot;loose&quot;</span>, wary = <span class="n">2500</span>}</code></pre>
+</section>
+<section class="entry" id="group.of">
+<h3><a class="hash" href="#group.of">#</a> <code><span class="fn">group.of</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">Group|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The group a creature belongs to.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/group.html#group">Group</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="group.get">
+<h3><a class="hash" href="#group.get">#</a> <code><span class="fn">group.get</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">Group|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A group by id or name.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer|string</td><td>an id or a name</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/group.html#group">Group</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="group.list">
+<h3><a class="hash" href="#group.list">#</a> <code><span class="fn">group.list</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every group.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Group</td></tr>
+</table>
+</section>
+<h2 id="group">Group</h2>
+<div class="intro"><p>A handle to one group (<code>group.create</code>, <code>group.of</code> ...). Handles compare equal when they are the same group.</p></div>
+<h3>Fields</h3><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="g.id"><td><code>id</code></td><td class="type">integer</td><td>read</td><td>a number for it</td></tr>
+<tr id="g.valid"><td><code>valid</code></td><td class="type">boolean</td><td>read</td><td>false once it was disbanded (also: a new hunt, a reload for a script's group)</td></tr>
+<tr id="g.kind"><td><code>kind</code></td><td class="type">string</td><td>read</td><td>"herd", "pack" or "group"</td></tr>
+<tr id="g.name"><td><code>name</code></td><td class="type">string</td><td>read / write</td><td>a name (default: kind and id)</td></tr>
+<tr id="g.state"><td><code>state</code></td><td class="type">string</td><td>read</td><td>"calm", "alert", "flee", "hunt", "feed" (a pack at its kill), "regroup" or "home" (walking back to its territory)</td></tr>
+<tr id="g.formation"><td><code>formation</code></td><td class="type">string</td><td>read / write</td><td>"loose", "line", "column", "wedge", "circle" or "free"</td></tr>
+<tr id="g.size"><td><code>size</code></td><td class="type">integer</td><td>read</td><td>how many members</td></tr>
+<tr id="g.leader"><td><code>leader</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>read / write</td><td>the member the others follow; set it to another creature (it joins first)</td></tr>
+<tr id="g.members"><td><code>members</code></td><td class="type">table</td><td>read</td><td>a list of its creatures, the leader first</td></tr>
+<tr id="g.target"><td><code>target</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|string|nil</td><td>read</td><td>what a pack hunts: a creature, "hunter", or nil</td></tr>
+<tr id="g.territory"><td><code>territory</code></td><td class="type">string|nil</td><td>read / write</td><td>its home zone's name; set a Zone, a name or nil</td></tr>
+<tr id="g.rule"><td><code>rule</code></td><td class="type">string|nil</td><td>read</td><td>the population that placed it (nil: a script made it)</td></tr>
+</table><h3>Methods</h3>
+<section class="entry" id="g:add">
+<h3><a class="hash" href="#g:add">#</a> <code><span class="fn">g:add</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Adds a creature (it leaves its old group).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="g:remove">
+<h3><a class="hash" href="#g:remove">#</a> <code><span class="fn">g:remove</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Takes a creature out of the group.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="g:has">
+<h3><a class="hash" href="#g:has">#</a> <code><span class="fn">g:has</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether a creature is a member.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="g:set">
+<h3><a class="hash" href="#g:set">#</a> <code><span class="fn">g:set</span>(<span class="p">opts</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Changes behaviour options.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>opts</code></td><td class="type">table</td><td>options, as group.create's</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>g:set{formation = <span class="s">&quot;wedge&quot;</span>, wary = <span class="n">3000</span>}</code></pre>
+</section>
+<section class="entry" id="g:alert">
+<h3><a class="hash" href="#g:alert">#</a> <code><span class="fn">g:alert</span>(<span class="p opt">threat?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>As if a member noticed the threat: the group reacts (a herd flees, a pack hunts the hunter).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>threat</code> <span class="optional">optional</span></td><td class="type"><a href="../api/world.html#creature">Creature</a>|string</td><td>a creature, or "hunter" / nil for the hunter</td></tr>
+</table>
+</section>
+<section class="entry" id="g:flee">
+<h3><a class="hash" href="#g:flee">#</a> <code><span class="fn">g:flee</span>(<span class="p opt">from?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The group flees together.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>from</code> <span class="optional">optional</span></td><td class="type"><a href="../api/world.html#creature">Creature</a>|string</td><td>a creature, or "hunter" / nil</td></tr>
+</table>
+</section>
+<section class="entry" id="g:hunt">
+<h3><a class="hash" href="#g:hunt">#</a> <code><span class="fn">g:hunt</span>(<span class="p opt">target?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The group hunts: it spreads around the target, then attacks in turns while the others circle.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>target</code> <span class="optional">optional</span></td><td class="type"><a href="../api/world.html#creature">Creature</a>|string</td><td>a creature, or "hunter" / nil</td></tr>
+</table>
+</section>
+<section class="entry" id="g:calm">
+<h3><a class="hash" href="#g:calm">#</a> <code><span class="fn">g:calm</span>()</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Ends a flight or a hunt; the members calm down.</p></div>
+</section>
+<section class="entry" id="g:moveTo">
+<h3><a class="hash" href="#g:moveTo">#</a> <code><span class="fn">g:moveTo</span>(<span class="p">x</span>, <span class="p">z</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The leader walks there (the others follow), then roams again.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="g:center">
+<h3><a class="hash" href="#g:center">#</a> <code><span class="fn">g:center</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The middle of its members.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="g:slot">
+<h3><a class="hash" href="#g:slot">#</a> <code><span class="fn">g:slot</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Where that member should be now (its place in the formation): for script-driven members.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td>a member</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>x</td></tr>
+<tr><td class="type">number?</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="g:disband">
+<h3><a class="hash" href="#g:disband">#</a> <code><span class="fn">g:disband</span>()</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Ends the group (the creatures stay).</p></div>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

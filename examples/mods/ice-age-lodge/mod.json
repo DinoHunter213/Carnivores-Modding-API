@@ -1,0 +1,8 @@
+{
+  "name": "Hunting Lodge (Ice Age)",
+  "version": "1.0",
+  "author": "Carnivores PC port examples",
+  "description": "A new animal and a new piece of equipment for Ice Age's hunt menu (a content pack: the Dire Wolf, the wolf's own model scaled up, and a fur cloak), and a LODGE button in the main menu that opens a page in the game's style: every animal of the hunt menu with its picture, price and score.",
+  "games": ["iceage"],
+  "api": 3
+}

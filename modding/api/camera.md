@@ -6,7 +6,7 @@
 
 ### `camera.follow(creature, distance?)`
 
-The camera follows a creature; the mouse orbits around it. The hunter moves with the camera, so creatures may notice him: combine with world.invisible.
+The camera follows a creature; the mouse orbits around it. The hunter moves with the camera, so creatures may notice him: combine with world.invisible. When it ends (`camera.follow(nil)`, the creature is gone, the scripts unload), the hunter stays where the camera took him: move him back yourself (`player.teleport`) if he should be where he was.
 
 | Parameter | Type | |
 |---|---|---|

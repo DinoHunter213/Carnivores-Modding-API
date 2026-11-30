@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>touch - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html" class="current">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>touch</h1>
+<p class="lead">On-screen buttons for a phone (since API 3).</p>
+<div class="intro"><p>A phone has no keyboard: a mod that reacts to keys can put a button on the screen that presses its key, or calls a
+function. Buttons show on Android only, drawn over the game's HUD in its colours (a dark disc, a yellow ring and label,
+lit while pressed); the finger that presses one never reaches the game (no shot, no turn). On the PC they never show:
+the keys are there. So one mod works on both, unchanged on the PC.</p>
+<p>Places and sizes are in <strong>mod pixels</strong>, like <code>draw</code> (on a phone the screen's density makes them the same physical size
+as on a PC screen). <code>x</code> / <code>y</code> below 0 count from the right / bottom edge, so <code>x = -100</code> stays 100 mod pixels from the
+right on every screen. Without <code>x</code> / <code>y</code>, buttons line up along the right edge under the game's own buttons.</p>
+<p><code>when</code> says where a button shows: <code>"hunt"</code> (default: in a hunt while nothing covers the 3D view, no menu, map, popup or
+statistics, the hunter alive), <code>"menus"</code> (outside hunts) or <code>"always"</code>. The buttons go with the mod when the scripts are
+reloaded (F9, Reload scripts).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#touch.button"><code>touch.button</code></a></li>
+<li><a href="#touch.remove"><code>touch.remove</code></a></li>
+<li><a href="#touch.label"><code>touch.label</code></a></li>
+<li><a href="#touch.available"><code>touch.available</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="touch.button">
+<h3><a class="hash" href="#touch.button">#</a> <code><span class="fn">touch.button</span>(<span class="p">options</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>options</code></td><td class="type">table</td><td>label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always")</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>button id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;B&quot;</span>, spawnBoss)
+<span class="a">touch</span>.button({label = <span class="s">&quot;BOSS&quot;</span>, key = <span class="s">&quot;B&quot;</span>})            <span class="c">-- or: keys.bind(&quot;B&quot;, spawnBoss, {touch = {label = &quot;BOSS&quot;}})</span>
+
+<span class="a">touch</span>.button({label = <span class="s">&quot;FLARE&quot;</span>, x = -<span class="n">100</span>, y = -<span class="n">260</span>, size = <span class="n">80</span>, onTap = <span class="k">function</span>() fireFlare() <span class="k">end</span>})</code></pre>
+</section>
+<section class="entry" id="touch.remove">
+<h3><a class="hash" href="#touch.remove">#</a> <code><span class="fn">touch.remove</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Removes a button.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer</td><td>a button id</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it was there</td></tr>
+</table>
+</section>
+<section class="entry" id="touch.label">
+<h3><a class="hash" href="#touch.label">#</a> <code><span class="fn">touch.label</span>(<span class="p">id</span>, <span class="p">text</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Changes a button's text (a toggle can show its state).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer</td><td>a button id</td></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> god = <span class="k">false</span>
+<span class="k">local</span> button
+button = <span class="a">touch</span>.button({label = <span class="s">&quot;GOD: OFF&quot;</span>, onTap = <span class="k">function</span>()
+  god = <span class="k">not</span> god
+  <span class="a">world</span>.god(god)
+  <span class="a">touch</span>.label(button, god <span class="k">and</span> <span class="s">&quot;GOD: ON&quot;</span> <span class="k">or</span> <span class="s">&quot;GOD: OFF&quot;</span>)
+<span class="k">end</span>})</code></pre>
+</section>
+<section class="entry" id="touch.available">
+<h3><a class="hash" href="#touch.available">#</a> <code><span class="fn">touch.available</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether touch buttons show here.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true on a phone, where the buttons show</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">touch</span>.available() <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;Tap BOSS to call the boss&quot;</span>) <span class="k">else</span> <span class="a">game</span>.message(<span class="s">&quot;Press B to call the boss&quot;</span>) <span class="k">end</span></code></pre>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

@@ -1,9 +1,11 @@
 {
   "name": "Raptor Fjords",
-  "version": "1.0",
+  "version": "1.1",
   "author": "Carnivores PC port examples",
-  "description": "A map variant: the Vengar Fjords terrain under a new name, at dawn or night only, overrun by raptors (they always live there), without flyers.",
+  "description": "A map variant with living packs and herds: the Vengar Fjords as Raptor Fjords, at dawn or night only, where raptor packs hold their valleys and hunt the Parasaurolophus herds at the water. In Ice Age: Dry Nodus Lake as the Wolf Fjords, with wolf packs and deer herds.",
   "games": [
-    "dinohunter"
-  ]
+    "dinohunter",
+    "iceage"
+  ],
+  "api": 3
 }

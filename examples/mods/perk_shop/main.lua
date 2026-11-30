@@ -1,23 +1,42 @@
--- Perk Shop: points for kills, a shop window (press P) to buy perks. Points are saved between sessions.
--- Shows: an interactive ui.window with ui.cursor, saved data, the hit and player_death events, a HUD radar.
+-- Perk Shop: kills earn points, and a shop page in the game's own style sells perks that change the game's values: the
+-- hunter's speed, jump, healing and health, every weapon's power and rounds. Points and perks are saved between
+-- sessions; a bought perk can be switched off and on again.
+-- Shows (API 3): the hunter's overrides (player.speed, jumpPower, regenRate, maxHealth), weapon definitions
+-- (weapons.get), the journal (switched off, the mod leaves the game's own values behind by itself), menu.page with a
+-- list and a button, menu.button in the main menu and the hunt's menu, the gui event with the game's font, saved data
+-- (mod.save), cancelling player_death, a touch button.
 
-local data = mod.load() or { points = 0 }
-local perks = { radar = false, heavy = false, life = false }
-local shopOpen = false
+local data = mod.load() or {}
+data.points = data.points or 0
+data.perks = data.perks or {}           -- perk id -> true (bought, on) or false (bought, switched off)
 
-local catalog = {
-  { id = "radar", name = "Radar", cost = 50, text = "An arrow to the nearest creature" },
-  { id = "heavy", name = "Heavy rounds", cost = 120, text = "Your shots deal 50% more damage" },
-  { id = "life", name = "Second life", cost = 200, text = "Survive one deadly attack" },
-}
-
-local function setShop(open)
-  shopOpen = open
-  ui.cursor(open)                       -- the mouse cursor shows while the shop is open
+-- each weapon's own values, read before a perk changes them
+local base = {}
+for _, w in ipairs(weapons.list()) do base[w.id] = { power = w.power, ammo = w.ammo } end
+local function eachWeapon(fn)
+  for id, b in pairs(base) do fn(weapons.get(id), b) end
 end
 
-keys.bind("P", function() if game.inHunt() then setShop(not shopOpen) end end)
-on("hunt_end", function() setShop(false); perks = { radar = false, heavy = false, life = false } end)
+-- apply(on): the perk's change, or (on = false) the game's own value again; nil gives the hunter's overrides back
+local PERKS = {
+  { id = "sprint", name = "Sprinter", cost = 40, text = "You walk, run and swim 30% faster.",
+    apply = function(on) player.speed(on and 1.3 or nil) end },
+  { id = "jump", name = "Spring legs", cost = 30, text = "You jump 60% higher.",
+    apply = function(on) player.jumpPower(on and 1.6 or nil) end },
+  { id = "medic", name = "Field medic", cost = 50, text = "Your wounds heal three times as fast.",
+    apply = function(on) player.regenRate(on and 12 or nil) end },
+  { id = "tough", name = "Thick hide", cost = 80, text = "Half again as much health.",
+    apply = function(on) player.maxHealth(on and 192 or nil) end },
+  { id = "heavy", name = "Heavy rounds", cost = 120, text = "Every weapon hits 50% harder.",
+    apply = function(on) eachWeapon(function(w, b) w.power = on and b.power * 1.5 or b.power end) end },
+  { id = "belt", name = "Ammo belt", cost = 60, text = "Half again as many rounds for every weapon, from the next hunt or resupply on.",
+    apply = function(on) eachWeapon(function(w, b) w.ammo = on and math.floor(b.ammo * 1.5) or b.ammo end) end },
+  { id = "life", name = "Second life", cost = 200, text = "Once a hunt, you survive an attack that would kill you.",
+    apply = function() end },  -- player_death below
+}
+for _, p in ipairs(PERKS) do
+  if data.perks[p.id] then p.apply(true) end
+end
 
 on("kill", function(e)
   if e.byHunter then
@@ -28,58 +47,78 @@ on("kill", function(e)
   end
 end)
 
-on("hit", function(e)
-  if perks.heavy then e.damage = e.damage * 1.5 end
-end)
-
+local lifeUsed = false
+on("hunt_start", function() lifeUsed = false end)
 on("player_death", function(e)
-  if perks.life then
-    perks.life = false
+  if data.perks.life and not lifeUsed then
+    lifeUsed = true
     e.cancelled = true
     game.message("Second life used!", 4, "orange")
   end
 end)
 
-on("draw", function(e)
-  if not game.inHunt() then return end
-  draw.text(e.width - 20, 20, data.points .. " points  (P: shop)", "yellow", 20, "right")
+-- the shop: a page in the game's style (positions in game units: the screen is 320 high), built when it opens
+local shop, points, list, info, action
+local chosen = 1
 
-  if perks.radar then
-    local target = world.nearest()
-    if target then
-      local x, _, z = player.pos()
-      local turn = math.angleDiff(player.yaw(), math.yaw(x, z, target.x, target.z))
-      local cx, cy, r = e.width / 2, e.height - 90, 34
-      local dx, dz = math.forward(turn)
-      draw.circle(cx, cy, r, "#ffffff66", 2)
-      draw.line(cx, cy, cx + dx * r, cy + dz * r, "#ffd040", 3)
-      draw.text(cx, cy + r + 4, target.name .. "  " .. math.floor(target.distance / 128) .. " m", "white", 16, "center")
-    end
+local function rowText(p)
+  local owned = data.perks[p.id]
+  return p.name .. "   " .. (owned == nil and p.cost .. " points" or owned and "ON" or "off")
+end
+
+local function rows()
+  local t = {}
+  for i, p in ipairs(PERKS) do t[i] = rowText(p) end
+  return t
+end
+
+local function refresh()
+  list:setRows(rows())
+  local p, owned = PERKS[chosen], data.perks[PERKS[chosen].id]
+  points:setText("Points: " .. data.points .. ".  A kill earns 15, a predator 40.")
+  info:setText(p.name .. "\n\n" .. p.text)
+  action:setText(owned == nil and "BUY" or owned and "SWITCH OFF" or "SWITCH ON")
+  action:setEnabled(owned ~= nil or data.points >= p.cost)
+end
+
+local function press()
+  local p = PERKS[chosen]
+  if data.perks[p.id] == nil then
+    if data.points < p.cost then return end
+    data.points = data.points - p.cost
+    data.perks[p.id] = true
+  else
+    data.perks[p.id] = not data.perks[p.id]
   end
+  p.apply(data.perks[p.id])
+  mod.save(data)
+  refresh()
+end
 
-  if shopOpen then
-    shopOpen = ui.window("Perk shop", function()
-      ui.text("Points:", data.points)
-      ui.separator()
-      for _, item in ipairs(catalog) do
-        ui.id(item.id, function()
-          ui.text(item.name .. "  (" .. item.cost .. ")")
-          ui.textDisabled(item.text)
-          if perks[item.id] then
-            ui.textColored("green", "bought")
-          elseif ui.button("Buy") then
-            if data.points >= item.cost then
-              data.points = data.points - item.cost
-              perks[item.id] = true
-              mod.save(data)
-            else
-              game.message("Not enough points", 2, "red")
-            end
-          end
-          ui.spacing()
-        end)
-      end
-    end, { x = e.width / 2 - 170, y = 120, w = 340, h = 330, closable = true })
-    if not shopOpen then setShop(false) end
+shop = menu.page("perk_shop:shop", {
+  title = "Perk shop",
+  onOpen = function()
+    shop:clear()
+    local w = menu.screen()
+    points = shop:text("", { x = w / 2, y = 46, width = 400 })
+    list = shop:list(rows(), function(i) chosen = i; refresh() end,
+      { x = w / 2 - 105, y = 168, width = 210, rows = 7, selected = chosen })
+    info = shop:text("", { x = w / 2 + 135, y = 100, width = 200 })
+    action = shop:button("BUY", press, { x = w / 2 + 135, y = 250, sound = "menugo.wav" })
+    refresh()
+  end,
+})
+
+local function toggleShop()
+  if shop:isOpen() then shop:close() else shop:open() end
+end
+keys.bind("P", function() if game.inHunt() then toggleShop() end end, { touch = { label = "PERKS" } })
+menu.button("main", "PERKS", toggleShop, { sound = "menugo.wav" })
+menu.button("game", "Perks", toggleShop)    -- the hunt's menu (Esc), beside ESCAPE / RESTART / OPTIONS
+
+-- the points at the top of the hunt, beside its MENU tab (the corners hold the game's own HUD), in its yellow font
+on("gui", function(e)
+  if game.inHunt() and not e.menu then
+    draw.text(e.width / 2 + 36, 6, data.points .. " points", "#ffe020", nil, "left", "ccra14")
   end
 end)

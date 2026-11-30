@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hunt - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html" class="current">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>hunt</h1>
+<p class="lead">This hunt: credits, cooldowns, resupplies, the call, trophies, statistics, ships, rules (since API 3).</p>
+<div class="intro"><p>Counters of the hunt being played (they end with it), read-outs of its trophies, statistics and ships, and
+<code>hunt.rules</code> (<a href="../types.html#HuntRules">HuntRules</a>): session versions of the hunt and score rules, undone when your mod
+unloads. Getters return nothing outside a hunt; setters raise an error there.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#hunt.rules"><code>hunt.rules</code></a></li>
+<li><a href="#hunt.credits"><code>hunt.credits</code></a></li>
+<li><a href="#hunt.relocateCooldown"><code>hunt.relocateCooldown</code></a></li>
+<li><a href="#hunt.resupplies"><code>hunt.resupplies</code></a></li>
+<li><a href="#hunt.relocations"><code>hunt.relocations</code></a></li>
+<li><a href="#hunt.call"><code>hunt.call</code></a></li>
+<li><a href="#hunt.callCooldown"><code>hunt.callCooldown</code></a></li>
+<li><a href="#hunt.trophyCount"><code>hunt.trophyCount</code></a></li>
+<li><a href="#hunt.trophies"><code>hunt.trophies</code></a></li>
+<li><a href="#hunt.stats"><code>hunt.stats</code></a></li>
+<li><a href="#hunt.licensed"><code>hunt.licensed</code></a></li>
+<li><a href="#hunt.ship"><code>hunt.ship</code></a></li>
+<li><a href="#hunt.supply"><code>hunt.supply</code></a></li>
+<li><a href="#hunt.survive"><code>hunt.survive</code></a></li>
+<li><a href="#hunt.balance"><code>hunt.balance</code></a></li>
+<li><a href="#hunt.fields"><code>hunt.fields</code></a></li>
+<li><a href="#hunt.get"><code>hunt.get</code></a></li>
+<li><a href="#hunt.set"><code>hunt.set</code></a></li>
+</ul></div>
+<h2>Fields</h2><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="hunt.rules"><td><code>hunt.rules</code></td><td class="type"><a href="../types.html#HuntRules">HuntRules</a></td><td>read</td><td>Session rules: relocation and evacuation delays, the resupply threshold and water rule, the score rules and the equipment bonuses.</td></tr>
+</table>
+<h2>Functions</h2>
+<section class="entry" id="hunt.credits">
+<h3><a class="hash" href="#hunt.credits">#</a> <code><span class="fn">hunt.credits</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Credits earned this hunt (paid when he evacuates alive).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.relocateCooldown">
+<h3><a class="hash" href="#hunt.relocateCooldown">#</a> <code><span class="fn">hunt.relocateCooldown</span>(<span class="p opt">s?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Seconds before the next relocation.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>s</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.resupplies">
+<h3><a class="hash" href="#hunt.resupplies">#</a> <code><span class="fn">hunt.resupplies</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Resupplies left (Dinosaur Hunter: the profile's count; Ice Age: one per hunt).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.relocations">
+<h3><a class="hash" href="#hunt.relocations">#</a> <code><span class="fn">hunt.relocations</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Relocations left (Dinosaur Hunter: the profile's count).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer?</td><td>nil in Ice Age (not counted)</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.call">
+<h3><a class="hash" href="#hunt.call">#</a> <code><span class="fn">hunt.call</span>(<span class="p opt">species?</span>) <span class="arrow">&rarr;</span> <span class="ret">string?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The call (decoy): which species it imitates.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>one of hunt.licensed()</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>the call's species</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.callCooldown">
+<h3><a class="hash" href="#hunt.callCooldown">#</a> <code><span class="fn">hunt.callCooldown</span>(<span class="p opt">s?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Seconds before the next call (3 after one).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>s</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.trophyCount">
+<h3><a class="hash" href="#hunt.trophyCount">#</a> <code><span class="fn">hunt.trophyCount</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Trophies taken this hunt.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.trophies">
+<h3><a class="hash" href="#hunt.trophies">#</a> <code><span class="fn">hunt.trophies</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>This hunt's trophies.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{species, weapon, pose, points, scale, distance}...</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.stats">
+<h3><a class="hash" href="#hunt.stats">#</a> <code><span class="fn">hunt.stats</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>This hunt's statistics.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{shots, hits, hunted, mapOpened, binoculars, calls, relocations, resupplies, timeAlive, distanceWalked, distanceSwum, weapons = {{shots, hits}...}, bySpecies}</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.licensed">
+<h3><a class="hash" href="#hunt.licensed">#</a> <code><span class="fn">hunt.licensed</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The species licensed for this hunt.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>species ids</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.ship">
+<h3><a class="hash" href="#hunt.ship">#</a> <code><span class="fn">hunt.ship</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The trophy drop ship.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{state = "idle" | "approaching" | "lowering" | "lifting" | "leaving", carrying, queue, x, y, z}</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.supply">
+<h3><a class="hash" href="#hunt.supply">#</a> <code><span class="fn">hunt.supply</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The supply ship and its bag.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{state = "none" | "approaching" | "dropped", bag = "none" | "falling" | "ground", inProgress, x, y, z}</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.survive">
+<h3><a class="hash" href="#hunt.survive">#</a> <code><span class="fn">hunt.survive</span>() <span class="arrow">&rarr;</span> <span class="ret">table?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Survive mode's state (Dinosaur Hunter; nil otherwise).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table?</td><td>{wave, score, kills, killScore, accuracyBonus, time, nextWave}</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.balance">
+<h3><a class="hash" href="#hunt.balance">#</a> <code><span class="fn">hunt.balance</span>(<span class="p">key</span>, <span class="p opt">value?</span>) <span class="arrow">&rarr;</span> <span class="ret">number?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A balance value of the game for this session (content.setBalance is the permanent one). Only values the game reads when used act at once (SCORE_BONUS_*, RESUPPLIES_COST, RELOCATIONS_COST, PLAYER_FORWARD_SPEED_SCALE); undone when your mod unloads.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>a balance value ("SCORE_BONUS_CAMOUFLAGE")</td></tr>
+<tr><td><code>value</code> <span class="optional">optional</span></td><td class="type">number</td><td>nil = the game's</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.fields">
+<h3><a class="hash" href="#hunt.fields">#</a> <code><span class="fn">hunt.fields</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every member of the hunt state (Game, the characters manager, the hunt GUI: the raw layer).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>FieldInfo list</td></tr>
+</table>
+</section>
+<section class="entry" id="hunt.get">
+<h3><a class="hash" href="#hunt.get">#</a> <code><span class="fn">hunt.get</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">print</span>(<span class="a">hunt</span>.get(<span class="s">&quot;ship.state&quot;</span>), <span class="a">hunt</span>.get(<span class="s">&quot;supply.bag&quot;</span>))</code></pre>
+</section>
+<section class="entry" id="hunt.set">
+<h3><a class="hash" href="#hunt.set">#</a> <code><span class="fn">hunt.set</span>(<span class="p">name</span>, <span class="p">value</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td></td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

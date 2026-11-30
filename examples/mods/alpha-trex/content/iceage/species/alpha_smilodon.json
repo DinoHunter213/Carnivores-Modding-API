@@ -1,0 +1,29 @@
+{
+  // Ice Age's alpha (content/iceage/: only this game reads it). A copy of the game's own sabertooth (its smilo.cat:
+  // model, animations, sounds, and its AI), bigger and tougher, with its own name, card, price and a tinted menu cell.
+  // Ice Age has no licences: the hunt menu adds up the prices of what is chosen, and the credits must cover them.
+  "id": "alpha_smilodon",
+  "ai": "smilodon",
+  "file": "smilo",
+  "name": {"en": "Alpha Sabertooth", "de": "Alpha-Säbelzahnkatze", "fr": "Smilodon alpha", "es": "Dientes de sable alfa"},
+  "card": {
+    "length": "2.5-3 m",
+    "weight": "up to 450 kg",
+    "diet": "Meat",
+    "danger": "The leader of the pride.\nHunts the hunters."
+  },
+  "health": 20,
+  "score": 32,
+  "price": 400,
+  "scale": [1.15, 1.35],
+  "mass": 2.2,
+  "size": 6.5,
+  "radius": 700,
+  "smell": 0.95,
+  "sight": 1.0,
+  "hearing": 0.9,
+  "carryHeight": 100,
+  "icon": "button_dino_active_7",
+  "iconLocked": "button_dino_inactive_7",
+  "iconColor": [255, 150, 120]
+}

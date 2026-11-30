@@ -1,0 +1,20 @@
+// A new hunt animal: the wolf's model, animations, sounds and AI (the game's wolf.cat, nothing copied), bigger and
+// tougher, with its own name, card, price, score and a reddish menu cell (the wolf's picture, tinted).
+{
+  "id": "dire_wolf",
+  "copy": "wolf",
+  "name": {"en": "Dire Wolf", "de": "Schreckenswolf", "fr": "Loup terrible", "es": "Lobo terrible"},
+  "price": 60,
+  "score": 30,
+  "health": 6,
+  "scale": [1.45, 1.75],
+  "iconColor": [255, 160, 130],
+  "card": {
+    "length": "2 m",
+    "weight": "up to 90 kg",
+    "diet": "meat",
+    "danger": "Dangerous. Hunts in packs at night."
+  },
+  "group": [2, 3],
+  "groupChance": 0.6
+}

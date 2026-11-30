@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus and pages in the game&#x27;s style</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html" class="current">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="menus-and-pages-in-the-games-style">Menus and pages in the game's style</h1>
+<p>Script mods can work in the game's own menus, with the game's own look: add buttons to the main menu, MORE, the three
+hunt menu pages and the hunt's menu; hide or move the game's buttons; open whole pages drawn with the game's
+backgrounds, fonts and buttons; and react to the menu actions before the game does. No ImGui: these are the game's own
+GUI controls, so they light up, fade and take touches (Android) exactly like the game's. Everything here works in both
+games (API 3, <code>"api": 3</code> in mod.json). The reference: <a href="../api/menu.html">menu</a>, the <code>gui</code> and <code>menu_*</code> events,
+<a href="../api/draw.html">draw</a> (<code>draw.sprite</code>, the game's fonts).</p>
+<h2 id="a-button-and-a-page">A button and a page</h2>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> page = <span class="a">menu</span>.page(<span class="s">&quot;mymod:help&quot;</span>, {title = <span class="s">&quot;Field guide&quot;</span>})
+page:text(<span class="s">&quot;Shots to the head and the heart kill at once. Walk, do not run: running is loud.&quot;</span>, {width = <span class="n">320</span>})
+page:image(<span class="s">&quot;button_dino_active_9&quot;</span>)
+page:button(<span class="s">&quot;GOT IT&quot;</span>, <span class="k">function</span>() page:close() <span class="k">end</span>)
+
+<span class="a">menu</span>.button(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;GUIDE&quot;</span>, <span class="k">function</span>() page:open() <span class="k">end</span>)
+</code></pre>
+<p><code>GUIDE</code> appears in the main menu's grid under the game's buttons, as one more button of the same kind; pressing it
+fades to the page like the game changes screens. The page has the MORE screen's background, a red title, your text,
+picture and button in one centred column, and a BACK button where the game has its own. BACK, Esc and the Android back
+button close it.</p>
+<p>Make menus and pages at load time: they stay until the scripts reload (F9, Apply in the Mods screen), when everything a
+mod made goes away and its new run makes them again.</p>
+<h2 id="where-things-go">Where things go</h2>
+<p>The first argument of <code>menu.button</code> (and <code>menu.text</code>, <code>menu.image</code>, <code>menu.list</code>) says where:</p>
+<table>
+<thead>
+<tr>
+<th><code>where</code></th>
+<th>What</th>
+<th>Mods' buttons go (without <code>x</code>, <code>y</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td>the main menu</td>
+<td>the grid goes on below the game's rows, two to a row (an odd last one centred), three to a row from five on; a second extra row moves the whole grid up one row. Six fit: more need places of their own (or a page)</td>
+</tr>
+<tr>
+<td><code>more</code></td>
+<td>MORE</td>
+<td>the column below OPTIONS / SWITCH TO / ABOUT, then a second column to the right</td>
+</tr>
+<tr>
+<td><code>hunt_area</code>, <code>hunt_species</code>, <code>hunt_weapon</code></td>
+<td>the hunt menu's pages</td>
+<td>the right column, upwards from above the option buttons (species page: from the bottom bar); the small button style</td>
+</tr>
+<tr>
+<td><code>game</code></td>
+<td>the hunt's menu (ESCAPE / RESTART / OPTIONS, the MENU tab)</td>
+<td>cells of the same kind around the game's, sliding in with them</td>
+</tr>
+<tr>
+<td>a page id</td>
+<td>your page</td>
+<td>one centred column from the top (<code>top</code> of the page, 64 by default)</td>
+</tr>
+</tbody>
+</table>
+<p>Positions are <strong>game units</strong>, the units the game lays out its menus in: the screen is 320 units high (480 wide on a
+screen narrower than 3:2, a tablet), x from the left edge, y from the top. <code>menu.screen()</code> gives the size; it is the
+same on every screen of that shape, so a layout made on the PC fits the phone. <code>x, y</code> is an item's centre (a text's
+<code>y</code> is its top). Give both to place an item yourself; <code>item:move(x, y)</code> moves it later, <code>item:move()</code> puts it back.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;menu_ready&quot;</span>, <span class="k">function</span>(e)
+  <span class="c">-- a button in the free corner of the species page</span>
+  <span class="a">menu</span>.button(<span class="s">&quot;hunt_species&quot;</span>, <span class="s">&quot;TIPS&quot;</span>, showTips, {x = e.width - <span class="n">70</span>, y = <span class="n">40</span>})
+<span class="k">end</span>)
+</code></pre>
+<p><code>menu_ready</code> comes once the game has made its menus (the mods load before that): measure there (<code>menu.screen</code>,
+<code>menu.spriteSize</code>, <code>menu.textSize</code>, <code>menu.buttons</code>).</p>
+<h2 id="the-games-buttons">The game's buttons</h2>
+<table>
+<thead>
+<tr>
+<th>Menu</th>
+<th>Names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td><code>hunt</code>, <code>survive</code> (Dinosaur Hunter), <code>trophy</code>, <code>more</code>, <code>mods</code>, <code>quit</code></td>
+</tr>
+<tr>
+<td><code>more</code></td>
+<td><code>options</code>, <code>switch</code>, <code>about</code>, <code>back</code></td>
+</tr>
+<tr>
+<td><code>hunt_area</code></td>
+<td><code>back</code>, <code>next</code>, <code>dawn</code>, <code>day</code>, <code>night</code>, <code>observer</code></td>
+</tr>
+<tr>
+<td><code>hunt_species</code></td>
+<td><code>back</code>, <code>next</code></td>
+</tr>
+<tr>
+<td><code>hunt_weapon</code></td>
+<td><code>back</code>, <code>hunt</code>, <code>camouflage</code>, <code>cover_scent</code>, <code>tranquilizer</code>, <code>radar</code></td>
+</tr>
+<tr>
+<td><code>game</code></td>
+<td><code>escape</code>, <code>restart</code>, <code>options</code> (they can be hidden, not moved)</td>
+</tr>
+</tbody>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">menu</span>.hide(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;survive&quot;</span>)              <span class="c">-- gone, and takes no presses</span>
+<span class="a">menu</span>.move(<span class="s">&quot;more&quot;</span>, <span class="s">&quot;about&quot;</span>, <span class="n">400</span>, <span class="n">120</span>)      <span class="c">-- its new centre (an icon on it moves along)</span>
+<span class="k">for</span> _, b <span class="k">in</span> ipairs(<span class="a">menu</span>.buttons(<span class="s">&quot;hunt_area&quot;</span>)) <span class="k">do</span> <span class="a">print</span>(b.name, b.x, b.y, b.shown) <span class="k">end</span>
+<span class="a">menu</span>.reset()                              <span class="c">-- all of them back</span>
+</code></pre>
+<p>The hunt menu's option buttons are also <a href="content.html#equipment">equipment</a>: a content pack hides them or adds its own
+items with <code>"hidden"</code>, which is usually the better way.</p>
+<h2 id="events">Events</h2>
+<p><code>menu_action</code> comes when the player presses one of the game's buttons, <strong>before</strong> the game acts on it; set
+<code>e.cancelled = true</code> and the game never sees the press. <code>menu_select</code> does the same for the hunt menu's map, species and
+weapon cells (<code>e.kind</code>, <code>e.id</code>, <code>e.selected</code>).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;menu_action&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">menu</span> == <span class="s">&quot;hunt_weapon&quot;</span> <span class="k">and</span> e.button == <span class="s">&quot;hunt&quot;</span> <span class="k">then</span>
+    <span class="k">local</span> s = <span class="a">menu</span>.selection()
+    <span class="k">if</span> #s.<span class="a">weapons</span> &gt; <span class="n">2</span> <span class="k">then</span>
+      <span class="a">game</span>.message(<span class="s">&quot;Two weapons at most in this mod&quot;</span>)
+      e.cancelled = <span class="k">true</span>            <span class="c">-- the hunt does not start</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;menu_select&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.kind == <span class="s">&quot;species&quot;</span> <span class="k">and</span> e.id == <span class="s">&quot;trex&quot;</span> <span class="k">and</span> e.selected <span class="k">and</span> <span class="k">not</span> unlockedByQuest <span class="k">then</span>
+    e.cancelled = <span class="k">true</span>              <span class="c">-- the T-Rex cell cannot be chosen yet</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p><code>menu.selection()</code> is the hunt menu's choice as it stands: <code>map</code>, <code>time</code>, <code>observer</code>, <code>species</code>, <code>weapons</code>,
+<code>equipment</code> (ids) and the prices. <code>menu_open</code> / <code>menu_close</code> tell other mods about pages (<code>e.page</code>); your own page has
+<code>onOpen</code>, <code>onClose</code> and <code>onBack</code> (return <code>false</code> from it to stay open).</p>
+<h2 id="pages">Pages</h2>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> shop = <span class="a">menu</span>.page(<span class="s">&quot;trader:main&quot;</span>, {
+  title = <span class="s">&quot;Trader&quot;</span>,
+  background = <span class="s">&quot;menu_hunt_background&quot;</span>,   <span class="c">-- any sprite; false: the screen below, dimmed</span>
+  back = <span class="s">&quot;LEAVE&quot;</span>,                          <span class="c">-- the BACK button&#x27;s label (false: none)</span>
+  onOpen = <span class="k">function</span>(p) refresh() <span class="k">end</span>,
+  <span class="a">draw</span> = <span class="k">function</span>(p)                       <span class="c">-- every frame, with the game&#x27;s renderer (see below)</span>
+    <span class="a">draw</span>.text(<span class="n">20</span>, <span class="n">20</span>, <span class="s">&quot;Credits: &quot;</span> .. <span class="a">player</span>.credits(), <span class="s">&quot;#ffe020&quot;</span>, <span class="k">nil</span>, <span class="s">&quot;left&quot;</span>, <span class="s">&quot;ccra14&quot;</span>)
+  <span class="k">end</span>,
+})
+<span class="k">local</span> credits = shop:text(<span class="s">&quot;&quot;</span>)
+shop:list({<span class="s">&quot;Ammunition (20)&quot;</span>, <span class="s">&quot;Resupply (50)&quot;</span>, <span class="s">&quot;Map of the area (80)&quot;</span>}, <span class="k">function</span>(i, row) buy(i) <span class="k">end</span>, {rows = <span class="n">3</span>})
+shop:button(<span class="s">&quot;BUY ALL&quot;</span>, buyAll)
+</code></pre>
+<ul>
+<li><strong>Items:</strong> <code>page:text(text, {width = ..., align = ..., font = ...})</code> wraps at <code>width</code>; <code>page:image(sprite)</code>;
+  <code>page:list(rows, fn, {rows = 6, width = 240, selected = 1})</code> pages through long lists with small arrows;
+  <code>page:button(label, fn)</code>. Every item keeps its handle: <code>item:setText</code>, <code>item:setVisible</code>, <code>item:setEnabled</code>,
+  <code>item:setSprite</code>, <code>item:setColor</code>, <code>item:remove</code>; lists <code>item:setRows</code>, <code>item:select</code>, <code>item:selected</code>.</li>
+<li><strong>Opening:</strong> <code>page:open()</code> (or <code>menu.open("trader:main")</code>) from a button, a key, an event. A page opened from a page
+  goes on top of it; BACK returns to the one below, then to the menu or hunt it was opened over. <code>page:clear()</code> takes
+  every item off (to build it anew in <code>onOpen</code>), <code>page:remove()</code> the page itself.</li>
+<li><strong>In a hunt</strong> a page pauses the hunt, as the hunt's own menu does, and frees the mouse in PC control mode. A button in
+  the hunt's menu (<code>menu.button("game", ...)</code>) is the natural way there; <code>background = false</code> keeps the hunt visible.</li>
+<li>Pages lie over everything of the game (its popups too) and under the port's own windows (the mod menu, the console).</li>
+</ul>
+<h2 id="drawing-with-the-games-assets">Drawing with the game's assets</h2>
+<p>The <code>gui</code> event runs inside the game's own GUI pass, every frame, in the menus and in hunts. There <code>draw.sprite</code>,
+<code>draw.text</code>, <code>draw.textSize</code>, <code>draw.fillRect</code>, <code>draw.rect</code>, <code>draw.line</code> and <code>draw.screen</code> use the game's renderer, its
+sprites and its fonts, in game units: what you draw sits among the game's own pictures (over its menus, under its
+popups) instead of on top of the screen like the <code>draw</code> event's ImGui drawing. A page's <code>draw</code> function is the same
+pass, above the page's background.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;gui&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">menu</span> == <span class="s">&quot;main&quot;</span> <span class="k">then</span>
+    <span class="a">draw</span>.sprite(<span class="s">&quot;icon_radar&quot;</span>, <span class="n">10</span>, <span class="n">10</span>, {scale = <span class="n">0.8</span>})                    <span class="c">-- a sprite of the game&#x27;s ui/*.cfg</span>
+    <span class="a">draw</span>.text(<span class="n">40</span>, <span class="n">12</span>, <span class="s">&quot;Modded edition&quot;</span>, <span class="s">&quot;#ffe020&quot;</span>, <span class="k">nil</span>, <span class="s">&quot;left&quot;</span>, <span class="s">&quot;ccra14&quot;</span>) <span class="c">-- one of the game&#x27;s fonts</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<ul>
+<li><strong>Sprites</strong> are the game's by name (<code>button_dino_active_9</code> is the T-Rex's menu cell, <code>button_weapon_active_5</code> the
+  rifle's, <code>icon_camouflage</code>, <code>menu_hunt_cell_button</code>, <code>game_menu_cell</code>, the backgrounds <code>menu_main_background</code>,
+  <code>menu_more_background</code>, <code>menu_hunt_background</code>; the <a href="files.html">game's files</a> list the sprite files), your own from a
+  sprite file of your mod (<code>menu.loadSprites("mysprites.cfg")</code>, the game's <a href="formats.html#menu-and-hud-art-sprite-cfg"><code>.cfg</code> format</a>), or a <code>.tga</code> file of your mod
+  as one whole picture. <code>content.species(id).icon</code> is a species' menu cell. Options: <code>scale</code>, <code>w</code>, <code>h</code>, <code>color</code>,
+  <code>angle</code>, <code>center</code>, <code>flipX</code>, <code>flipY</code>, <code>layer</code>.</li>
+<li><strong>Fonts:</strong> <code>ofs15</code> (the cards' text), <code>ofs13</code>, <code>lith18</code> (the buttons' carved capitals; Ice Age's has no digits),
+  <code>ccra14</code> (the hunt's yellow labels). <code>draw.text(x, y, text, color, size, align, font)</code>: <code>size</code> is the text height in
+  game units (default the font's own).</li>
+<li><strong>Layers:</strong> the game's menu buttons are at 1000, its popups at 2000, pages at 2900 and up; the <code>gui</code> event draws at
+  1500 (<code>layer =</code> for a sprite).</li>
+<li><code>draw.sprite</code> also works in the <code>draw</code> event: there in its pixels, as large as the game shows the sprite, over
+  everything (a HUD with the game's icons).</li>
+</ul>
+<h2 id="sounds">Sounds</h2>
+<p>A button or list option <code>sound = "menugo.wav"</code> plays one of the game's <code>.wav</code> files (or your mod's) when it is pressed
+(the game's own menus are silent; <code>menugo.wav</code>, <code>menugo2.wav</code> and <code>menumov.wav</code> are its menu sounds). <code>sound.play</code>
+plays any sound at any time.</p>
+<h2 id="phones-and-tablets">Phones and tablets</h2>
+<p>Nothing changes: the mods' buttons are the game's GUI controls, so taps reach them like the game's, the game's tablet
+layout (480 units wide) has the same names and the automatic places follow it. A three-finger tap still opens the mod
+menu; a page closes with the back button.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The hunt menu's map, species and weapon cells come from the <a href="content.html">content registry</a>, not from <code>menu.*</code>: a
+  new species, weapon or map is a content pack entry (or <code>content.define</code>), and the menu makes its cell.</li>
+<li>The options screen (OPTIONS) and the game's popups take no mod buttons; the hunt's menu cells can be hidden, not moved.</li>
+<li>The game's fonts are Latin-1: other characters show as <code>?</code>, <code>#</code> as a space (it starts the game's colour codes).</li>
+<li>Up to 1024 sprites in all, the game's own included (the sprite table of the game).</li>
+</ul>
+<p>The example <code>examples/mods/ice-age-lodge</code> adds an animal and an equipment item to Ice Age's hunt menu and a LODGE page
+listing every animal with its picture; <code>examples/tests/test_menu_api</code> uses every function here.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

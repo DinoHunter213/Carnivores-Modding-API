@@ -1,0 +1,79 @@
+// The animals of the Raptor Fjords (Ice Age: the Wolf Fjords), read for every hunt on that map. Each pack holds a den:
+// a valley beside the water that it roams and comes back to. The herds graze along the shores, keep out of the dens
+// and run together; a pack hunts the herds that come within its range. Dead animals come back after a while, out of
+// the hunter's sight. Zone coordinates are game units (128 = 1 m) on each game's own terrain.
+{
+  "zones": [
+    {"name": "fjords:north_den", "games": ["dinohunter"], "maps": ["raptor_fjords"], "circle": {"x": 165000, "z": -105000, "radius": 10000}},
+    {"name": "fjords:south_den", "games": ["dinohunter"], "maps": ["raptor_fjords"], "circle": {"x": 89000, "z": -177000, "radius": 10000}},
+    {"name": "fjords:west_den",  "games": ["dinohunter"], "maps": ["raptor_fjords"], "circle": {"x": 60000, "z": -99000, "radius": 9000}},
+    {"name": "fjords:north_den", "games": ["iceage"], "maps": ["raptor_fjords"], "circle": {"x": 109500, "z": -58500, "radius": 10000}},
+    {"name": "fjords:south_den", "games": ["iceage"], "maps": ["raptor_fjords"], "circle": {"x": 138000, "z": -140000, "radius": 10000}},
+    {"name": "fjords:west_den",  "games": ["iceage"], "maps": ["raptor_fjords"], "circle": {"x": 72500, "z": -111500, "radius": 9000}},
+    {"name": "fjords:shore", "maps": ["raptor_fjords"], "terrain": {"nearWater": 2500, "maxSlope": 0.5}, "land": true}
+  ],
+  "populations": [
+    {
+      "id": "fjords:north_pack", "games": ["dinohunter"], "maps": ["raptor_fjords"],
+      "species": "velociraptor",
+      "pack": {"size": [3, 4], "prey": ["parasaurolophus", "gallimimus"], "huntRange": 9000, "attackers": 1, "leash": 2500},
+      "territory": "fjords:north_den",
+      "respawn": {"delay": 300, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:south_pack", "games": ["dinohunter"], "maps": ["raptor_fjords"],
+      "species": "velociraptor",
+      "pack": {"size": [3, 4], "prey": ["parasaurolophus", "gallimimus"], "huntRange": 9000, "attackers": 1, "leash": 2500},
+      "territory": "fjords:south_den",
+      "respawn": {"delay": 300, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:utahraptors", "games": ["dinohunter"], "maps": ["raptor_fjords"],
+      "species": "utahraptor",
+      "pack": {"size": 2, "prey": ["parasaurolophus"], "huntRange": 7000, "attackers": 2, "leash": 2500},
+      "territory": "fjords:west_den",
+      "respawn": {"delay": 420, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:herds", "games": ["dinohunter"], "maps": ["raptor_fjords"],
+      "species": "parasaurolophus",
+      "groups": [3, 4],
+      "herd": {"size": [4, 6], "formation": "loose", "wary": 3000},
+      "where": {"zone": "fjords:shore", "minHunterDistance": 9000},
+      "avoid": ["fjords:north_den", "fjords:south_den", "fjords:west_den"],
+      "respawn": {"delay": 180, "minHunterDistance": 12000},
+      "cap": 24
+    },
+    {
+      "id": "fjords:north_pack", "games": ["iceage"], "maps": ["raptor_fjords"],
+      "species": "wolf",
+      "pack": {"size": [3, 4], "prey": ["deer", "wildboar"], "huntRange": 9000, "attackers": 1, "leash": 2500},
+      "territory": "fjords:north_den",
+      "respawn": {"delay": 300, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:south_pack", "games": ["iceage"], "maps": ["raptor_fjords"],
+      "species": "wolf",
+      "pack": {"size": [3, 4], "prey": ["deer", "wildboar"], "huntRange": 9000, "attackers": 1, "leash": 2500},
+      "territory": "fjords:south_den",
+      "respawn": {"delay": 300, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:hyaenodons", "games": ["iceage"], "maps": ["raptor_fjords"],
+      "species": "hyaenodon",
+      "pack": {"size": 2, "prey": ["deer"], "huntRange": 7000, "attackers": 2, "leash": 2500},
+      "territory": "fjords:west_den",
+      "respawn": {"delay": 420, "minHunterDistance": 12000}
+    },
+    {
+      "id": "fjords:herds", "games": ["iceage"], "maps": ["raptor_fjords"],
+      "species": "deer",
+      "groups": [3, 4],
+      "herd": {"size": [4, 6], "formation": "loose", "wary": 3000},
+      "where": {"zone": "fjords:shore", "minHunterDistance": 9000},
+      "avoid": ["fjords:north_den", "fjords:south_den", "fjords:west_den"],
+      "respawn": {"delay": 180, "minHunterDistance": 12000},
+      "cap": 24
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+// Dinosaur Hunter: the Vengar Fjords terrain under a new name. Raptor packs and Parasaurolophus herds come from
+// populations.json; the Brachiosaurus lives in its waters as on the game's maps.
+{
+  "id": "raptor_fjords",
+  "terrain": "area3",
+  "name": "Raptor Fjords",
+  "info": "The fjords after the outpost was abandoned.\nRaptor packs hold the valleys and hunt\nthe herds at the water, at dawn and by\nnight. Only small game and raptors are\nlicensed here.",
+  "price": 400,
+  "icon": "button_area_active_3",
+  "iconLocked": "button_area_inactive_3",
+  "species": [{"id": "brachiosaurus", "count": 3}],
+  "huntable": ["velociraptor", "utahraptor", "troodon", "coelophysis", "oviraptor", "parasaurolophus"],
+  "hunt": {
+    "ambientCount": [300, 340],
+    "ambient": {"gallimimus": 3, "moschops": 2, "dimetrodon": 1},
+    "dinoCount": [20, 26],
+    "bonus": {"count": 1, "spawns": 3, "pool": ["velociraptor", "troodon"]}
+  }
+}

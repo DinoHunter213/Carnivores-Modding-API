@@ -1,0 +1,141 @@
+# Example mods
+
+Sixteen complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part of
+the modding API. Every one is tested in the game, and all but the Hunting Lodge (Ice Age only) run in both games.
+
+**To try one:** copy its folder from [`mods/`](mods) into the game's `mods` folder (on Android: **MODS** → **Installed**
+→ **Import mod**, with the folder zipped), switch it on in **MODS**, and start a hunt. Then open its files and change
+them. The [documentation](https://dinohunter213.github.io/Carnivores-PC/guides/examples.html) explains each example line by line.
+
+On a phone, every key below also has an on-screen button (its name in brackets).
+
+## Creatures and AI
+
+### [Guard Pet](mods/guard_pet)
+
+<img src="screenshots/guard_pet.jpg" alt="A Utahraptor guarding the hunter while a Velociraptor roars at him" width="640">
+
+A pet with its own Lua brain. It follows you, roars and attacks when a predator notices you or starts hunting you, and
+goes after whatever you aim at. Your shots don't hurt it.
+**Keys:** K summons it (PET), G sends it at the creature under the crosshair (SIC). **Shows:** `c.brain`, `c:attack`,
+the hunt events, `player.aim()`.
+
+### [Pet Raptor](mods/pet_raptor)
+
+<img src="screenshots/pet_raptor.jpg" alt="A tame Utahraptor standing beside the hunter" width="640">
+
+The simple pet: it follows you, walking, running and idling with the game's own movement and animations.
+**Keys:** K calls it, or brings it back (PET). **Shows:** a Lua brain with `c:walkTo`, `c:runTo`, `c:idle`, `c.tame`.
+
+### [Boss Rex](mods/boss_rex)
+
+<img src="screenshots/boss_rex.jpg" alt="The Boss Rex under a darkened sky, with its health bar" width="640">
+
+A huge armoured T-Rex (a boss mammoth in Ice Age) with a health bar. Its bite hurts instead of killing, until it is
+wounded and enraged: then it grows, speeds up, roars and calls helpers. The fog closes in while it lives.
+**Keys:** B (BOSS). **Shows:** `c.armor`, the `damage` event, non-lethal bites (`creature_attack`), `c.moveSpeed`,
+`c:roar`, `world.weather`.
+
+### [Living Herds](mods/living_herds)
+
+<img src="screenshots/living_herds.jpg" alt="An Ice Age wolf pack closing in on a deer" width="640">
+
+Herds that graze near water and flee together, and packs with a territory that hunt as a group, surround their prey
+and take turns attacking. Ice Age: mammoth herds in a wedge and a wolf pack. **Shows:** `populations.json`, herds and
+packs (`group.*`), zones.
+
+## Game modes
+
+### [Dino Arena](mods/arena)
+
+<img src="screenshots/arena.jpg" alt="Two teams of raptors fighting inside a shrinking ring" width="640">
+
+Team fights between dinosaurs (Ice Age's animals in Ice Age): pens, a shrinking ring and hazards as zones, handicaps,
+kill cam, bets, tournaments, statistics and a results page. **Keys:** F7 opens it (ARENA), F1 for its panel.
+**Shows:** `c:attack`, `zone.*`, the `damage` and `death` events, `menu.page`.
+
+### [Survival Waves](mods/survival_waves)
+
+<img src="screenshots/survival_waves.jpg" alt="The Survival results page in the game's style" width="640">
+
+Endless waves of packs that hunt you, with three lives and your best wave saved. **Shows:** `world.randomPoint`,
+packs (`group.create`), `c.mood`, the `death` event, a results page.
+
+## Tools and HUD
+
+### [Sandbox Panel](mods/sandbox_panel)
+
+<img src="screenshots/sandbox_panel.jpg" alt="The Sandbox window with creature, weapon and hunter settings" width="640">
+
+One window to change the creature you aim at and its species, the weapon in hand, your speed, jump and gravity, and
+the fog, sky and wind, live. Everything goes back when the mod is switched off. **Keys:** F6 (SANDBOX), or its tab in
+F1. **Shows:** the game data API: `world.species`, `weapons`, `player.slot`, the hunter's overrides, `world.weather`.
+
+### [Admin Menu](mods/admin_menu)
+
+<img src="screenshots/admin_menu.jpg" alt="The Admin tab of the mod menu with a creature table and settings" width="640">
+
+A mod-menu tab with seven pages: spawning and world switches, a live creature table with each animal's brain, mood,
+tameness and armour, species, weapons, weather, the hunter, and a list of everything mods have changed.
+**Keys:** F1. **Shows:** `ui.*`, the game data API, `ai.brains`, `game.changes()`.
+
+### [Perk Shop](mods/perk_shop)
+
+<img src="screenshots/perk_shop.jpg" alt="The Perk Shop page in the game's style" width="640">
+
+Earn points by hunting and buy perks that change the game: faster running, higher jumps, faster healing, more health,
+heavier rounds, more ammunition, a second life. **Keys:** P (PERKS), or PERKS in the main menu. **Shows:**
+`menu.page`, `player.speed` and the other overrides, `weapons.get`, saved data.
+
+### [Creature Labels](mods/creature_labels)
+
+<img src="screenshots/creature_labels.jpg" alt="Names, health bars and moods over Ice Age animals" width="640">
+
+Names, distances and health bars over nearby creatures, and whether each one is alert, hunting you or fleeing. The
+starter example: short and easy to change. **Shows:** the `draw` event, `world.creatures`, `c:screen()`, `c.mood`.
+
+### [Clean HUD](mods/clean_hud)
+
+<img src="screenshots/clean_hud.jpg" alt="The in-hunt menu with a HIDE HUD cell" width="640">
+
+Hides, moves and scales the game's own HUD, adds a HIDE HUD cell to the in-hunt menu and draws the ammunition in the
+game's font. **Keys:** H (HUD), Esc. **Shows:** `hud.*`, `menu.button`, the `gui` event.
+
+## Content packs
+
+### [Alpha T-Rex](mods/alpha-trex)
+
+<img src="screenshots/alpha-trex.jpg" alt="The Alpha T-Rex's card in the hunt menu" width="640">
+
+A new species in each game: a bigger, tougher T-Rex in Dinosaur Hunter and an Alpha Sabertooth in Ice Age, with their
+own names, cards, prices and menu cells. A small script gives them armour and a roar. **Shows:** per-game folders
+(`content/dinohunter/`, `content/iceage/`), new species.
+
+### [Raptor Fjords](mods/raptor-fjords)
+
+<img src="screenshots/raptor-fjords.jpg" alt="A Parasaurolophus herd at the water on the Raptor Fjords map" width="640">
+
+A new map for both games: the Raptor Fjords, and the Wolf Fjords in Ice Age, where packs have dens beside the water
+and herds graze along the shores. **Shows:** new maps, `populations.json` with territories and respawning.
+
+### [Elephant Gun](mods/elephant-gun)
+
+<img src="screenshots/elephant-gun.jpg" alt="The Elephant Gun's card in Ice Age's hunt menu" width="640">
+
+A new double rifle in the rifle's slot, for both games, using each game's own rifle model. **Shows:** new weapons,
+shared and per-game files.
+
+### [Cheap Hunting](mods/cheap-hunting)
+
+<img src="screenshots/cheap-hunting.jpg" alt="The hunt menu with the Elephant Gun at half price" width="640">
+
+Half prices, better trophies, more animals and ten species per hunt, with each game's own changes. **Shows:**
+`rules.json`, prices and balance values.
+
+### [Hunting Lodge](mods/ice-age-lodge)
+
+<img src="screenshots/ice-age-lodge.jpg" alt="The Hunting Lodge page listing Ice Age's animals" width="640">
+
+Ice Age: a new animal (the Dire Wolf), a fur cloak for the equipment, and a LODGE page in the game's style listing
+every animal with its picture, price and score. **Shows:** a content pack with equipment, `menu.page`, `menu.list`,
+`draw.sprite`.

@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html" class="current">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html" class="current">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -56,6 +70,21 @@ mods/
 </code></pre>
 <p>A zip is unpacked by the game into <code>mods/.unpacked/</code> (again whenever the zip is newer). Its id is the zip's file name,
 <code>RaptorPack.zip</code>. Inside the zip, files may sit at the top or in folders; both work.</p>
+<h3 id="on-an-android-phone">On an Android phone</h3>
+<p>The Android edition keeps its mods folder in <code>Android/data/io.github.dinohunter213.carnivores/files/mods</code>, which file
+managers cannot open on Android 11 and later (a computer over USB can). Three ways to get mods there:</p>
+<ul>
+<li><strong>Import mod (.zip)</strong> in the MODS screen (Installed tab): pick the zip with the system's file picker.</li>
+<li><strong>Open with</strong> / <strong>Share</strong>: tap a downloaded mod zip (in the browser's downloads or a file manager) and choose
+  <em>Carnivores (Modded)</em>; the MODS screen opens and imports it.</li>
+<li><strong>Use a folder...</strong> (for modders), in the same tab: pick a folder of your phone, e.g. <code>Download/mods</code>. Its mods
+  (sub-folders and zips) are copied into the app's mods folder at every start and on <em>Reload scripts</em>: new and changed
+  files are copied, files you deleted there are deleted from the copy. Edit a mod's Lua in any editor app, then tap
+  <em>Reload scripts</em>. <em>Stop using this folder</em> keeps the copies as they are.</li>
+</ul>
+<p>An imported zip must be a mod: <code>mod.json</code> at its top (the zip is used as it is), or inside the one folder that holds
+the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an
+import, <em>Apply</em> loads it.</p>
 <h2 id="modjson">mod.json</h2>
 <p>Optional, but every published mod should have one:</p>
 <pre class="code"><button class="copy" title="Copy">copy</button><code>{
@@ -145,7 +174,8 @@ hello
 -old_test_mod
 </code></pre>
 <p><strong>Later wins.</strong> When two mods have a file with the same name, the one lower in the list is used; the Mods screen shows
-these conflicts. Script mods load in list order too, and content packs apply in list order (a later pack overrides
+these conflicts. Scripts (<code>.lua</code>) and content packs' <code>.json</code> files are read from each mod's own folder, so every script
+mod's <code>main.lua</code> is its own and never a conflict. Script mods load in list order too, and content packs apply in list order (a later pack overrides
 the same entry of an earlier one). New mods are added at the end, switched on.</p>
 <h2 id="file-mods-replacing-and-adding-game-files">File mods: replacing and adding game files</h2>
 <p>The game opens its files <strong>by file name only</strong>: the folders inside <code>data/</code> do not matter for lookups. So a mod file

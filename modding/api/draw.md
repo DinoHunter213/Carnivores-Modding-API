@@ -6,11 +6,13 @@ Draws straight onto the screen, over the game and under every window. Call these
 draw for that one frame. Coordinates are UI units from the top-left corner (`draw.screen()` is the size). Colours: see
 **Color** below.
 
+**In the game's own GUI pass** (the `gui` event and a page's `draw` function, API 3) `draw.sprite`, `draw.text`, `draw.textSize`, `draw.fillRect`, `draw.rect`, `draw.line` and `draw.screen` use the game's renderer and its units instead: the screen 320 high, y from the top, the game's fonts; the other functions work only in `draw`.
+
 ## Functions
 
-### `draw.text(x, y, text, color?, size?, align?)`
+### `draw.text(x, y, text, color?, size?, align?, font?)`
 
-Text with a soft shadow.
+Text with a soft shadow. In the `gui` event with the game's fonts, `size` = the text height in game units (default the font's).
 
 | Parameter | Type | |
 |---|---|---|
@@ -20,12 +22,13 @@ Text with a soft shadow.
 | `color` *(optional)* | `Color` | default white |
 | `size` *(optional)* | `number` | font size (default the UI font) |
 | `align` *(optional)* | `string` | "left" (default), "center" or "right" of x |
+| `font` *(optional)* | `string` | in the gui event: one of the game's fonts (ofs15 default, ofs13, lith18, ccra14) |
 
 ```lua
 draw.text(20, 20, "Score: " .. score, "#ffd040", 26)
 ```
 
-### `draw.textSize(text, size?)` &rarr; `number, number`
+### `draw.textSize(text, size?, font?)` &rarr; `number, number`
 
 The size text would take.
 
@@ -33,6 +36,7 @@ The size text would take.
 |---|---|---|
 | `text` | `string` |  |
 | `size` *(optional)* | `number` |  |
+| `font` *(optional)* | `string` | one of the game's fonts: the size in game units |
 
 | Returns | |
 |---|---|
@@ -177,6 +181,38 @@ An image's size in pixels (nothing when it cannot be loaded).
 |---|---|
 | `integer?` | width |
 | `integer?` | height |
+
+### `draw.sprite(name, x, y, options?)`
+
+*Since API 3.*
+
+Draws one of the game's sprites. In the `gui` event in game units, inside the game's GUI; in the `draw` event in UI units, as large as the game shows it, over everything.
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | a sprite of the game (ui/*.cfg: button_dino_active_9, icon_radar ...), of your sprite file, or a .tga file |
+| `x` | `number` | left edge (centre with center = true) |
+| `y` | `number` | top edge |
+| `options` *(optional)* | `table` | scale, w, h (size), color (tint), angle (degrees), center, flipX, flipY, layer (gui pass) |
+
+```lua
+on("gui", function() draw.sprite("button_weapon_active_5", 20, 40, {scale = 0.5}) end)
+```
+
+### `draw.spriteSize(name)` &rarr; `number|nil, number|nil`
+
+*Since API 3.*
+
+A sprite's size (as menu.spriteSize).
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+
+| Returns | |
+|---|---|
+| `number` \| `nil` | width in game units |
+| `number` \| `nil` | height |
 
 ---
 [All of the API](../README.md#lua-api-reference)

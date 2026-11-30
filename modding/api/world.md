@@ -7,6 +7,17 @@ Species are given by id (`"trex"`, `"mammoth"`) or by type number (see the speci
 species, `game.id()` tells which game runs). Mod species from content packs have ids too. Spawning, fights, teams and
 possession work with every species of both games except the flyers (no fights, no possession).
 
+The switches `world.fights`, `world.god`, `world.invisible` and `world.frozen`, a possession and `camera.follow` belong to
+the scripts: when they unload or reload (F9, *Reload scripts*, a mod switched off in the Mods screen, quitting) they go
+back to the game's own (all off, the camera on the hunter).
+
+## Fields
+
+| Field | Type | Access | |
+|---|---|---|---|
+| `world.weather` | `Weather` | read | The loaded map's weather (fields and methods on the Types page). |
+| `world.wind` | `Wind` | read | The wind. |
+
 ## Functions
 
 ### `world.spawn(species, x, z, yaw?)` &rarr; `Creature|nil`
@@ -243,13 +254,24 @@ Water at a point.
 |---|---|
 | `number?` | the water surface height, nothing on dry land |
 
-### `world.species()` &rarr; `table`
+### `world.species(id?)` &rarr; `table|SpeciesHandle`
 
-Every species of this game that can be spawned (content packs' too). Ice Age's list has its animals, Dinosaur Hunter's the dinosaurs (the species tables below).
+Every species of this game that can be spawned (content packs' too). Ice Age's list has its animals, Dinosaur Hunter's the dinosaurs (the species tables below). Since API 3, `world.species(id)` returns the species itself, to read and change (SpeciesHandle).
+
+| Parameter | Type | |
+|---|---|---|
+| `id` *(optional)* | `Species` | since API 3: one species |
 
 | Returns | |
 |---|---|
-| `table` | a list of {id, type, name, predator, loaded} |
+| `table` \| `SpeciesHandle` | without id: a list of {id, type, name, predator, loaded}; with id: the species |
+
+```lua
+local rex = world.species("trex")
+rex.mass = 12          -- heavier trophies
+rex.health = 3000      -- the next ones spawned
+rex:applyToLiving()    -- and the living ones
+```
 
 ### `world.trace(x1, y1, z1, x2, y2, z2)` &rarr; `string?, number?, number?, number?, Creature?`
 
@@ -281,6 +303,93 @@ local kind = world.trace(rex.x, rex.y + rex.height * 0.8, rex.z, ex, ey, ez)
 if not kind then print("in plain view") end
 ```
 
+### `world.time()` &rarr; `string?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+The loaded map's time of day.
+
+| Returns | |
+|---|---|
+| `string?` | "dawn", "day" or "night" |
+
+### `world.nextTime(t?)` &rarr; `string?`
+
+*Since API 3.*
+
+The time of day of the hunts loaded from now on (switching it in a running hunt would need the sky, shadows and sounds loaded again). Kept until your mod unloads.
+
+| Parameter | Type | |
+|---|---|---|
+| `t` *(optional)* | `string` | "dawn", "day", "night"; nil = the hunt menu's choice |
+
+| Returns | |
+|---|---|
+| `string?` |  |
+
+```lua
+world.nextTime("night")   -- every hunt at night
+```
+
+### `world.randomPoint(opts?)` &rarr; `number?, number?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+A random point of the map (or of a zone) that meets the conditions: on land by default, never in water.
+
+| Parameter | Type | |
+|---|---|---|
+| `opts` *(optional)* | `table` | conditions, all optional: `zone` (a Zone or its name), `water = true` (in water; default: on land), `nearWater` / `awayFromWater` (distances), `minHeight` / `maxHeight` (ground height), `maxSlope`, `minHunterDistance` / `maxHunterDistance`, `species` (a place that species can stand on, the game's own test) |
+
+| Returns | |
+|---|---|
+| `number?` | x |
+| `number?` | z (nothing when no point was found) |
+
+```lua
+local x, z = world.randomPoint({nearWater = 2000, minHunterDistance = 8000, species = "parasaurolophus"})
+if x then world.spawn("parasaurolophus", x, z) end
+```
+
+### `world.slope(x, z)` &rarr; `number`
+
+*Hunt only.*
+
+*Since API 3.*
+
+How steep the ground is at a point.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+
+| Returns | |
+|---|---|
+| `number` | ground rise per unit (0 flat, 1 = 45 degrees) |
+
+### `world.nearWater(x, z, radius?)` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Whether there is water within radius of a point.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+| `radius` *(optional)* | `number` | default 1024 |
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
 ## Creature
 
 A handle to one creature of the hunt. Handles compare equal (`==`) when they are the same creature and can be table keys. A handle goes stale (`c.valid == false`) when the creature is removed or a new hunt begins; using a stale handle raises an error.
@@ -300,7 +409,7 @@ A handle to one creature of the hunt. Handles compare equal (`==`) when they are
 | `y` | `number` | read / write | height (its feet) |
 | `z` | `number` | read / write | position |
 | `yaw` | `number` | read / write | heading in degrees (same convention as player.yaw) |
-| `health` | `number` | read / write | health in the game's units (a T-Rex has 1024); 0 kills it |
+| `health` | `number` | read / write | health in the game's units (a T-Rex has 1024); setting 0 kills it through the game's death path (the kill event, its death animation, a body) |
 | `maxHealth` | `number` | read | its species' full health (or more, if it had more) |
 | `scale` | `number` | read / write | size factor: 1 = its model's size; trophies and the game's stats use it |
 | `height` | `number` | read | the height of its model at its scale |
@@ -311,7 +420,7 @@ A handle to one creature of the hunt. Handles compare equal (`==`) when they are
 | `animCount` | `integer` | read | how many animations its model has |
 | `distance` | `number` \| `nil` | read | distance to the hunter on the ground (nil outside a hunt) |
 | `team` | `integer` | read / write | its team for world.fights (0 = none) |
-| `target` | `Creature` \| `nil` | read | creature fights: the creature it hunts |
+| `target` | `Creature` \| `nil` | read / write | the creature it hunts (world fights; or `c.target = other` / `c:attack(other)`: it goes after another creature with its own chase and attack, also while `world.fights` is off; nil stops it) |
 | `attacking` | `boolean` | read | creature fights: attacking right now |
 | `fleeing` | `boolean` | read | creature fights: running away |
 | `kills` | `integer` | read | creature fights: its kills |
@@ -330,12 +439,42 @@ A handle to one creature of the hunt. Handles compare equal (`==`) when they are
 | `sight` | `number` | read / write | how well it sees the hunter (1 = its species' normal, 2 = twice as far, 0.5 = half) |
 | `smell` | `number` | read / write | how well it smells the hunter |
 | `hearing` | `number` | read / write | how far it hears noises (0 = deaf) |
+| `visible` | `boolean` | read | drawn this frame (in view, near enough); the game recomputes it every frame |
+| `swimming` | `boolean` | read | swimming in deep water (its AI's flag) |
+| `pitch` | `number` | read | body pitch in degrees (the ground's slope; recomputed by its AI) |
+| `roll` | `number` | read | body roll in degrees (recomputed by its AI) |
+| `targetYaw` | `number` | read | the heading its AI turns to (degrees, the yaw convention) |
+| `velocity` | `number` | read | forward speed in units per second (its AI eases it to its animation's speed) |
+| `turnRate` | `number` | read | turn speed in degrees per second (eased by its AI) |
+| `stuck` | `integer` | read | its blocked-path counter: above 12 it takes a detour |
+| `cameraDistance` | `number` | read | distance to the camera, as the game measured it this frame |
+| `blend` | `table` | read | the animation blend: {anim, time, t, active}: the animation it blends from, its time, the blend clock (above 0.25 s the blend ends) |
+| `huntable` | `boolean` | read | its species gives a trophy |
+| `dangerous` | `boolean` | read | its species is dangerous (a call scares the others) |
+| `flyer` | `boolean` | read | its species flies (a credit per shot, no trophy) |
+| `locked` | `boolean` | read | trophy room: this trophy is locked |
+| `bleeding` | `number` | read / write | seconds of bleeding left (a wound adds 90; the blood trail) |
+| `targetTime` | `number` | read / write | seconds on its walk target (above 30 its AI picks a new one) |
+| `skid` | `table` | read / write | the skid after a hard turn at speed: {time (seconds), x, z} (raptors; Ice Age: Diatryma, Titanis) |
+| `brain` | `string` \| `function` \| `nil` | read / write | what runs in place of its species' AI: a species id (that species' own AI, when the animations line up: `ai.compatible`), `"prey"`, `"predator"`, `"defender"` (Ice Age-style brains for any species) or `function(c, dt)` (your own, once per frame; the game still bleeds it, scales it by `c.speed`, runs its fights and `creature_after_ai`); nil = its own. Dead creatures always use their own death. See the behaviour guide |
+| `tame` | `boolean` | read / write | it ignores the hunter: never notices, hunts, flees or attacks him (pets) |
+| `mood` | `string` | read / write | `"calm"`, `"alert"` (it knows about the hunter), `"hunt"` (it chases him), `"flee"` (it runs from him) or `"dead"`. Setting it is the safe way to steer its AI: "calm" calms it, "alert" alarms it as a noise would (it reacts as its species does), "hunt" sends it at the hunter (a plant eater whose AI only flees flees), "flee" makes it run (predators and charging animals run for 12 s) |
+| `alerted` | `boolean` | read | its AI knows about the hunter (alarm state or fear time) |
+| `huntingPlayer` | `boolean` | read | it chases the hunter right now (its AI's way leads at him) |
+| `chaser` | `Creature` \| `nil` | read | the nearest creature hunting it (fights, `c:attack`) |
+| `fightMode` | `string` \| `nil` | read | this frame's fight plan: "attack", "charge", "flank", "flee", "watch"; nil = none |
+| `jumping` | `boolean` | read | the leap of `c:jump` runs |
+| `moveSpeed` | `number` | read / write | how far its AI moves it per frame (1 = the game's, 0 = on the spot, 2 = twice as far; 0-10) |
+| `turnSpeed` | `number` | read / write | how fast its AI turns it (1 = the game's) |
+| `animSpeed` | `number` | read / write | how fast its animations play under its AI (1 = the game's; the movement stays) |
+| `armor` | `number` | read / write | the share of every damage it takes (1 = all, 0.5 = half, 0 = none), before the damage event |
+| `canKillHunter` | `boolean` | read / write | false: its attacks on the hunter miss (no creature_attack event) |
 
 ### Methods
 
 ### `c:kill()` &rarr; `boolean`
 
-It dies (its death animation; it leaves a body).
+It dies: the kill event (no killer), its death animation, a body. `c:die` names a killer or gives the trophy.
 
 | Returns | |
 |---|---|
@@ -483,6 +622,387 @@ Its position in one call.
 | `number` | x |
 | `number` | y |
 | `number` | z |
+
+### `c:fields()` &rarr; `table`
+
+*Since API 3.*
+
+Every member of the creature's struct. The raw layer: every member of the game's struct by its C++ name (`m_unk94`) or its friendly alias (`velocity`). `fields()` describes them (FieldInfo): name, alias, type, access (`r`, `rw`, or `rw!` = writable but the game recomputes or eases it), offset, min, max, recomputed (what overwrites it), note, games. Writes are checked: type, range and the field's own rule (an animation of its species, a time inside it ...); a bad value raises an error and changes nothing.
+
+| Returns | |
+|---|---|
+| `table` | a list of FieldInfo |
+
+```lua
+for _, d in ipairs(c:fields()) do print(d.name, d.alias, d.access, c:get(d.name)) end
+```
+
+### `c:get(name)` &rarr; `any`
+
+*Since API 3.*
+
+Reads one member as the game stores it (radians, units per ms ...).
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | a member ("m_unk94") or its alias ("velocity") |
+
+| Returns | |
+|---|---|
+| `any` | its raw value |
+
+```lua
+print(c:get("m_unkA8"))  -- bleeding in ms
+```
+
+### `c:set(name, value)`
+
+*Since API 3.*
+
+Writes one member. Fields the game recomputes every frame are read-only (`r`); `rw!` ones take the value, but the game eases them back (an impulse). Health goes through `c.health` (the death path).
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | a member or its alias |
+| `value` | `any` | checked: type, range, the field's rule |
+
+```lua
+c:set("noFind", 0)           -- aim at the target again now
+c:set("velocity", 0.002)     -- a push forward
+```
+
+### `c:walkTo(x, z, opts?)` &rarr; `number, boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+One frame of walking toward a point the way the game's AIs walk: way finding around trees, rocks and water (LookForAWay; when the way stays blocked, by a cliff or a slope too steep, it turns aside for a moment before aiming at the point again, as the AIs do), turning, speeding up and slowing down, the terrain collision and tilt, its walk animation with its sound. Call it every frame (from a brain or a `frame` handler) for a creature whose AI you replaced.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+| `opts` *(optional)* | `table` | `arrive` (the radius it stops within, default 300), `speed` (units per second, default its species' walk), `water` (true: it may walk into water) |
+
+| Returns | |
+|---|---|
+| `number` | distance left |
+| `boolean` | arrived (it stands there, playing its idles) |
+
+```lua
+pet.brain = function(c, dt)
+  local x, _, z = player.pos()
+  c:walkTo(x, z, {arrive = 600})
+end
+```
+
+### `c:runTo(x, z, opts?)` &rarr; `number, boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+As `c:walkTo`, running.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+| `opts` *(optional)* | `table` | as c:walkTo |
+
+| Returns | |
+|---|---|
+| `number` | distance left |
+| `boolean` | arrived |
+
+### `c:idle()`
+
+*Hunt only.*
+
+*Since API 3.*
+
+One frame standing: it slows down and plays its calm idles (another one now and then, with its sound); species without idles finish their step and hold it (`ai.setIdles` names some for them).
+
+### `c:turnToward(x, z, degreesPerSecond?)` &rarr; `number`
+
+*Since API 3.*
+
+Turns it toward a point by at most this frame's share.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+| `degreesPerSecond` *(optional)* | `number` | default 180 |
+
+| Returns | |
+|---|---|
+| `number` | degrees still to turn |
+
+### `c:senses()` &rarr; `boolean, boolean, number, number`
+
+*Since API 3.*
+
+The game's own test (AI_CheckAfraid) for this creature now: the distance, where it looks, the wind, cover between them, camouflage and cover scent, its species' senses and `c.sight` / `c.smell`. It changes nothing.
+
+| Returns | |
+|---|---|
+| `boolean` | it sees the hunter |
+| `boolean` | it smells him |
+| `number` | the sight measure (below 1 = noticed) |
+| `number` | the smell measure |
+
+### `c:sees()` &rarr; `boolean`
+
+*Since API 3.*
+
+Whether it sees the hunter now (c:senses).
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `c:smells()` &rarr; `boolean`
+
+*Since API 3.*
+
+Whether it smells the hunter now (c:senses).
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `c:hears(radius, x?, y?, z?)` &rarr; `boolean`
+
+*Since API 3.*
+
+Whether a noise reaches it (the game's test for shots, with `c.hearing`).
+
+| Parameter | Type | |
+|---|---|---|
+| `radius` | `number` | how far the noise carries (a rifle shot: about 14600) |
+| `x` *(optional)* | `number` | where the noise is (default: the hunter) |
+| `y` *(optional)* | `number` |  |
+| `z` *(optional)* | `number` |  |
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `c:attackHunter(force?)` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+The game's attack: when the hunter is within reach of its mouth it turns to him, plays its attack and kills him (AddDeadBody: `creature_attack` and `player_death` fire; god mode and `c.canKillHunter` apply).
+
+| Parameter | Type | |
+|---|---|---|
+| `force` *(optional)* | `boolean` | true: from any distance |
+
+| Returns | |
+|---|---|
+| `boolean` | true when it attacked (he was within reach) |
+
+### `c:attack(other)` &rarr; `boolean`
+
+*Since API 3.*
+
+It goes after another creature with its own chase and attack (the fights' code), also while `world.fights` is off; the victim reacts as in fights (flees, fights back). It ends when either dies or is removed. The same as `c.target = other`; it works for creatures run by their AI or by a brain that calls `c:stockAI()`.
+
+| Parameter | Type | |
+|---|---|---|
+| `other` | `Creature` \| `nil` | the victim; nil stops |
+
+| Returns | |
+|---|---|
+| `boolean` | false when one of them cannot fight |
+
+```lua
+local rex = world.nearest("trex")
+local raptor = world.nearest("velociraptor")
+raptor:attack(rex)
+```
+
+### `c:bite(other, damage?)` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+A bite from a script, for creatures you drive: its attack animation now and the damage at once (creature_attack, creature_damage, damage, kill).
+
+| Parameter | Type | |
+|---|---|---|
+| `other` | `Creature` | the victim |
+| `damage` *(optional)* | `number` | default: a strong bite of its species |
+
+| Returns | |
+|---|---|
+| `boolean` | true when the victim was within reach of its mouth |
+
+### `c:hurt(amount, opts?)` &rarr; `number`
+
+*Since API 3.*
+
+It takes a hit as from a shot: the damage event, its health, the alarm (it flees or attacks as its species does) and a blood trail; at 0 it dies through the death path.
+
+| Parameter | Type | |
+|---|---|---|
+| `amount` | `number` | damage in the game's health units |
+| `opts` *(optional)* | `table` | `attacker` (a Creature), `byHunter` (the hunter's kill: trophy), `calm` (no alarm), `bleed` (default true: a blood trail) |
+
+| Returns | |
+|---|---|
+| `number` | the damage it took (after c.armor and the damage event) |
+
+```lua
+c:hurt(3, {calm = true})
+```
+
+### `c:die(opts?)` &rarr; `boolean`
+
+*Since API 3.*
+
+It dies through the game's path: the kill event, its death animation, a body; the hunter's kill takes the trophy (the drop ship comes, `trophy` fires).
+
+| Parameter | Type | |
+|---|---|---|
+| `opts` *(optional)* | `table` | `killer` (a Creature), `byHunter` (the hunter's kill: trophy, credits, statistics), `trophy` (the trophy whoever killed it) |
+
+| Returns | |
+|---|---|
+| `boolean` | false when it was not alive |
+
+```lua
+boss:die({byHunter = true})
+```
+
+### `c:wander(radius?)` &rarr; `number?, number?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Picks a new walk target the way its AI does (a good place within the radius: no steep slope, trees or water).
+
+| Parameter | Type | |
+|---|---|---|
+| `radius` *(optional)* | `number` | default 8048 |
+
+| Returns | |
+|---|---|
+| `number?` | x of its new walk target |
+| `number?` | z |
+
+### `c:fleeFrom(x, z, distance?)` &rarr; `number, number`
+
+*Since API 3.*
+
+Sets its walk target that far away from a point, as the AIs flee. With its own AI combine it with `c.mood = "flee"`; a brain then runs there with `c:runTo(c.targetX, c.targetZ)`.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+| `distance` *(optional)* | `number` | default 2048 |
+
+| Returns | |
+|---|---|
+| `number` | x of its walk target |
+| `number` | z |
+
+### `c:nearby(radius, filter?)` &rarr; `table`
+
+*Since API 3.*
+
+The creatures near it.
+
+| Parameter | Type | |
+|---|---|---|
+| `radius` | `number` |  |
+| `filter` *(optional)* | `string` \| `table` | a species id, or {species =, predator = true / false, dead = true} |
+
+| Returns | |
+|---|---|
+| `table` | the creatures around it (not itself), nearest first |
+
+```lua
+for _, o in ipairs(c:nearby(4000, {predator = true})) do print(o.name) end
+```
+
+### `c:jump()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Its jump / lunge animation with a leap forward (raptors, the Allosaurus, the Spinosaurus, Ice Age's Diatryma ...). Its AI, or c:walkTo / c:runTo, carry the leap on.
+
+| Returns | |
+|---|---|
+| `boolean` | false when its species has no jump |
+
+### `c:roar(face?)` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Its roar animation and sound (its AI pauses meanwhile); species without a roar call out with a sound of their own.
+
+| Parameter | Type | |
+|---|---|---|
+| `face` *(optional)* | `Creature` | turn to this creature while roaring |
+
+| Returns | |
+|---|---|
+| `boolean` | false when it has neither a roar nor a call sound |
+
+### `c:stockAI(species?)` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+One frame of its species' own AI, from inside a brain: the game drives it when your brain has nothing better to do (its fights work then too).
+
+| Parameter | Type | |
+|---|---|---|
+| `species` *(optional)* | `Species` | another species whose AI it runs (the animations must line up) |
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+```lua
+c.brain = function(c, dt)
+  if c.target then return c:stockAI() end   -- its own chase and bite
+  c:walkTo(homeX, homeZ)
+end
+```
+
+### `c:threat()` &rarr; `table`
+
+*Since API 3.*
+
+What it means to the hunter now.
+
+| Returns | |
+|---|---|
+| `table` | {predator, attacks, hunting, alerted, mood, distance, heading (1 = it faces the hunter), closing (units per second toward him), eta (seconds, while closing)} |
+
+### `c:awareOfHunter()` &rarr; `string?`
+
+*Since API 3.*
+
+Whether it knows about the hunter, and what told it.
+
+| Returns | |
+|---|---|
+| `string?` | "sight", "smell", "hearing", "shot", "hurt", "attack", "near", "script" or "unknown"; nothing while it is calm |
 
 <a id="species"></a>
 

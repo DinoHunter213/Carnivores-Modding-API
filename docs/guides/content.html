@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html" class="current">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html" class="current">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -45,7 +59,8 @@ has a string id. The game's own content comes first (the built-ins); then
 every enabled mod adds entries or changes them with small JSON files. Mods can:</p>
 <ul>
 <li><strong>add</strong> new dinosaurs (with their own model / animations / sounds, or the game's files reused), new weapons and new
-  maps; they appear in the hunt menu, with licences, prices, cards, calls and trophies;</li>
+  maps; they appear in the hunt menu, with licences, prices, cards, calls and trophies; and new <a href="#equipment">equipment</a>
+  for the hunt menu's option buttons;</li>
 <li><strong>change</strong> any field of a built-in or of another mod's entry: stats, prices, names, files, icons, spawning;</li>
 <li>change <strong>the economy and the hunt rules</strong>: every price, the credits a trophy is worth, spawn counts, bonus species.</li>
 </ul>
@@ -62,38 +77,59 @@ folder into <code>mods/</code>):</p>
 <tbody>
 <tr>
 <td><code>alpha-trex</code></td>
-<td>a new species: a bigger, tougher T-Rex (the T-Rex's <code>tirex.cat</code> and AI), its own name, card, licence, score, tinted icon</td>
+<td>a new species in each game (<code>content/dinohunter/</code>, <code>content/iceage/</code>): a bigger, tougher T-Rex (the T-Rex's <code>tirex.cat</code> and AI) and an alpha sabertooth (Ice Age's <code>smilo.cat</code> and AI), each with its own name, card, price, score, tinted icon; a script gives it armour and a roar</td>
 </tr>
 <tr>
 <td><code>raptor-fjords</code></td>
-<td>a new map: the Vengar Fjords terrain under a new name, dawn / night only, raptors that always live there, its own ambient creatures and licensable species</td>
+<td>a new map for both games: the Vengar Fjords as the Raptor Fjords, in Ice Age Dry Nodus Lake as the Wolf Fjords (shared fields in <code>content/maps/</code>, the rest in <code>content/dinohunter/</code> and <code>content/iceage/</code>), dawn / night only, its own ambient creatures and licensable species; its <code>populations.json</code> gives raptor packs (wolf packs) dens beside the water and herds that graze along the shores (<a href="world.html#populations">populations</a>)</td>
 </tr>
 <tr>
 <td><code>elephant-gun</code></td>
-<td>a new weapon in the rifle's slot, with its own <code>.cat</code> (the rifle's model, the double-barrel shotgun's blast)</td>
+<td>a new weapon in the rifle's slot for both games, with its own <code>.cat</code> (each game's rifle model, the double-barrel shotgun's blast); the shared file holds the weapon, the game folders its price and card</td>
 </tr>
 <tr>
 <td><code>cheap-hunting</code></td>
-<td>rules: half-price licences, cheaper supplies, more dinosaurs per hunt, ten species per hunt</td>
+<td>rules for both games: a shared <code>rules.json</code> (half prices, better trophies, ten species per hunt) and each game's own (Dinosaur Hunter: a cheaper T-Rex, cheaper supplies, more dinosaurs; Ice Age: a cheaper bear and yeti, more animals)</td>
+</tr>
+<tr>
+<td><code>ice-age-lodge</code></td>
+<td>Ice Age: a new animal (the wolf's model, scaled up), a new piece of equipment, and a page of the menu API</td>
 </tr>
 </tbody>
 </table>
 <h2 id="both-games">Both games</h2>
 <p>Each game has its own registry with its own built-ins (the <a href="#ids">ids</a> below); a content pack names the game it is
-for in mod.json (<code>"games": ["iceage"]</code>, <a href="mods.html#games">Games</a>), since its species, maps and files are a game's own.
-In <strong>Carnivores: Ice Age</strong> the registry holds its 17 animals, its 8 weapons and 5 maps, and these work as in Dinosaur
-Hunter: changes of built-ins (stats, senses, scale, flags, calls; licence prices, which Ice Age's menu reads from the
-balance values; <code>rules.json</code> score fields, <code>balance</code> and <code>flyerCredits</code>), new species spawned by scripts
-(<code>world.spawn</code>) or by the spawn rules (rules / map <code>hunt</code>, <code>residents</code>, a species' <code>spawnWeight</code> ...), the side file of
-the save. <strong>Not yet in Ice Age:</strong> its hunt menu has no registry buttons, so new species, weapons and maps get no menu
-cells or licences there, names / cards / icons in the menu do not change, the price scales (<code>priceScale</code>,
-<code>ammoScale</code>) and <code>maxSpecies</code> are not applied, and a map's <code>times</code> and <code>terrain</code> are not used (the hunt starts on the
-area button chosen). The <code>examples/mods</code> content packs are Dinosaur Hunter's.</p>
+for in mod.json (<code>"games": ["iceage"]</code>, <a href="mods.html#games">Games</a>), since its species, maps and files are a game's own; a
+pack for both games puts what differs in per-game folders (<a href="#one-mod-for-both-games">below</a>).
+In <strong>Carnivores: Ice Age</strong> the registry holds its 17 animals, its 8 weapons, its 5 maps and its 4 pieces of equipment,
+and everything on this page works as in Dinosaur Hunter: new animals, weapons and maps get cells in its hunt menu (on
+further pages when the grid is full) with their names, cards, pictures and prices; changes of built-ins (stats,
+senses, scale, flags, calls, names, cards, icons, prices); <code>rules.json</code> (score fields, <code>balance</code>, <code>priceScale</code>,
+<code>ammoScale</code>, <code>maxSpecies</code>, the hunt rules); a map's <code>terrain</code> and <code>times</code>; trophies and the side file of the save. One
+difference is the game's own: Ice Age has <strong>no licences</strong>. A price there is what choosing the entry costs a hunt, against
+the hunter's credits (its hunt menu shows "cost" and "Your Account"; an entry the credits do not cover cannot be
+chosen), and nothing is bought. <code>examples/mods/ice-age-lodge</code> is an Ice Age content pack; <code>alpha-trex</code>, <code>elephant-gun</code>,
+<code>cheap-hunting</code> and <code>raptor-fjords</code> are made for both games (<a href="#one-mod-for-both-games">below</a>).</p>
+<h3 id="one-mod-for-both-games">One mod for both games</h3>
+<p>A content pack for both games (<code>"games": ["dinohunter", "iceage"]</code>) keeps what the games share in <code>content/</code> and what
+differs in <code>content/dinohunter/</code> and <code>content/iceage/</code>. These two folders have the same layout as <code>content/</code> (<code>species/</code>,
+<code>weapons/</code>, <code>maps/</code>, <code>equipment/</code>, <code>rules.json</code>), and each game reads only its own:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>content/species/deinonychus.json             shared: name, file, price, card ...
+content/dinohunter/species/deinonychus.json  {&quot;ai&quot;: &quot;velociraptor&quot;}
+content/iceage/species/deinonychus.json      {&quot;ai&quot;: &quot;wolf&quot;, &quot;score&quot;: 20}
+content/iceage/maps/frozen_valley.json       a map for Ice Age only
+</code></pre>
+<p>A game's file with the same name as a shared one is merged into it before it is read: its fields win, and objects
+(<code>card</code>, <code>balance</code> ...) merge field by field. A game's file with a name of its own is one more file, for that game
+only. Species, map and weapon ids are each game's own (the <a href="#ids">ids</a> below), so an <code>"ai"</code>, <code>"copy"</code> or <code>"base"</code>
+that names a built-in belongs in the game's folder. A new species with its own <code>"file"</code> and a script brain
+(<a href="behaviour.html">Behaviour</a>) needs no game folder at all.</p>
 <h2 id="files">Files</h2>
 <p>A mod is a folder (or zip) in <code>mods/</code> (see the Mods screen; <code>mods/modlist.txt</code> is the load order). Its content JSON:</p>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/species/*.<span class="a">json</span>
-<span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/weapons/*.<span class="a">json</span>
+<span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/<span class="a">weapons</span>/*.<span class="a">json</span>
 <span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/maps/*.<span class="a">json</span>
+<span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/<span class="a">equipment</span>/*.<span class="a">json</span>
 <span class="a">mods</span>/&lt;<span class="a">mod</span>&gt;/<span class="a">content</span>/rules.<span class="a">json</span>
 </code></pre>
 <ul>
@@ -578,10 +614,104 @@ menu lets you pick one weapon per slot).</p>
 </tbody>
 </table>
 <p>Without any hunt rule, map species or species spawn fields in play, the game's own placement code runs unchanged.</p>
+<h2 id="equipment-contentequipmentjson">Equipment (<code>content/equipment/*.json</code>)</h2>
+<p>The hunt menu's weapon page has four option buttons, the game's <strong>equipment</strong>: <code>camouflage</code> (animals see the hunter
+1.5 times worse), <code>cover_scent</code> (they smell him 1.5 times worse), <code>tranquilizer</code> (shots put animals to sleep: no kills,
+no blood trails) and <code>radar</code> (the hunt's species on the map). Each changes the credits of every trophy (the <code>score.bonus</code>
+rules). A content pack changes them, hides them, or adds its own items: those get buttons of the same kind on further
+pages of the four places (small arrows above them page through), with their own card. Aliases: <code>coverscent</code>,
+<code>scent</code>, <code>tranquiliser</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>required; a new id adds an item</td>
+</tr>
+<tr>
+<td><code>copy</code></td>
+<td>id</td>
+<td>a new item starts as a copy of this one</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>info</code></td>
+<td>text</td>
+<td>the card (as the weapon cards; <code>info</code>: <code>%d</code> = the score bonus)</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>sprite</td>
+<td>the picture on the button (<code>icon_camouflage</code>, <code>icon_cover_scent</code>, <code>icon_tranquilizer</code>, <code>icon_radar</code> or a mod's)</td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>int</td>
+<td>credits per hunt while it is on (the game's four: 0). Dinosaur Hunter adds it to what HUNT costs (paid with the ammunition), Ice Age to the hunt's cost against the credits</td>
+</tr>
+<tr>
+<td><code>scoreBonus</code></td>
+<td>number</td>
+<td>percent on every trophy's credits while it is on (the game's four: their <code>SCORE_BONUS_*</code> balance values; the radar's bonus is for hunting <strong>without</strong> it)</td>
+</tr>
+<tr>
+<td><code>sight</code></td>
+<td>number</td>
+<td>while it is on, animals see the hunter this many times worse (camouflage: 1.5)</td>
+</tr>
+<tr>
+<td><code>smell</code></td>
+<td>number</td>
+<td>the same for smell (cover scent: 1.5)</td>
+</tr>
+<tr>
+<td><code>radar</code></td>
+<td>bool</td>
+<td>added items: the hunt's species on the map (as the radar; no "no radar" bonus then)</td>
+</tr>
+<tr>
+<td><code>tranquilizer</code></td>
+<td>bool</td>
+<td>added items: shots put animals to sleep (as the tranquilizer)</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>bool</td>
+<td>switched on when the game starts (the game's: camouflage, cover scent and radar on)</td>
+</tr>
+<tr>
+<td><code>hidden</code></td>
+<td>bool</td>
+<td>no button; a hidden item is off (the game's four too)</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>int</td>
+<td>sort key of the added items</td>
+</tr>
+</tbody>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>[
+  {&quot;id&quot;: &quot;tranquilizer&quot;, &quot;hidden&quot;: true},
+  {&quot;id&quot;: &quot;camouflage&quot;, &quot;price&quot;: 10, &quot;sight&quot;: 2.0},
+  {&quot;id&quot;: &quot;ghillie_suit&quot;, &quot;name&quot;: &quot;Ghillie suit&quot;, &quot;info&quot;: &quot;Dinosaurs see you half as well.\nScore %d% less.&quot;,
+   &quot;icon&quot;: &quot;icon_camouflage&quot;, &quot;sight&quot;: 2.0, &quot;scoreBonus&quot;: -20, &quot;price&quot;: 25}
+]
+</code></pre>
+<p>Other effects are a script's: <code>content.equipped("night_goggles")</code> tells whether an item is on in the hunt being played
+(<code>hunt_start</code>), <code>content.equipment()</code> lists them, <code>content.define("equipment", {...})</code> adds one at run time.</p>
 <h2 id="the-hunt-menu">The hunt menu</h2>
-<p>The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells. Added entries go on extra pages of the
-same grid: small hexagon arrows (<code>&lt;</code> <code>&gt;</code>, with the page number) appear left of the dinosaur grid and above the map /
-weapon grids. Selections stay across pages. Hidden built-ins leave an empty cell. Up to 128 entries per grid.</p>
+<p>The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells (Ice Age: 5 maps, 15 animals, 7
+weapons). Added entries go on extra pages of the same grid: small hexagon arrows (<code>&lt;</code> <code>&gt;</code>, with the page number) appear
+left of the dinosaur grid and above the map / weapon grids. Selections stay across pages. Hidden built-ins leave an
+empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same way. Scripts add their
+own buttons, pages and checks to the menus with the <a href="menus.html">menu API</a>.</p>
 <h2 id="saves">Saves</h2>
 <p>The game's save (<code>carnivores.st</code>) keeps licences of the built-ins and a trophy's character type. For added content a side
 file <strong><code>carnivores.content.json</code></strong> next to it keeps the licences (by id), the id of each trophy of an added species and
@@ -591,7 +721,9 @@ entries stay in the side file.</p>
 <h2 id="from-scripts">From scripts</h2>
 <p>The <a href="../api/content.html"><code>content</code></a> table reads and changes the registry at run time, with the same fields as the
 JSON: <code>content.define("species", {id = "night_raptor", copy = "velociraptor", name = "Night Raptor", price = 300})</code>,
-<code>content.setPrice("weapon", "rifle", 50)</code>, <code>content.species("trex")</code>, <code>content.rules()</code>. Entries defined while the
+<code>content.setPrice("weapon", "rifle", 50)</code>, <code>content.species("trex")</code>, <code>content.rules()</code>. The <code>price</code> that
+<code>content.species()</code>, <code>content.weapons()</code> and <code>content.maps()</code> give (and <code>content.price</code>) is what the menu shows: after
+the rules' <code>priceScale</code> (<code>ammoPrice</code> after <code>ammoScale</code>); <code>content.setPrice</code> sets the entry's own price, before them. Entries defined while the
 menus are open appear at once. <code>content.drive(species, fn)</code> replaces a species' AI with a script function (with
 <code>"ai": "scripted"</code> in the JSON the species uses its base AI until a script drives it).</p>
 <p><strong>When changes apply:</strong> content packs are read at start and again when you press <strong>Apply</strong> in the Mods screen (outside
@@ -600,6 +732,11 @@ a hunt). <code>print(content.report())</code> in the console lists every entry a
 <ul>
 <li>A new species needs a <code>.cat</code> whose animations follow its AI species' order; the AIs are the game's (or a script's,
   through <code>content.drive</code>).</li>
+<li>A <code>file</code> that cannot be used is an error in the log (<code>content: error: weapon elephant_gun: elephant_gun.cat cannot be
+  used (...)</code>), and the entry loads its base's own file instead: a species its AI species' <code>.cat</code>, a weapon its base
+  weapon's. That happens when the <code>.cat</code> or its model is not found, it has no animations, one of its <code>.ani</code> files is
+  missing, or it has fewer animations than the base's file (the base's AI or weapon would play one that is not there).
+  The entry keeps its other fields. If even the base's file does not load, the entry is left out of the hunt.</li>
 <li>A new weapon shares a slot with its base weapon: one of them per hunt. Up to about 200 added species + weapons in all
   (CharacterInfo slots), 128 models loaded at once (a hunt uses about 50).</li>
 <li>A map's terrain files are the game's formats (<code>.man</code> / <code>.rst</code>); the port reads them by name but does not make them.</li>

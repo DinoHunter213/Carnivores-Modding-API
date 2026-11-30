@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html" class="current">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -58,12 +72,12 @@ left right run jump fire zoom binoculars weapon slot1</code>-<code>slot9</code> 
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="keys.bind">
-<h3><a class="hash" href="#keys.bind">#</a> <code><span class="fn">keys.bind</span>(<span class="p">key</span>, <span class="p">fn</span>, <span class="p opt">priority?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
-<div class="desc"><p>Calls fn when the key goes down. The game does not see the key, unless fn returns false.</p></div>
+<h3><a class="hash" href="#keys.bind">#</a> <code><span class="fn">keys.bind</span>(<span class="p">key</span>, <span class="p">fn</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Calls fn when the key goes down. The game does not see the key, unless fn returns false. With <code>touch</code>, a phone shows an on-screen button for the key (see <code>touch.button</code>); the PC only has the key.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>key</code></td><td class="type">string</td><td>key name</td></tr>
 <tr><td><code>fn</code></td><td class="type">function</td><td>fn(e), the key event</td></tr>
-<tr><td><code>priority</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">integer|table</td><td>a priority, or a table: priority, touch (a touch.button options table: on a phone a button that presses this key; since API 3)</td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
 <tr><td class="type">integer</td><td>listener id (events.off)</td></tr>
@@ -71,7 +85,10 @@ left right run jump fire zoom binoculars weapon slot1</code>-<code>slot9</code> 
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;H&quot;</span>, <span class="k">function</span>()
   <span class="a">world</span>.god(<span class="k">not</span> <span class="a">world</span>.god())
   <span class="a">game</span>.message(<span class="s">&quot;God mode &quot;</span> .. (<span class="a">world</span>.god() <span class="k">and</span> <span class="s">&quot;on&quot;</span> <span class="k">or</span> <span class="s">&quot;off&quot;</span>))
-<span class="k">end</span>)</code></pre>
+<span class="k">end</span>)
+
+<span class="c">-- the same, with a button on a phone</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;H&quot;</span>, toggleGod, {<span class="a">touch</span> = {label = <span class="s">&quot;GOD&quot;</span>}})</code></pre>
 </section>
 <section class="entry" id="keys.down">
 <h3><a class="hash" href="#keys.down">#</a> <code><span class="fn">keys.down</span>(<span class="p">key</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>

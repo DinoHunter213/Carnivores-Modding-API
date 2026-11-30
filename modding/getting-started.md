@@ -104,6 +104,8 @@ works there, which makes it the quickest way to try the API.
 - [Examples](examples.md): complete small mods to copy from.
 - The **Lua API** pages on the left: every function, with its parameters and an example.
 - [Content packs](content.md): new dinosaurs, weapons and maps without code.
+- [Zones, populations, herds and packs](world.md): where and when your animals live, herds and packs that move,
+  flee and hunt together.
 
 **Editor support:** download `carnivores.d.lua` (left, under *Downloads*) into your mod's folder. With VS Code and its
 *Lua* extension (by sumneko) you get autocompletion and these docs while typing.
