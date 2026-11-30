@@ -1,0 +1,11 @@
+// A new piece of equipment: a button of the game's kind on the weapon page (the small arrows above the four option
+// buttons page to it). While it is on, animals smell the hunter half as well and every trophy is worth 10% less.
+{
+  "id": "fur_cloak",
+  "name": "Fur cloak",
+  "info": "Animals smell you only half as well.\nEvery trophy gives %d% less.",
+  "icon": "icon_cover_scent",
+  "smell": 2.0,
+  "scoreBonus": -10,
+  "price": 15
+}

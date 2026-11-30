@@ -1,7 +1,8 @@
 {
   "name": "Perk Shop",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC examples",
-  "description": "Earn points for kills, spend them in a shop window (P) on perks: radar, heavy rounds, a second life.",
-  "games": ["dinohunter", "iceage"]
+  "description": "Earn points for kills and spend them in a shop in the game's style (PERKS in the main menu and the hunt's menu, P in a hunt, on a phone: tap PERKS): faster running, higher jumps, quicker healing, more health, harder-hitting weapons, more rounds, a second life. Points and perks are kept between sessions.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
 }

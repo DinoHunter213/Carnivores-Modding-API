@@ -81,6 +81,10 @@ save references or send them over the network.
 
 ### Taking over a creature's AI
 
+The [Creature behaviour](behaviour.md) page goes much further: brains (`c.brain`) that replace a species' AI while the
+game keeps everything around it, the game's own walking, senses and attacks as creature methods, and Ice Age's AI
+toolkit. The simplest takeover is this one:
+
 Set `c.ai = false` and the game's AI stops running for it; your script moves (`c:move`, `c.x`, `c.yaw`) and animates
 it (`c.anim`, `c:animate`). For a frame-by-frame decision use the `creature_ai` event and cancel it for the creatures
 you drive.
@@ -162,6 +166,38 @@ hud.offset("compass", 0, -40)
 
 Hidden parts come back with `hud.show`, `hud.reset` or a reload (F9). [Clean HUD](examples.md#clean-hud) is a complete example.
 
+### The game's menus
+
+The menus are open to mods as well, in the game's own style: [`menu`](api/menu.md) adds buttons of the game's kind
+to the main menu, MORE, the hunt menu's pages and the hunt's menu, hides or moves the game's buttons, and opens whole
+pages drawn with the game's backgrounds, fonts and buttons; `menu_action` hears a menu button before the game does, and
+the `gui` event draws with the game's sprites and fonts (`draw.sprite`). [Menus and pages](menus.md) is the guide:
+
+```lua
+local page = menu.page("mymod:about", {title = "My mod"})
+page:text("Made for the hunters of the PC port.", {width = 300})
+menu.button("main", "MY MOD", function() page:open() end)
+```
+
+## Phones: touch buttons
+
+The Android edition plays with the original touch controls: no keyboard, so a key your mod binds cannot be pressed
+there. Give it an on-screen button: `keys.bind`'s `touch` option makes one that presses the key, or `touch.button` makes
+one with a key, a function, or both. On the PC nothing changes (the buttons never show there, the key works as before).
+
+```lua
+keys.bind("B", function()
+  if game.inHunt() then spawnBoss() end
+end, {touch = {label = "BOSS"}})                      -- B on a PC, a BOSS button on a phone
+
+touch.button({label = "FLARE", x = -100, y = -260, size = 80, onTap = fireFlare})   -- a phone only
+```
+
+Buttons are placed in mod pixels (`x` / `y` below 0: from the right / bottom edge) and show in a hunt while nothing
+covers the 3D view (`when = "menus"` or `"always"` for elsewhere). The finger on a button never reaches the game. Other
+phone notes: Back is the game's back key (the `back` event), the mod menu and the console are tabs of the MODS screen,
+and `game.platform()` is `"android"`. `touch.available()` tells whether buttons show.
+
 ## Sharing between mods
 
 - **Exports:** put functions in `mod.exports`; other mods call `mods.get("yourid")` (in or after `mods_loaded`).
@@ -195,7 +231,7 @@ function, event and field. What differs is the game's content, and a mod made fo
 | animation numbers (`c.anim`, `c:findAnim` finds nothing by name in either game's files) | per species | walk 0, run 1, then idles, attack, lunge |
 | maps (`game.area()`) | 0-6 | 0-4 |
 | texts (`game.text`, `game.setText`) | `strings.csv` keys | `strings_ia.csv` first, then `strings.csv` |
-| content registry built-ins, menu entries of content packs | yes | built-ins yes; no new menu entries yet ([Content packs](content.md#both-games)) |
+| content registry built-ins, menu entries of content packs | yes | yes (each game's own built-ins; [Content packs](content.md#both-games)) |
 | save folder (mod data, settings) | `carnivores` | `carnivores-iceage` |
 
 The species tables with their animations are on the [world page](api/world.md#species).
@@ -223,9 +259,13 @@ end
 |---|---|---|
 | 1 | 2.0.1 | the first API |
 | 2 | 2.1.0 | `game.id()`, the `games` field of `mods.list()` entries |
+| 3 | 2.2.0 (PC and the Android edition) | every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer ([Game data](data.md)); creature behaviour: brains, the game's creature functions, `ai.*`, the behaviour events ([Creature behaviour](behaviour.md)); zones, populations, herds and packs (`zone.*`, `population.*`, `group.*`, [World](world.md)); `menu.*`, `draw.sprite`, the `gui` event and the menu events ([Menus and pages](menus.md)); equipment and Ice Age hunt-menu entries in content packs, per-game content folders ([Content packs](content.md)); `touch.*` (on-screen buttons on a phone), `keys.bind`'s options table (`touch`, `priority`) |
 
 ## Reloading
 
 **F9** (or *Reload scripts* in the mod menu, or `reload()` in the console) unloads every script mod and runs them
 again: handlers, timers, windows and panels are dropped, `unload` fires first so mods can save. The game world stays
-as it is; creatures your mod spawned are still there (find them again with `world.creatures`).
+as it is; creatures your mod spawned are still there (find them again with `world.creatures`). What the scripts
+switched on goes back to the game's own: API 3's definition changes (the journal), and the world switches
+`world.god`, `world.invisible`, `world.frozen`, `world.fights`, a possession and `camera.follow` (the hunter stays where
+the follow camera took him). The same happens when a mod is switched off in the Mods screen and when the game quits.

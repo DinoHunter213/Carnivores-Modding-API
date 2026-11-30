@@ -1,0 +1,10 @@
+// Dinosaur Hunter: a cheaper T-Rex licence (500, halved too by the shared priceScale), a better start, cheaper
+// supplies and relocations, more dinosaurs per hunt.
+{
+  "prices": {"species": {"trex": 500}},
+  "startCredits": 300,
+  "resupplyPrice": 10,
+  "relocatePrice": 20,
+  "hunt": {"dinoCount": [32, 40]},
+  "balance": {"WATCH_VIDEO_CREDITS": 25}
+}

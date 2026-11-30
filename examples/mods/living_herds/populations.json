@@ -1,0 +1,36 @@
+{
+  "zones": [
+    {"name": "shore", "terrain": {"nearWater": 2500, "maxSlope": 0.5}, "land": true}
+  ],
+  "populations": [
+    {
+      "id": "living:parasaurolophus",
+      "games": ["dinohunter"],
+      "species": "parasaurolophus",
+      "time": "dawn",
+      "groups": [2, 3],
+      "herd": {"size": [4, 7], "formation": "loose", "wary": 2500},
+      "where": {"zone": "shore", "minHunterDistance": 9000},
+      "respawn": {"delay": 180, "minHunterDistance": 12000},
+      "cap": 18
+    },
+    {
+      "id": "living:gallimimus",
+      "games": ["dinohunter"],
+      "species": "gallimimus",
+      "groups": [1, 2],
+      "herd": {"size": [5, 8], "formation": "loose", "wary": 3000},
+      "where": {"minHunterDistance": 8000}
+    },
+    {
+      "id": "living:mammoth",
+      "games": ["iceage"],
+      "species": "mammoth",
+      "groups": [2, 3],
+      "herd": {"size": [3, 5], "formation": "wedge"},
+      "where": {"minHunterDistance": 9000, "maxSlope": 0.5},
+      "respawn": {"delay": 240, "minHunterDistance": 12000},
+      "cap": 12
+    }
+  ]
+}

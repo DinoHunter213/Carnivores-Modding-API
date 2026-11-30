@@ -1,9 +1,8 @@
 {
   "name": "Cheap Hunting",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC port examples",
-  "description": "A rules override: half-price licences, maps and weapons, cheaper supplies, more dinosaurs per hunt, ten species per hunt and a better start.",
-  "games": [
-    "dinohunter"
-  ]
+  "description": "A rules override for both games: half prices for species, maps and weapons, better trophies, more animals per hunt, ten species per hunt and a better start. Dinosaur Hunter also gets a cheaper T-Rex, supplies and relocations; Ice Age a cheaper bear and yeti.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
 }

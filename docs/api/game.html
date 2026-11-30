@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -65,6 +79,7 @@ what differs is the game's content: the species (ids and type numbers, see the
 <li><a href="#game.shots"><code>game.shots</code></a></li>
 <li><a href="#game.message"><code>game.message</code></a></li>
 <li><a href="#game.project"><code>game.project</code></a></li>
+<li><a href="#game.changes"><code>game.changes</code></a></li>
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="game.id">
@@ -110,7 +125,7 @@ what differs is the game's content: the species (ids and type numbers, see the
 <h3><a class="hash" href="#game.apiVersion">#</a> <code><span class="fn">game.apiVersion</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
 <div class="desc"><p>The version of this API. It grows by one with every release that adds to it; nothing is removed. A mod that needs newer functions says so in mod.json (<code>"api": 2</code>); older games then show why it does not run.</p></div>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">integer</td><td>the modding API's version (2 in this release)</td></tr>
+<tr><td class="type">integer</td><td>the modding API's version (3 in this release)</td></tr>
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">game</span>.apiVersion() &gt;= <span class="n">2</span> <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;running in &quot;</span> .. <span class="a">game</span>.id()) <span class="k">end</span></code></pre>
 </section>
@@ -214,6 +229,15 @@ what differs is the game's content: the species (ids and type numbers, see the
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> sx, sy = <span class="a">game</span>.project(x, <span class="a">world</span>.ground(x, z) + <span class="n">300</span>, z)
 <span class="k">if</span> sx <span class="k">then</span> <span class="a">draw</span>.text(sx, sy, <span class="s">&quot;X marks the spot&quot;</span>, <span class="s">&quot;red&quot;</span>, <span class="n">20</span>, <span class="s">&quot;center&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="game.changes">
+<h3><a class="hash" href="#game.changes">#</a> <code><span class="fn">game.changes</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The definition changes the scripts made (species, weapons, weather, rules, overrides ...), each with the value before the first change and the mods that made it. They are undone when the scripts unload.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{what, original, mods}...</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">game</span>.changes()) <span class="k">do</span> <span class="a">print</span>(c.what, c.original, table.concat(c.<span class="a">mods</span>, <span class="s">&quot;, &quot;</span>)) <span class="k">end</span></code></pre>
 </section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
 this reference documents the PC port's mod support.</footer></main>

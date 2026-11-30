@@ -1,14 +1,10 @@
+// Both games: half-price hunting, better trophies, ten species per hunt and a third bonus species.
+// What only one game has is in content/dinohunter/rules.json and content/iceage/rules.json, merged into this file.
 {
   "priceScale": {"species": 0.5, "weapons": 0.5, "maps": 0.5, "ammo": 0.5},
-  "prices": {"species": {"trex": 500}},
-  "startCredits": 300,
-  "resupplyPrice": 10,
-  "relocatePrice": 20,
   "maxSpecies": 10,
   "score": {"multiplier": 1.25, "unlicensed": 0.75},
   "hunt": {
-    "dinoCount": [32, 40],
     "bonus": {"count": 3, "spawns": 2}
-  },
-  "balance": {"WATCH_VIDEO_CREDITS": 25}
+  }
 }

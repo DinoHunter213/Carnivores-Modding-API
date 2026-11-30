@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -43,7 +57,8 @@
 <p class="lead">HUD drawing: text, shapes, bars, over the game.</p>
 <div class="intro"><p>Draws straight onto the screen, over the game and under every window. Call these from a <code>draw</code> event handler; they
 draw for that one frame. Coordinates are UI units from the top-left corner (<code>draw.screen()</code> is the size). Colours: see
-<strong>Color</strong> below.</p></div>
+<strong>Color</strong> below.</p>
+<p><strong>In the game's own GUI pass</strong> (the <code>gui</code> event and a page's <code>draw</code> function, API 3) <code>draw.sprite</code>, <code>draw.text</code>, <code>draw.textSize</code>, <code>draw.fillRect</code>, <code>draw.rect</code>, <code>draw.line</code> and <code>draw.screen</code> use the game's renderer and its units instead: the screen 320 high, y from the top, the game's fonts; the other functions work only in <code>draw</code>.</p></div>
 <div class="toc"><h4>On this page</h4><ul>
 <li><a href="#draw.text"><code>draw.text</code></a></li>
 <li><a href="#draw.textSize"><code>draw.textSize</code></a></li>
@@ -57,11 +72,13 @@ draw for that one frame. Coordinates are UI units from the top-left corner (<cod
 <li><a href="#draw.screen"><code>draw.screen</code></a></li>
 <li><a href="#draw.image"><code>draw.image</code></a></li>
 <li><a href="#draw.imageSize"><code>draw.imageSize</code></a></li>
+<li><a href="#draw.sprite"><code>draw.sprite</code></a></li>
+<li><a href="#draw.spriteSize"><code>draw.spriteSize</code></a></li>
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="draw.text">
-<h3><a class="hash" href="#draw.text">#</a> <code><span class="fn">draw.text</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">text</span>, <span class="p opt">color?</span>, <span class="p opt">size?</span>, <span class="p opt">align?</span>)</code></h3>
-<div class="desc"><p>Text with a soft shadow.</p></div>
+<h3><a class="hash" href="#draw.text">#</a> <code><span class="fn">draw.text</span>(<span class="p">x</span>, <span class="p">y</span>, <span class="p">text</span>, <span class="p opt">color?</span>, <span class="p opt">size?</span>, <span class="p opt">align?</span>, <span class="p opt">font?</span>)</code></h3>
+<div class="desc"><p>Text with a soft shadow. In the <code>gui</code> event with the game's fonts, <code>size</code> = the text height in game units (default the font's).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
 <tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
@@ -69,15 +86,17 @@ draw for that one frame. Coordinates are UI units from the top-left corner (<cod
 <tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td>default white</td></tr>
 <tr><td><code>size</code> <span class="optional">optional</span></td><td class="type">number</td><td>font size (default the UI font)</td></tr>
 <tr><td><code>align</code> <span class="optional">optional</span></td><td class="type">string</td><td>"left" (default), "center" or "right" of x</td></tr>
+<tr><td><code>font</code> <span class="optional">optional</span></td><td class="type">string</td><td>in the gui event: one of the game's fonts (ofs15 default, ofs13, lith18, ccra14)</td></tr>
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">draw</span>.text(<span class="n">20</span>, <span class="n">20</span>, <span class="s">&quot;Score: &quot;</span> .. score, <span class="s">&quot;#ffd040&quot;</span>, <span class="n">26</span>)</code></pre>
 </section>
 <section class="entry" id="draw.textSize">
-<h3><a class="hash" href="#draw.textSize">#</a> <code><span class="fn">draw.textSize</span>(<span class="p">text</span>, <span class="p opt">size?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<h3><a class="hash" href="#draw.textSize">#</a> <code><span class="fn">draw.textSize</span>(<span class="p">text</span>, <span class="p opt">size?</span>, <span class="p opt">font?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
 <div class="desc"><p>The size text would take.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
 <tr><td><code>size</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>font</code> <span class="optional">optional</span></td><td class="type">string</td><td>one of the game's fonts: the size in game units</td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
 <tr><td class="type">number</td><td>width</td></tr>
@@ -203,6 +222,30 @@ draw for that one frame. Coordinates are UI units from the top-left corner (<cod
 <table class="params"><tr><th>Returns</th><th></th></tr>
 <tr><td class="type">integer?</td><td>width</td></tr>
 <tr><td class="type">integer?</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="draw.sprite">
+<h3><a class="hash" href="#draw.sprite">#</a> <code><span class="fn">draw.sprite</span>(<span class="p">name</span>, <span class="p">x</span>, <span class="p">y</span>, <span class="p opt">options?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Draws one of the game's sprites. In the <code>gui</code> event in game units, inside the game's GUI; in the <code>draw</code> event in UI units, as large as the game shows it, over everything.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a sprite of the game (ui/*.cfg: button_dino_active_9, icon_radar ...), of your sprite file, or a .tga file</td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td>left edge (centre with center = true)</td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td>top edge</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>scale, w, h (size), color (tint), angle (degrees), center, flipX, flipY, layer (gui pass)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;gui&quot;</span>, <span class="k">function</span>() <span class="a">draw</span>.sprite(<span class="s">&quot;button_weapon_active_5&quot;</span>, <span class="n">20</span>, <span class="n">40</span>, {scale = <span class="n">0.5</span>}) <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="draw.spriteSize">
+<h3><a class="hash" href="#draw.spriteSize">#</a> <code><span class="fn">draw.spriteSize</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">number|nil, number|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A sprite's size (as menu.spriteSize).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number|nil</td><td>width in game units</td></tr>
+<tr><td class="type">number|nil</td><td>height</td></tr>
 </table>
 </section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;

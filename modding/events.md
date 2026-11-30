@@ -41,6 +41,37 @@ Custom events work the same way: `events.emit("mymod:boss_spawned", {creature = 
 | [`net_message`](#net_message) | A message from another game arrived (every topic; net.on(topic, fn) for one). |  |
 | [`net_consent`](#net_consent) | The player answered a mod's net.request, or changed a permission in the Network tab. |  |
 | [`setting`](#setting) | A player changed a setting of some mod in the mod menu. |  |
+| [`damage`](#damage) | A creature takes damage from any source: the hunter's shots, other creatures (fights, `c:attack`, `c:bite`) and scripts (`c:hurt`). The game has no falls or drowning for creatures. | yes |
+| [`death`](#death) | A creature's death begins, whatever the cause (shots, fights, scripts, `world.killAll`): the frame after its health reached 0, before its death animation plays. |  |
+| [`despawn`](#despawn) | A living creature leaves the world (`c:remove`, `world.removeAll`; the Brachiosaurus, which cannot die, on `c:kill`). |  |
+| [`body_removed`](#body_removed) | A dead body leaves the world: the drop ship carried the trophy away, `world.clearBodies`, `c:remove` on a body, or the game took it (Survive's sinking bodies). |  |
+| [`creature_attack`](#creature_attack) | A creature attacks: the hunter (its AI reached him: the game's attack, which kills at once) or another creature (a bite of the fights, `c:attack`, `c:bite`). | yes |
+| [`creature_hunt`](#creature_hunt) | A creature starts hunting the hunter: its AI chases him (predators, Ice Age's charging animals, `c.mood = "hunt"`, the predator brain). | yes |
+| [`creature_hunt_end`](#creature_hunt_end) | A creature stops hunting the hunter. |  |
+| [`creature_flee`](#creature_flee) | A creature that is no predator starts running from the hunter (its fear timer runs and its way leads away from him), or any creature after `c.mood = "flee"`. | yes |
+| [`creature_flee_end`](#creature_flee_end) | A creature stops running from the hunter. |  |
+| [`equipment`](#equipment) | The hunter uses his equipment: the binoculars go up or down, the map (with the radar, when he has it) opens or closes. The call has its own event (`call`); cover scent and camouflage work by themselves (`player.scent`, `player.camouflage`). | yes |
+| [`request`](#request) | The hunter asks for a resupply (the drop ship brings ammunition), a relocation (to the point chosen on the map) or the evacuation (the hunt ends). | yes |
+| [`arrive`](#arrive) | What the hunter asked for arrives: the supply bag landed, he picked it up, he was relocated, the evacuation ship takes him. |  |
+| [`reload`](#reload) | The weapon in hand is about to reload (its magazine is empty and ammunition is left). | yes |
+| [`menu_ready`](#menu_ready) | The game's menus exist (once per script load, right after the game has set them up; after F9 at once). |  |
+| [`menu_action`](#menu_action) | The player pressed one of the game's menu buttons (before the game acts on it). | yes |
+| [`menu_select`](#menu_select) | The player picks a map, species or weapon cell in the hunt menu (before the game does). | yes |
+| [`menu_open`](#menu_open) | A page was opened. |  |
+| [`menu_close`](#menu_close) | A page was closed. |  |
+| [`gui`](#gui) | Every frame while some mod listens, inside the game's own GUI pass (menus and the hunt's HUD). |  |
+| [`zone_enter`](#zone_enter) | The hunter, or a creature the zone tracks (`creatures` in its definition), entered a zone. |  |
+| [`zone_leave`](#zone_leave) | The hunter, or a creature the zone tracks, left a zone. |  |
+| [`spawn_planned`](#spawn_planned) | Before creatures are placed: the game's own placement (`source` "game"), a population's ("population", "respawn", "script"). | yes |
+| [`population_changed`](#population_changed) | The number of a population's living creatures changed. |  |
+| [`group_alert`](#group_alert) | A member noticed danger and the group reacts (shared alertness), or `g:alert()`. |  |
+| [`group_flee`](#group_flee) | A group starts to flee together. |  |
+| [`group_regroup`](#group_regroup) | A group waits for members that were left behind. |  |
+| [`group_hunt`](#group_hunt) | A pack starts to hunt (it noticed the hunter, found prey, or `g:hunt()`). |  |
+| [`group_attack`](#group_attack) | A pack member's turn to attack begins. |  |
+| [`group_kill`](#group_kill) | A pack killed its prey (then it stays at the kill for `feedTime`). |  |
+| [`group_calm`](#group_calm) | A group's flight or hunt is over. |  |
+| [`group_home`](#group_home) | A group starts to walk back to its territory. |  |
 
 ## mods_loaded
 
@@ -179,13 +210,14 @@ on("hit", function(e) ... end)
 
 **When:** A shot of the hunter hit a creature.
 
-Every creature has the game's own health (a T-Rex has 1024).
+Every creature has the game's own health (a T-Rex has 1024). `damage` fires after it for the same shot (after `c.armor`).
 
 | `e.` | Type | Access | |
 |---|---|---|---|
 | `creature` | `Creature` | read | the creature hit |
 | `weapon` | `integer` | read | the weapon slot |
 | `damage` | `number` | read / write | the damage the game will apply; change it |
+| `mortal` | `boolean` \| `nil` | read | true when the shot hit a deadly spot: `damage` is all its health (since API 3; before, those kills skipped this event) |
 
 **`e.cancelled = true`:** no damage at all
 
@@ -203,6 +235,8 @@ on("creature_damage", function(e) ... end)
 
 **When:** A creature hurt another one (creature fights: world.fights).
 
+`damage` fires after it for the same bite.
+
 | `e.` | Type | Access | |
 |---|---|---|---|
 | `creature` | `Creature` | read | the victim |
@@ -219,11 +253,14 @@ on("kill", function(e) ... end)
 
 **When:** A creature died.
 
+Since API 3 `c:kill()`, `c.health = 0`, `c:hurt` and `c:die` fire it too (killer nil, or the attacker / the hunter they name). `death` fires for every death, whatever the cause.
+
 | `e.` | Type | Access | |
 |---|---|---|---|
 | `creature` | `Creature` | read | the dead creature (still valid: its body) |
 | `killer` | `Creature` \| `nil` | read | the creature that killed it, nil otherwise |
 | `byHunter` | `boolean` | read | true when the hunter's shot killed it |
+| `tranquilized` | `boolean` | read | the hunter's tranquilizer put it to sleep (since API 3) |
 
 ```lua
 on("kill", function(e)
@@ -357,12 +394,13 @@ on("notice", function(e) ... end)
 
 **When:** A creature notices the hunter: it sees him, smells him, or hears a noise he made.
 
-Stealth mods start here. The strength of each sense per creature is `c.sight`, `c.smell`, `c.hearing`.
+Stealth mods start here. The strength of each sense per creature is `c.sight`, `c.smell`, `c.hearing`. A tame creature (`c.tame`) never notices him. The generic brains (`c.brain = "predator"` ...) look for the hunter themselves and fire this event too.
 
 | `e.` | Type | Access | |
 |---|---|---|---|
 | `creature` | `Creature` | read | the creature |
 | `sense` | `string` | read | "sight", "smell" or "hearing" |
+| `hunter` | `boolean` | read | always true: the one noticed is the hunter (since API 3) |
 
 **`e.cancelled = true`:** it does not notice him (this time)
 
@@ -455,12 +493,12 @@ on("player_damage", function(e) ... end)
 
 **When:** The hunter loses health to poisonous fog or drowning (every frame it goes on).
 
-Creatures' attacks do not hurt gradually: they kill (see `player_death`).
+A creature's attack kills at once, unless a mod gives `creature_attack` a `damage`: then that bite comes here too (cause "creature").
 
 | `e.` | Type | Access | |
 |---|---|---|---|
 | `amount` | `number` | read / write | health lost this frame; change it |
-| `cause` | `string` | read | "fog" or "drowning" |
+| `cause` | `string` | read | "fog", "drowning", or "creature" (a bite made non-lethal with `creature_attack`, since API 3) |
 
 **`e.cancelled = true`:** no damage this frame
 
@@ -551,3 +589,552 @@ on("setting", function(e) ... end)
 | `mod` | `string` | read | the mod's id |
 | `key` | `string` | read | the setting |
 | `value` | `any` | read | its new value |
+
+## damage
+
+```lua
+on("damage", function(e) ... end)
+```
+
+**When:** A creature takes damage from any source: the hunter's shots, other creatures (fights, `c:attack`, `c:bite`) and scripts (`c:hurt`). The game has no falls or drowning for creatures.
+
+Fires after `hit` / `creature_damage` for the same damage. Health is the game's own (a T-Rex has 1024).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the creature hurt |
+| `amount` | `number` | read / write | the damage it will take, after `c.armor`; change it |
+| `source` | `string` | read | "hunter", "creature" or "script" |
+| `attacker` | `Creature` \| `nil` | read | the creature dealing it |
+| `weapon` | `integer` \| `nil` | read | the hunter's weapon slot |
+
+**`e.cancelled = true`:** no damage
+
+```lua
+-- the boss takes a quarter of every damage, whoever deals it
+on("damage", function(e)
+  if e.creature.data.boss then e.amount = e.amount / 4 end
+end)
+```
+
+## death
+
+```lua
+on("death", function(e) ... end)
+```
+
+**When:** A creature's death begins, whatever the cause (shots, fights, scripts, `world.killAll`): the frame after its health reached 0, before its death animation plays.
+
+`kill` fires at the killing blow (shots, fights, scripts); `death` once for every death. It comes the frame after the health reached 0: a check that runs every frame ("is the whole team dead?" from `c.alive` or `c.health`) can see the last creature dead before its `death` event has fired; count deaths in the event, or check again in it.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the dead creature (its body) |
+| `killer` | `Creature` \| `nil` | read | the creature that killed it |
+| `byHunter` | `boolean` | read | the hunter killed it |
+| `cause` | `string` | read | "hunter", "creature", "other" (a script, the world API) or "unknown" |
+
+## despawn
+
+```lua
+on("despawn", function(e) ... end)
+```
+
+**When:** A living creature leaves the world (`c:remove`, `world.removeAll`; the Brachiosaurus, which cannot die, on `c:kill`).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the creature, still valid during the event |
+| `reason` | `string` | read | "script" or "nodeath" |
+
+## body_removed
+
+```lua
+on("body_removed", function(e) ... end)
+```
+
+**When:** A dead body leaves the world: the drop ship carried the trophy away, `world.clearBodies`, `c:remove` on a body, or the game took it (Survive's sinking bodies).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the body, still valid during the event |
+| `reason` | `string` | read | "ship", "clear", "script" or "game" |
+
+## creature_attack
+
+```lua
+on("creature_attack", function(e) ... end)
+```
+
+**When:** A creature attacks: the hunter (its AI reached him: the game's attack, which kills at once) or another creature (a bite of the fights, `c:attack`, `c:bite`).
+
+Not fired in god mode, while the player possesses a creature, for a tame creature or one with `c.canKillHunter = false` (their attacks miss anyway).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the attacker |
+| `target` | `Creature` \| `nil` | read | the creature attacked; nil when it is the hunter |
+| `hunter` | `boolean` | read | the hunter is attacked |
+| `damage` | `number` \| `nil` | read / write | the hunter only: nil = the game's kill; set a number and the bite takes that much health instead (he dies only when it is all he has left; `player_death` can still save him) |
+
+**`e.cancelled = true`:** it misses: no kill, no bite damage (its attack animation still plays)
+
+```lua
+-- creatures bite instead of killing: 25 health a bite
+on("creature_attack", function(e)
+  if e.hunter then e.damage = 25 end
+end)
+```
+
+## creature_hunt
+
+```lua
+on("creature_hunt", function(e) ... end)
+```
+
+**When:** A creature starts hunting the hunter: its AI chases him (predators, Ice Age's charging animals, `c.mood = "hunt"`, the predator brain).
+
+Checked after every creature's AI, while some mod listens to one of the hunt / flee events.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read | the hunter's hunter |
+| `cause` | `string` | read | what alarmed it: "sight", "smell", "hearing", "shot", "hurt", "attack", "near", "script" or "unknown" |
+| `distance` | `number` | read | to the hunter |
+
+**`e.cancelled = true`:** it calms down this time (its AI may notice him again later)
+
+```lua
+on("creature_hunt", function(e)
+  game.message(e.creature.name .. " is coming for you (" .. e.cause .. ")", 3, "red")
+end)
+```
+
+## creature_hunt_end
+
+```lua
+on("creature_hunt_end", function(e) ... end)
+```
+
+**When:** A creature stops hunting the hunter.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read |  |
+| `reason` | `string` | read | "calm" (it gave up, was calmed or tamed), "died" or "hunter_dead" |
+| `distance` | `number` | read | to the hunter |
+
+## creature_flee
+
+```lua
+on("creature_flee", function(e) ... end)
+```
+
+**When:** A creature that is no predator starts running from the hunter (its fear timer runs and its way leads away from him), or any creature after `c.mood = "flee"`.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read |  |
+| `cause` | `string` | read | what alarmed it (as creature_hunt) |
+| `distance` | `number` | read | to the hunter |
+
+**`e.cancelled = true`:** it calms down this time
+
+## creature_flee_end
+
+```lua
+on("creature_flee_end", function(e) ... end)
+```
+
+**When:** A creature stops running from the hunter.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `creature` | `Creature` | read |  |
+| `reason` | `string` | read | "calm", "died" or "hunter_dead" |
+| `distance` | `number` | read | to the hunter |
+
+## equipment
+
+```lua
+on("equipment", function(e) ... end)
+```
+
+**When:** The hunter uses his equipment: the binoculars go up or down, the map (with the radar, when he has it) opens or closes. The call has its own event (`call`); cover scent and camouflage work by themselves (`player.scent`, `player.camouflage`).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `item` | `string` | read | "binoculars" or "map" |
+| `on` | `boolean` | read | going up / opening |
+| `radar` | `boolean` \| `nil` | read | map: the radar shows the creatures |
+
+**`e.cancelled = true`:** (on) the binoculars stay down / the map stays closed
+
+```lua
+-- hardcore: no binoculars
+on("equipment", function(e) if e.item == "binoculars" then e.cancelled = true end end)
+```
+
+## request
+
+```lua
+on("request", function(e) ... end)
+```
+
+**When:** The hunter asks for a resupply (the drop ship brings ammunition), a relocation (to the point chosen on the map) or the evacuation (the hunt ends).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `kind` | `string` | read | "resupply", "relocation" or "evacuation" |
+
+**`e.cancelled = true`:** nothing is requested (no resupply or relocation is used up)
+
+```lua
+-- no leaving before the boss is dead
+on("request", function(e)
+  if e.kind == "evacuation" and bossAlive then
+    e.cancelled = true
+    game.message("Not before the T-Rex is dead!")
+  end
+end)
+```
+
+## arrive
+
+```lua
+on("arrive", function(e) ... end)
+```
+
+**When:** What the hunter asked for arrives: the supply bag landed, he picked it up, he was relocated, the evacuation ship takes him.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `kind` | `string` | read | "resupply" (the bag landed), "pickup" (he took it: ammunition refilled), "relocation" or "evacuation" (the hunt ends) |
+
+## reload
+
+```lua
+on("reload", function(e) ... end)
+```
+
+**When:** The weapon in hand is about to reload (its magazine is empty and ammunition is left).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `weapon` | `integer` | read | the weapon slot |
+| `rounds` | `integer` | read | rounds it will load |
+| `ammo` | `integer` | read | ammunition left |
+
+**`e.cancelled = true`:** not now: it stays empty and asks again next frame (a manual-reload mod lets it through later)
+
+## menu_ready
+
+```lua
+on("menu_ready", function(e) ... end)
+```
+
+**When:** The game's menus exist (once per script load, right after the game has set them up; after F9 at once).
+
+The place to measure: sprite and text sizes, the screen, the game's buttons (`menu.buttons`).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `width` | `number` | read | the screen in game units |
+| `height` | `number` | read |  |
+
+## menu_action
+
+```lua
+on("menu_action", function(e) ... end)
+```
+
+**When:** The player pressed one of the game's menu buttons (before the game acts on it).
+
+Not for your own buttons (they call their function).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `menu` | `string` | read | main, more, hunt_area, hunt_species, hunt_weapon or game |
+| `button` | `string` | read | its name (see the menu page), or an added equipment item's id |
+
+**`e.cancelled = true`:** the game does not see the press
+
+```lua
+-- no Survive mode in this mod
+on("menu_action", function(e)
+  if e.menu == "main" and e.button == "survive" then
+    game.message("Not in this mod")
+    e.cancelled = true
+  end
+end)
+```
+
+## menu_select
+
+```lua
+on("menu_select", function(e) ... end)
+```
+
+**When:** The player picks a map, species or weapon cell in the hunt menu (before the game does).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `menu` | `string` | read | hunt_area, hunt_species or hunt_weapon |
+| `kind` | `string` | read | "map", "species" or "weapon" |
+| `id` | `string` | read | its content id |
+| `index` | `integer` | read | its cell (1 = the first) |
+| `selected` | `boolean` | read | whether it is going to be chosen (false: un-chosen) |
+
+**`e.cancelled = true`:** the cell stays as it is
+
+## menu_open
+
+```lua
+on("menu_open", function(e) ... end)
+```
+
+**When:** A page was opened.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `page` | `string` | read | its id |
+
+## menu_close
+
+```lua
+on("menu_close", function(e) ... end)
+```
+
+**When:** A page was closed.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `page` | `string` | read | its id |
+
+## gui
+
+```lua
+on("gui", function(e) ... end)
+```
+
+**When:** Every frame while some mod listens, inside the game's own GUI pass (menus and the hunt's HUD).
+
+Here `draw.sprite`, `draw.text` (with the game's fonts), `draw.fillRect`, `draw.rect` and `draw.line` draw with the game's renderer in game units (y from the top): under the game's popups and the mods' windows, over its menus (layer 1500; the game's buttons are 1000, popups 2000, pages 2900 and up).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `menu` | `string` \| `nil` | read | the menu shown (as menu.current) |
+| `page` | `string` \| `nil` | read | the open page |
+| `width` | `number` | read | the screen in game units |
+| `height` | `number` | read |  |
+
+```lua
+on("gui", function(e)
+  if e.menu == "main" then
+    draw.sprite("icon_radar", 10, 10)
+    draw.text(40, 12, "Modded", "#ffe020", nil, "left", "ccra14")
+  end
+end)
+```
+
+## zone_enter
+
+```lua
+on("zone_enter", function(e) ... end)
+```
+
+**When:** The hunter, or a creature the zone tracks (`creatures` in its definition), entered a zone.
+
+Checked every frame on this hunt's map. A creature that dies inside leaves without an event.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `zone` | `Zone` | read | the zone |
+| `creature` | `Creature?` | read | the creature (nil: the hunter) |
+| `hunter` | `boolean` | read | the hunter crossed the edge |
+
+```lua
+on("zone_enter", function(e)
+  if e.hunter and e.zone.name == "nest" then game.message("Raptor nest!") end
+end)
+```
+
+## zone_leave
+
+```lua
+on("zone_leave", function(e) ... end)
+```
+
+**When:** The hunter, or a creature the zone tracks, left a zone.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `zone` | `Zone` | read | the zone |
+| `creature` | `Creature?` | read | the creature (nil: the hunter) |
+| `hunter` | `boolean` | read | the hunter crossed the edge |
+
+## spawn_planned
+
+```lua
+on("spawn_planned", function(e) ... end)
+```
+
+**When:** Before creatures are placed: the game's own placement (`source` "game"), a population's ("population", "respawn", "script").
+
+During the hunt setup (before `hunt_start`) the hunter's position is not available to scripts.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `species` | `string` | read / write | the species id (set another loaded species to change it) |
+| `count` | `integer` | read / write | how many (a group placed together) |
+| `x` | `number?` | read / write | where (nil for the game's own: it looks for a place itself; set x and z to choose) |
+| `z` | `number?` | read / write |  |
+| `source` | `string` | read | "game", "population", "respawn" or "script" |
+| `rule` | `string?` | read | the population's id |
+| `group` | `string?` | read | "herd", "pack" or "group" when they become one |
+| `nearPlayer` | `boolean` | read | the game's own: its "near the hunter" placement |
+
+**`e.cancelled = true`:** nothing is placed
+
+```lua
+on("spawn_planned", function(e)
+  if e.source == "game" and e.species == "trex" then e.cancelled = true end   -- no T-Rex this time
+end)
+```
+
+## population_changed
+
+```lua
+on("population_changed", function(e) ... end)
+```
+
+**When:** The number of a population's living creatures changed.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `rule` | `string` | read | the population's id |
+| `species` | `string` | read | its species |
+| `count` | `integer` | read | how many live now |
+| `change` | `integer` | read | + placed, - died or removed |
+| `reason` | `string` | read | "spawn", "respawn", "death" or "removed" |
+| `creature` | `Creature?` | read | the one that died |
+
+## group_alert
+
+```lua
+on("group_alert", function(e) ... end)
+```
+
+**When:** A member noticed danger and the group reacts (shared alertness), or `g:alert()`.
+
+Then a herd flees (`group_flee`), a pack hunts the hunter (`group_hunt`), other groups alert each member.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `creature` | `Creature` | read | the member that noticed it |
+| `threat` | `Creature?` | read | the creature it noticed (nil: the hunter) |
+| `hunter` | `boolean` | read | the hunter is the danger |
+| `cause` | `string` | read | "hunter", "creature", "death" (a member died) or "script" |
+
+## group_flee
+
+```lua
+on("group_flee", function(e) ... end)
+```
+
+**When:** A group starts to flee together.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `from` | `Creature?` | read | what it flees from (nil: the hunter) |
+| `hunter` | `boolean` | read |  |
+| `x` | `number` | read | where it runs to |
+| `z` | `number` | read |  |
+
+## group_regroup
+
+```lua
+on("group_regroup", function(e) ... end)
+```
+
+**When:** A group waits for members that were left behind.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `creature` | `Creature` | read | the leader |
+| `distance` | `number` | read | the farthest member |
+| `cause` | `string` | read | "split" |
+
+## group_hunt
+
+```lua
+on("group_hunt", function(e) ... end)
+```
+
+**When:** A pack starts to hunt (it noticed the hunter, found prey, or `g:hunt()`).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `target` | `Creature?` | read | its prey (nil: the hunter) |
+| `hunter` | `boolean` | read |  |
+
+## group_attack
+
+```lua
+on("group_attack", function(e) ... end)
+```
+
+**When:** A pack member's turn to attack begins.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `creature` | `Creature` | read | the attacker |
+| `target` | `Creature?` | read | the prey (nil: the hunter) |
+| `hunter` | `boolean` | read |  |
+
+## group_kill
+
+```lua
+on("group_kill", function(e) ... end)
+```
+
+**When:** A pack killed its prey (then it stays at the kill for `feedTime`).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `creature` | `Creature` | read | the prey |
+| `killer` | `Creature?` | read | the member that killed it |
+
+## group_calm
+
+```lua
+on("group_calm", function(e) ... end)
+```
+
+**When:** A group's flight or hunt is over.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+
+## group_home
+
+```lua
+on("group_home", function(e) ... end)
+```
+
+**When:** A group starts to walk back to its territory.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `group` | `Group` | read | the group |
+| `creature` | `Creature` | read | the leader |
+| `x` | `number` | read | where it goes |
+| `z` | `number` | read |  |
+| `distance` | `number` | read |  |

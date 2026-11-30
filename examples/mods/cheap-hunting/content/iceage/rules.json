@@ -1,0 +1,8 @@
+// Ice Age: no licences; the hunt menu adds up the prices of what is chosen, and the hunter's credits must cover them,
+// so lower prices let him take more. The bear and the yeti cheaper still (these prices are halved too by the shared
+// priceScale), a better start (the game gives 50 credits) and more animals per hunt.
+{
+  "prices": {"species": {"bear": 300, "bigfoot": 500}},
+  "startCredits": 200,
+  "hunt": {"dinoCount": [28, 36]}
+}

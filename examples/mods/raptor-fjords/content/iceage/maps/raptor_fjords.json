@@ -1,0 +1,12 @@
+// Ice Age: Dry Nodus Lake, the island cut into canyons and rivers by the glaciers, as the Wolf Fjords. Wolf packs and
+// deer herds come from populations.json. Ice Age has no licences: the price is what a hunt here costs.
+{
+  "id": "raptor_fjords",
+  "terrain": "area4",
+  "name": "Wolf Fjords",
+  "info": "Glaciers cut this island into fjords.\nWolf packs hold the valleys and hunt the\ndeer at the water at dawn and by night.\nOnly small game and wolves are hunted here.",
+  "price": 250,
+  "icon": "button_area_active_4",
+  "iconLocked": "button_area_inactive_4",
+  "huntable": ["wolf", "hyaenodon", "deer", "wildboar", "diatryma"]
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>population - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html" class="current">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>population</h1>
+<p class="lead">Where and when species live: counts, places, herds and packs, respawns (since API 3).</p>
+<div class="intro"><p>A <strong>population</strong> rule says where and when a species lives on the maps: how many (groups x group size), where
+(zones, near water, ground height, slope, away from the hunter's start), when (the hunt's time of day, maps), as herds
+or packs, whether it respawns during the hunt and up to which cap, and whether it adds to the game's own placement or
+replaces it for that species. Rules come from a mod's <code>populations.json</code>, <code>zones.json</code> and <code>spawns/*.json</code> (read
+again for every hunt) or from <code>population.add</code>; both take the same fields, listed in the guide:
+<a href="../guides/world.html">Zones, populations, herds and packs</a>. Species are given by id (<code>world.spawn</code>'s ids, content
+packs' too).</p>
+<p>A rule added in <code>main.lua</code> takes part from the next hunt on; one added during a hunt places its creatures at once.
+Reloading the scripts keeps the creatures of a rule the mod adds again (none are placed twice).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#population.add"><code>population.add</code></a></li>
+<li><a href="#population.remove"><code>population.remove</code></a></li>
+<li><a href="#population.list"><code>population.list</code></a></li>
+<li><a href="#population.get"><code>population.get</code></a></li>
+<li><a href="#population.members"><code>population.members</code></a></li>
+<li><a href="#population.count"><code>population.count</code></a></li>
+<li><a href="#population.spawn"><code>population.spawn</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="population.add">
+<h3><a class="hash" href="#population.add">#</a> <code><span class="fn">population.add</span>(<span class="p">def</span>) <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Adds a population rule (or replaces the rule with that id).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>def</code></td><td class="type">table</td><td>the rule: <code>id</code>, <code>species</code>, <code>areas</code> / <code>maps</code>, <code>time</code>, <code>chance</code>, <code>groups</code>, <code>size</code> (or <code>count</code>), <code>herd</code> / <code>pack</code> / <code>group</code>, <code>where</code>, <code>mode</code>, <code>respawn</code>, <code>cap</code>, <code>speciesCap</code>, <code>territory</code>, <code>avoid</code> (the guide has them all)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>its id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">population</span>.add{id = <span class="s">&quot;lake_herds&quot;</span>, species = <span class="s">&quot;parasaurolophus&quot;</span>, time = <span class="s">&quot;dawn&quot;</span>, groups = {<span class="n">2</span>, <span class="n">3</span>},
+               herd = {size = {<span class="n">4</span>, <span class="n">7</span>}, formation = <span class="s">&quot;loose&quot;</span>}, where = {nearWater = <span class="n">2500</span>},
+               respawn = {delay = <span class="n">120</span>}, cap = <span class="n">15</span>}</code></pre>
+</section>
+<section class="entry" id="population.remove">
+<h3><a class="hash" href="#population.remove">#</a> <code><span class="fn">population.remove</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Removes a rule (its creatures stay).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="population.list">
+<h3><a class="hash" href="#population.list">#</a> <code><span class="fn">population.list</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every rule, with what it does in this hunt.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of {id, species, mod, active, living, target, cap, replace, respawned}</td></tr>
+</table>
+</section>
+<section class="entry" id="population.get">
+<h3><a class="hash" href="#population.get">#</a> <code><span class="fn">population.get</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One rule.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>as population.list's entries</td></tr>
+</table>
+</section>
+<section class="entry" id="population.members">
+<h3><a class="hash" href="#population.members">#</a> <code><span class="fn">population.members</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The rule's living creatures.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Creature</td></tr>
+</table>
+</section>
+<section class="entry" id="population.count">
+<h3><a class="hash" href="#population.count">#</a> <code><span class="fn">population.count</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>How many of the rule's creatures live.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="population.spawn">
+<h3><a class="hash" href="#population.spawn">#</a> <code><span class="fn">population.spawn</span>(<span class="p">id</span>, <span class="p opt">groups?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Places groups of a rule now (where its rule says; respecting its caps).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>groups</code> <span class="optional">optional</span></td><td class="type">integer</td><td>default 1</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>creatures placed</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

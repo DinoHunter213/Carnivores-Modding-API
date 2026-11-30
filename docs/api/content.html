@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html" class="current">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,13 +41,22 @@
 <li><a href="../api/content.html" class="current">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
 </ul></nav></aside><main><article><h1>content</h1>
 <p class="lead">Species, weapons, maps, prices, rules and licences at run time; script AIs.</p>
 <div class="intro"><p>The run-time side of <a href="../guides/content.html">Content packs</a>: the same registry and the same fields. Kinds are
-<code>"species"</code>, <code>"weapon"</code>, <code>"map"</code> (and <code>"rules"</code> for content.define).</p></div>
+<code>"species"</code>, <code>"weapon"</code>, <code>"map"</code> (and <code>"rules"</code> for content.define). Equipment items (<code>content.equipment</code>) are the hunt menu's option buttons, also from content packs.</p></div>
 <div class="toc"><h4>On this page</h4><ul>
 <li><a href="#content.species"><code>content.species</code></a></li>
 <li><a href="#content.weapons"><code>content.weapons</code></a></li>
@@ -63,37 +77,40 @@
 <li><a href="#content.reload"><code>content.reload</code></a></li>
 <li><a href="#content.report"><code>content.report</code></a></li>
 <li><a href="#content.aiNames"><code>content.aiNames</code></a></li>
+<li><a href="#content.equipment"><code>content.equipment</code></a></li>
+<li><a href="#content.equipped"><code>content.equipped</code></a></li>
+<li><a href="#content.setEquipment"><code>content.setEquipment</code></a></li>
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="content.species">
 <h3><a class="hash" href="#content.species">#</a> <code><span class="fn">content.species</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
-<div class="desc"><p>Species of the registry.</p></div>
+<div class="desc"><p>Species of the registry. <code>price</code> is the licence price the menu shows: after the rules' <code>priceScale</code> (as <code>content.price</code>).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>id</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>one species (default: all)</td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">table|nil</td><td>info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight}</td></tr>
+<tr><td class="type">table|nil</td><td>info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight, icon, iconColor, info}</td></tr>
 </table>
-<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, s <span class="k">in</span> ipairs(<span class="a">content</span>.species()) <span class="k">do</span> <span class="k">if</span> s.hunt <span class="k">then</span> <span class="a">print</span>(s.id, s.price) <span class="k">end</span> <span class="k">end</span></code></pre>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, s <span class="k">in</span> ipairs(<span class="a">content</span>.species()) <span class="k">do</span> <span class="k">if</span> s.<span class="a">hunt</span> <span class="k">then</span> <span class="a">print</span>(s.id, s.price) <span class="k">end</span> <span class="k">end</span></code></pre>
 </section>
 <section class="entry" id="content.weapons">
 <h3><a class="hash" href="#content.weapons">#</a> <code><span class="fn">content.weapons</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
-<div class="desc"><p>Weapons of the registry.</p></div>
+<div class="desc"><p>Weapons of the registry. <code>price</code> and <code>ammoPrice</code> are what the menu shows: after the rules' <code>priceScale</code> / <code>ammoScale</code>.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">table|nil</td><td>{id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime}</td></tr>
+<tr><td class="type">table|nil</td><td>{id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime, icon, iconColor, info}</td></tr>
 </table>
 </section>
 <section class="entry" id="content.maps">
 <h3><a class="hash" href="#content.maps">#</a> <code><span class="fn">content.maps</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
-<div class="desc"><p>Maps of the registry.</p></div>
+<div class="desc"><p>Maps of the registry. <code>price</code>: after the rules' <code>priceScale</code>.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">table|nil</td><td>{id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable}</td></tr>
+<tr><td class="type">table|nil</td><td>{id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, icon, iconColor, info}</td></tr>
 </table>
 </section>
 <section class="entry" id="content.currentMap">
@@ -124,7 +141,7 @@
 <h3><a class="hash" href="#content.define">#</a> <code><span class="fn">content.define</span>(<span class="p">kind</span>, <span class="p">fields</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
 <div class="desc"><p>Adds or changes an entry at run time (new ones appear in the hunt menu).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
-<tr><td><code>kind</code></td><td class="type">string</td><td>"species", "weapon", "map" or "rules"</td></tr>
+<tr><td><code>kind</code></td><td class="type">string</td><td>"species", "weapon", "map", "equipment" or "rules"</td></tr>
 <tr><td><code>fields</code></td><td class="type">table</td><td>the fields of the content pack JSON</td></tr>
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
@@ -135,7 +152,7 @@
 </section>
 <section class="entry" id="content.price">
 <h3><a class="hash" href="#content.price">#</a> <code><span class="fn">content.price</span>(<span class="p">kind</span>, <span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
-<div class="desc"><p>A licence price.</p></div>
+<div class="desc"><p>A licence price as the menu shows it: after the rules' <code>priceScale</code>.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
 <tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
@@ -146,7 +163,7 @@
 </section>
 <section class="entry" id="content.setPrice">
 <h3><a class="hash" href="#content.setPrice">#</a> <code><span class="fn">content.setPrice</span>(<span class="p">kind</span>, <span class="p">id</span>, <span class="p">price</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
-<div class="desc"><p>Sets a licence price.</p></div>
+<div class="desc"><p>Sets a licence price: the entry's own price, before the rules' <code>priceScale</code> (as <code>price</code> in its JSON).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>kind</code></td><td class="type">string</td><td></td></tr>
 <tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
@@ -158,7 +175,7 @@
 </section>
 <section class="entry" id="content.ammoPrice">
 <h3><a class="hash" href="#content.ammoPrice">#</a> <code><span class="fn">content.ammoPrice</span>(<span class="p">weapon</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
-<div class="desc"><p>A weapon's ammunition price.</p></div>
+<div class="desc"><p>A weapon's ammunition price, after the rules' <code>ammoScale</code>.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>weapon</code></td><td class="type">string</td><td></td></tr>
 </table>
@@ -168,7 +185,7 @@
 </section>
 <section class="entry" id="content.setAmmoPrice">
 <h3><a class="hash" href="#content.setAmmoPrice">#</a> <code><span class="fn">content.setAmmoPrice</span>(<span class="p">weapon</span>, <span class="p">price</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
-<div class="desc"><p>Sets it.</p></div>
+<div class="desc"><p>Sets it (before <code>ammoScale</code>).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>weapon</code></td><td class="type">string</td><td></td></tr>
 <tr><td><code>price</code></td><td class="type">integer</td><td></td></tr>
@@ -248,6 +265,44 @@
 <div class="desc"><p>The species whose AI a new species can use.</p></div>
 <table class="params"><tr><th>Returns</th><th></th></tr>
 <tr><td class="type">table</td><td>species ids</td></tr>
+</table>
+</section>
+<section class="entry" id="content.equipment">
+<h3><a class="hash" href="#content.equipment">#</a> <code><span class="fn">content.equipment</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Equipment of the registry: the game's camouflage, cover_scent, tranquilizer and radar, and the mods' items. <code>on</code>: switched on in the hunt menu; <code>equipped</code>: on in the hunt being played.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td>one item (default: all)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{id, name, info, icon, mod, builtin, hidden, price, scoreBonus, sight, smell, radar, tranquilizer, default, order, on, equipped}</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, e <span class="k">in</span> ipairs(<span class="a">content</span>.<span class="a">equipment</span>()) <span class="k">do</span> <span class="a">print</span>(e.id, e.<span class="a">on</span>, e.price) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="content.equipped">
+<h3><a class="hash" href="#content.equipped">#</a> <code><span class="fn">content.equipped</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether the item is on in the hunt being played (false outside hunts and in observer mode): the place for effects of your own.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td>an equipment id</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">content</span>.equipped(<span class="s">&quot;night_goggles&quot;</span>) <span class="k">then</span> nightVision(<span class="k">true</span>) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="content.setEquipment">
+<h3><a class="hash" href="#content.setEquipment">#</a> <code><span class="fn">content.setEquipment</span>(<span class="p">id</span>, <span class="p">on</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Switches an item in the hunt menu (for the next hunt).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>on</code></td><td class="type">boolean</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it is so now</td></tr>
 </table>
 </section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;

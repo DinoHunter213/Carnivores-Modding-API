@@ -1,11 +1,11 @@
 {
   "name": "Pet Raptor",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC examples",
-  "description": "Press K for a tame Velociraptor (Ice Age: a wolf) that follows you, driven entirely by the script.",
+  "description": "Press K (on a phone: tap PET) for a tame Utahraptor (Ice Age: a wolf) that follows you and stands by you when you stop. Your shots do not hurt it.",
   "games": [
     "dinohunter",
     "iceage"
   ],
-  "api": 2
+  "api": 3
 }

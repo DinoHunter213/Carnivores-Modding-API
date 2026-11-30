@@ -1,7 +1,8 @@
 {
   "name": "Clean HUD",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC examples",
-  "description": "No MENU tab (Esc opens and closes the menu), an ammo counter of its own, a bigger compass, and H hides the whole HUD for screenshots.",
-  "games": ["dinohunter", "iceage"]
+  "description": "No MENU tab (Esc opens and closes the menu), an ammo counter of its own in the game's HUD font, a bigger compass, and H (HIDE HUD in the hunt's menu, a HUD button on a phone) hides the whole HUD for screenshots.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
 }

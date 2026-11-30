@@ -3,13 +3,13 @@
 *Species, weapons, maps, prices, rules and licences at run time; script AIs.*
 
 The run-time side of [Content packs](../content.md): the same registry and the same fields. Kinds are
-`"species"`, `"weapon"`, `"map"` (and `"rules"` for content.define).
+`"species"`, `"weapon"`, `"map"` (and `"rules"` for content.define). Equipment items (`content.equipment`) are the hunt menu's option buttons, also from content packs.
 
 ## Functions
 
 ### `content.species(id?)` &rarr; `table|nil`
 
-Species of the registry.
+Species of the registry. `price` is the licence price the menu shows: after the rules' `priceScale` (as `content.price`).
 
 | Parameter | Type | |
 |---|---|---|
@@ -17,7 +17,7 @@ Species of the registry.
 
 | Returns | |
 |---|---|
-| `table` \| `nil` | info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight} |
+| `table` \| `nil` | info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight, icon, iconColor, info} |
 
 ```lua
 for _, s in ipairs(content.species()) do if s.hunt then print(s.id, s.price) end end
@@ -25,7 +25,7 @@ for _, s in ipairs(content.species()) do if s.hunt then print(s.id, s.price) end
 
 ### `content.weapons(id?)` &rarr; `table|nil`
 
-Weapons of the registry.
+Weapons of the registry. `price` and `ammoPrice` are what the menu shows: after the rules' `priceScale` / `ammoScale`.
 
 | Parameter | Type | |
 |---|---|---|
@@ -33,11 +33,11 @@ Weapons of the registry.
 
 | Returns | |
 |---|---|
-| `table` \| `nil` | {id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime} |
+| `table` \| `nil` | {id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime, icon, iconColor, info} |
 
 ### `content.maps(id?)` &rarr; `table|nil`
 
-Maps of the registry.
+Maps of the registry. `price`: after the rules' `priceScale`.
 
 | Parameter | Type | |
 |---|---|---|
@@ -45,7 +45,7 @@ Maps of the registry.
 
 | Returns | |
 |---|---|
-| `table` \| `nil` | {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable} |
+| `table` \| `nil` | {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, icon, iconColor, info} |
 
 ### `content.currentMap()` &rarr; `string|nil`
 
@@ -81,7 +81,7 @@ Adds or changes an entry at run time (new ones appear in the hunt menu).
 
 | Parameter | Type | |
 |---|---|---|
-| `kind` | `string` | "species", "weapon", "map" or "rules" |
+| `kind` | `string` | "species", "weapon", "map", "equipment" or "rules" |
 | `fields` | `table` | the fields of the content pack JSON |
 
 | Returns | |
@@ -95,7 +95,7 @@ content.define("rules", {priceScale = 0.5})
 
 ### `content.price(kind, id)` &rarr; `integer`
 
-A licence price.
+A licence price as the menu shows it: after the rules' `priceScale`.
 
 | Parameter | Type | |
 |---|---|---|
@@ -108,7 +108,7 @@ A licence price.
 
 ### `content.setPrice(kind, id, price)` &rarr; `boolean`
 
-Sets a licence price.
+Sets a licence price: the entry's own price, before the rules' `priceScale` (as `price` in its JSON).
 
 | Parameter | Type | |
 |---|---|---|
@@ -122,7 +122,7 @@ Sets a licence price.
 
 ### `content.ammoPrice(weapon)` &rarr; `integer`
 
-A weapon's ammunition price.
+A weapon's ammunition price, after the rules' `ammoScale`.
 
 | Parameter | Type | |
 |---|---|---|
@@ -134,7 +134,7 @@ A weapon's ammunition price.
 
 ### `content.setAmmoPrice(weapon, price)` &rarr; `boolean`
 
-Sets it.
+Sets it (before `ammoScale`).
 
 | Parameter | Type | |
 |---|---|---|
@@ -230,6 +230,59 @@ The species whose AI a new species can use.
 | Returns | |
 |---|---|
 | `table` | species ids |
+
+### `content.equipment(id?)` &rarr; `table|nil`
+
+*Since API 3.*
+
+Equipment of the registry: the game's camouflage, cover_scent, tranquilizer and radar, and the mods' items. `on`: switched on in the hunt menu; `equipped`: on in the hunt being played.
+
+| Parameter | Type | |
+|---|---|---|
+| `id` *(optional)* | `string` | one item (default: all) |
+
+| Returns | |
+|---|---|
+| `table` \| `nil` | {id, name, info, icon, mod, builtin, hidden, price, scoreBonus, sight, smell, radar, tranquilizer, default, order, on, equipped} |
+
+```lua
+for _, e in ipairs(content.equipment()) do print(e.id, e.on, e.price) end
+```
+
+### `content.equipped(id)` &rarr; `boolean`
+
+*Since API 3.*
+
+Whether the item is on in the hunt being played (false outside hunts and in observer mode): the place for effects of your own.
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` | an equipment id |
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+```lua
+on("hunt_start", function()
+  if content.equipped("night_goggles") then nightVision(true) end
+end)
+```
+
+### `content.setEquipment(id, on)` &rarr; `boolean`
+
+*Since API 3.*
+
+Switches an item in the hunt menu (for the next hunt).
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `on` | `boolean` |  |
+
+| Returns | |
+|---|---|
+| `boolean` | true when it is so now |
 
 ---
 [All of the API](../README.md#lua-api-reference)

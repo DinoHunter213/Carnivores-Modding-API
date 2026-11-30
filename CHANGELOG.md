@@ -1,5 +1,100 @@
 # Changelog
 
+## 2.2.0 — the modding update
+
+The Lua modding API now reaches nearly the whole game: every value of the creatures, weapons, the hunter and the world,
+the game's own creature behaviour, its menus, and where and how animals live. Mods can add a new animal that looks,
+behaves, appears in the hunt menu and lives in the world like one of the game's own. Both games play exactly as before; everything new is used only by mods. Mods ask for
+it with `"api": 3` in mod.json.
+
+### Game data: every value from Lua
+
+- **Creatures**: besides position, health, size and speed, what the game computes about them (visible, swimming,
+  tilt, speed, how stuck they are, bleeding, skidding), and every value the game keeps per creature through
+  `c:fields()` / `c:get()` / `c:set()`, checked so a bad value cannot freeze the game.
+- **Species**: weight, size, score, senses, health and size ranges, flags, animation speeds and sounds, for the next
+  spawn or for the animals already alive (`world.species(id)`).
+- **Weapons**: power, precision, pellets, loudness, rate, ammunition, magazine, zoom (`weapons.get`), and the
+  hunter's weapon slots: ammunition, loaded rounds, cooldown, sway; take out, hide, reload, fire, or give a weapon in
+  the middle of a hunt (`player.slot`).
+- **The hunter**: speed, run speed, jump, gravity, eye height (a crouch the animals notice less), regeneration,
+  drowning and poison-fog damage, maximum health; evacuate, relocate and resupply by script.
+- **Equipment, weather and wind**: camouflage, cover scent, radar, tranquilizer and binoculars mid-hunt; fog, sky,
+  sun and shadow colours, clouds, Ice Age's snow, a shorter view distance; the wind's direction and strength, which can
+  be held still; the time of day of the next hunt.
+- **The hunt and the profile**: credits, relocation and resupply rules and counts, score rules and bonuses, trophies,
+  statistics.
+- **Undone by itself**: when a mod is switched off or the scripts reload, every species, weapon, weather and rule it
+  changed goes back to the game's value; `game.changes()` lists what is changed and by which mod.
+
+### Creature behaviour and AI
+
+- **Events around every creature and the hunter**: damage from any source (changeable, cancellable), every death,
+  despawns, attacks, a creature starting or stopping to hunt or flee the hunter, binoculars and map, resupply,
+  relocation and evacuation requests and arrivals, reloading.
+- **Non-lethal attacks**: a creature's bite can take health (`creature_attack` with `e.damage`) instead of killing.
+- **The game's own creature functions** from Lua: walk or run to a point with the game's path finding, turn, see,
+  smell or hear the hunter with the species' senses, attack the hunter or another creature, bite, take a hit, die
+  properly, wander, flee, jump, roar.
+- **Brains**: `c.brain` replaces a creature's AI with another species' AI, a ready-made `"prey"`, `"predator"` or
+  `"defender"`, or a Lua function; Ice Age's AI building blocks (`ai.*`) work for any creature in both games.
+- **Per creature**: move, turn and animation speed, armour, tame, cannot kill the hunter, and a safe mood
+  (`c.mood = "calm" | "alert" | "hunt" | "flee"`).
+
+### Zones, populations, herds and packs
+
+- **Zones**: circles, boxes, polygons or areas of the terrain, with events when the hunter or a creature enters or
+  leaves; usable as spawn areas, territories and places to avoid.
+- **Populations** (`populations.json` or Lua): which animals appear on which maps, at which time of day, how many and
+  in which groups, where (zones, near or away from water, height, slope, away from the hunter's start), respawning and
+  caps. Mods can also change or cancel the game's own placement (`spawn_planned`).
+- **Herds and packs**: groups with a leader and a formation that move together, share alarms, flee together and
+  regroup; packs surround their prey, take turns attacking, feed at the kill and return to their territory. They steer
+  the game's own AIs, so every animal keeps its original animations and movement.
+
+### Menus and content
+
+- **Ice Age's hunt menu takes content packs**: new animals, weapons and maps get cells, cards, pictures, prices and
+  trophies, as in Dinosaur Hunter.
+- **Equipment as content**: change the price, score bonus and sight and smell effect of camouflage, cover scent,
+  tranquilizer and radar, or add new items with their own buttons.
+- **Menus in the game's style** (`menu.*`): buttons in the main menu, More, the hunt menu and the in-hunt menu; hide or
+  move the game's buttons; whole pages with the game's backgrounds, fonts, sprites and lists; events for menu clicks.
+  `draw.sprite` and the game's fonts in scripts.
+- **One mod for both games**: `content/dinohunter/` and `content/iceage/` hold what differs between the games and are
+  merged into the shared files by name.
+- **For phones**: mods can add on-screen buttons for their keys (`touch.*`), for
+  [Carnivores (Modded) for Android](https://github.com/DinoHunter213/Carnivores-Android), which runs the same mods.
+
+### Examples
+
+- New: **Guard Pet** (a pet with a Lua brain that protects the hunter and attacks what he aims at), **Sandbox Panel**
+  (edit creatures, weapons, the hunter and the weather live), **Living Herds** (herds and packs), **Hunting Lodge** (an
+  Ice Age animal, equipment and a page in the game's style).
+- Every other example uses the new API: the **Pet Raptor** walks and idles with the game's own movement (in Dinosaur
+  Hunter it is now a Utahraptor, whose AI has idle animations); the **Boss Rex** has armour, an enraged phase and a
+  darker sky; the **Perk Shop** sells perks with real effects in a page in the game's style; the **Dino Arena** and
+  **Survival Waves** use zones, packs and results pages; the **Admin Menu** edits every creature, species, weapon and
+  the weather; **Creature Labels** show moods; **Clean HUD** adds a menu cell.
+- **Alpha T-Rex**, **Elephant Gun**, **Cheap Hunting** and **Raptor Fjords** are now content packs for both games, with
+  an Alpha Sabertooth and the Wolf Fjords in Ice Age.
+- A gallery with a screenshot of each example in the repository's `examples` folder.
+
+### Fixes
+
+- Creatures killed by a script (`c:kill()`, `c.health = 0`) now fire the `kill` event and count for trophies and
+  statistics.
+- Shots into a creature's deadly spot now fire the `hit` event, so mods can change or block them.
+- Mods only: a creature killed before its first AI step no longer hangs the game; the hunter is no longer left behind
+  when a script skips the AI of a creature in a fight or of one near an invisible hunter.
+- Mods only: a content-pack weapon or animal whose model file is missing or incomplete no longer freezes the game at
+  the start of a hunt; it uses its base weapon's or animal's file, and the log names the error.
+- The results screen names a content pack's animal that killed the hunter (with the line of the animal it is based on).
+- Script mods: what a `spawn` handler sets (armour, tame, speed ...) is kept for creatures spawned by scripts too; god
+  mode, invisibility, a frozen world, creature fights, a possession and the follow camera are switched off when the
+  scripts reload or a mod is switched off.
+- The Mods screen no longer reports every script mod's `main.lua` as a file another mod replaces.
+
 ## 2.1.0 — Carnivores: Ice Age
 
 ### Carnivores: Ice Age

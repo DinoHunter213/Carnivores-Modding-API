@@ -1,5 +1,6 @@
 {
-  // a new species: starts as a copy of its "ai" species (the T-Rex), then takes these fields
+  // Dinosaur Hunter's alpha (content/dinohunter/: only this game reads it; "trex" is one of its species ids).
+  // A new species starts as a copy of its "ai" species (the T-Rex), then takes these fields.
   "id": "alpha_trex",
   "ai": "trex",
   "file": "tirex",

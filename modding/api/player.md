@@ -132,13 +132,17 @@ Sets his health (he dies only by the game's own causes).
 |---|---|---|
 | `health` | `number` | above 0, at most player.maxHealth() |
 
-### `player.maxHealth()` &rarr; `number`
+### `player.maxHealth(health?)` &rarr; `number`
 
-The hunter's full health.
+The hunter's full health (128). Since API 3 a value sets it until your mod unloads: regeneration goes up to it and each hunt starts with it.
+
+| Parameter | Type | |
+|---|---|---|
+| `health` *(optional)* | `number` | since API 3: his full health from now on (1-100000); nil = 128 again |
 
 | Returns | |
 |---|---|
-| `number` |  |
+| `number` | his full health |
 
 ### `player.alive()` &rarr; `boolean`
 
@@ -260,6 +264,396 @@ The cover-scent item: creatures smell the hunter worse.
 | Returns | |
 |---|---|
 | `boolean` | whether it is on |
+
+### `player.slot(n?)` &rarr; `WeaponSlot|nil`
+
+*Since API 3.*
+
+A weapon slot of the hunter (`player.weapon()` stays the slot number).
+
+| Parameter | Type | |
+|---|---|---|
+| `n` *(optional)* | `integer` | a slot 0-7 (default: the weapon in hand) |
+
+| Returns | |
+|---|---|
+| `WeaponSlot` \| `nil` | nil without a weapon |
+
+```lua
+local s = player.slot()
+if s then s.ammo = s.ammo + 10 end
+```
+
+### `player.weapons()` &rarr; `table`
+
+*Since API 3.*
+
+The slots he carries this hunt.
+
+| Returns | |
+|---|---|
+| `table` | WeaponSlot list in the chooser's order |
+
+### `player.setWeapon(n)`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Changes the weapon through the game's own change (the one in hand is put away first; `weapon_change` fires).
+
+| Parameter | Type | |
+|---|---|---|
+| `n` | `integer` | a slot he carries |
+
+### `player.velocity()` &rarr; `number, number, number`
+
+*Hunt only.*
+
+*Since API 3.*
+
+How fast he moves (the game's own velocities).
+
+| Returns | |
+|---|---|
+| `number` | forward (units/s) |
+| `number` | sideways |
+| `number` | vertical |
+
+### `player.swimming()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Swimming.
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.underwater()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Under water (drowning, no call, weapon put away).
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.inWater()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Standing in water.
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.breath()` &rarr; `number`
+
+*Hunt only.*
+
+*Since API 3.*
+
+How long he has been under water.
+
+| Returns | |
+|---|---|
+| `number` | seconds |
+
+### `player.scoped()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Looking through a scope.
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.scanned()` &rarr; `Creature|nil`
+
+*Hunt only.*
+
+*Since API 3.*
+
+The creature under the binocular or camera crosshair.
+
+| Returns | |
+|---|---|
+| `Creature` \| `nil` |  |
+
+### `player.killer()` &rarr; `string?, Creature?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+After his death: what killed him (nothing while he lives).
+
+| Returns | |
+|---|---|
+| `string?` | the species id, "drowning" or "fog" |
+| `Creature?` | the creature |
+
+### `player.evacuating()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+The evacuation runs.
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.relocating()` &rarr; `boolean`
+
+*Hunt only.*
+
+*Since API 3.*
+
+A relocation runs.
+
+| Returns | |
+|---|---|
+| `boolean` |  |
+
+### `player.kick(amount)`
+
+*Hunt only.*
+
+*Since API 3.*
+
+A recoil kick of the camera.
+
+| Parameter | Type | |
+|---|---|---|
+| `amount` | `number` | camera units (a rifle shot: 64) |
+
+### `player.jump(speed?)`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Launches him upwards (gravity takes him).
+
+| Parameter | Type | |
+|---|---|---|
+| `speed` *(optional)* | `number` | upward speed (default: his standing jump, 800 x jumpPower) |
+
+### `player.speed(k?)` &rarr; `number`
+
+*Since API 3.*
+
+A factor on his walking and swimming speed. Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `k` *(optional)* | `number` | 0-20 (nil = 1) |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.runScale(k?)` &rarr; `number`
+
+*Since API 3.*
+
+A factor on the forward speed factor (balance PLAYER_FORWARD_SPEED_SCALE). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `k` *(optional)* | `number` | 0-20 |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.jumpPower(k?)` &rarr; `number`
+
+*Since API 3.*
+
+A factor on his jumps (800 + forward speed x 800). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `k` *(optional)* | `number` | 0-20 |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.gravity(g?)` &rarr; `number`
+
+*Since API 3.*
+
+Gravity (3000). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `g` *(optional)* | `number` | units/s² (0-100000) |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.eyeHeight(h?)` &rarr; `number`
+
+*Since API 3.*
+
+His standing eye height (256). 180 or lower is a crouch: creatures see him worse (the game's own rule), shots start lower. Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `h` *(optional)* | `number` | 16-2048 |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.regenRate(r?)` &rarr; `number`
+
+*Since API 3.*
+
+Regeneration (4/s). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `r` *(optional)* | `number` | health per second |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.drownRate(r?)` &rarr; `number`
+
+*Since API 3.*
+
+Health lost per second under water (12). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `r` *(optional)* | `number` |  |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.fogRate(r?)` &rarr; `number`
+
+*Since API 3.*
+
+Health lost per second in poisonous fog (64). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `r` *(optional)* | `number` |  |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.evacuate()` &rarr; `boolean, string?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Starts the evacuation as the in-game menu's exit does (credits are paid at its end).
+
+| Returns | |
+|---|---|
+| `boolean` | true when it started |
+| `string?` | why not |
+
+### `player.relocate(x, z)` &rarr; `boolean, string?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+Relocates him as the map's RELOCATE button: the cooldown, a relocation of the profile (Dinosaur Hunter), the fade. The target is kept inside the map.
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `z` | `number` |  |
+
+| Returns | |
+|---|---|
+| `boolean` | true when it started |
+| `string?` | why not |
+
+```lua
+local ok, why = player.relocate(120000, -130000)
+if not ok then game.message(why) end
+```
+
+### `player.resupply()` &rarr; `boolean, string?`
+
+*Hunt only.*
+
+*Since API 3.*
+
+A resupply as the RESUPPLY button (one of hunt.resupplies; not in water unless hunt.rules.resupplyInWater).
+
+| Returns | |
+|---|---|
+| `boolean` | true when the supply ship comes |
+| `string?` | why not |
+
+### `player.fields()` &rarr; `table`
+
+*Since API 3.*
+
+Every member of the hunter's struct (the raw layer).
+
+| Returns | |
+|---|---|
+| `table` | FieldInfo list |
+
+### `player.get(name)` &rarr; `any`
+
+*Since API 3.*
+
+One member (nothing outside a hunt).
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+
+| Returns | |
+|---|---|
+| `any` |  |
+
+```lua
+print(player.get("breath"))
+```
+
+### `player.set(name, value)`
+
+*Hunt only.*
+
+*Since API 3.*
+
+One member (health: above 0, at most maxHealth).
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+| `value` | `any` |  |
 
 ---
 [All of the API](../README.md#lua-api-reference)

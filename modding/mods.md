@@ -21,6 +21,23 @@ mods/
 A zip is unpacked by the game into `mods/.unpacked/` (again whenever the zip is newer). Its id is the zip's file name,
 `RaptorPack.zip`. Inside the zip, files may sit at the top or in folders; both work.
 
+### On an Android phone
+
+The Android edition keeps its mods folder in `Android/data/io.github.dinohunter213.carnivores/files/mods`, which file
+managers cannot open on Android 11 and later (a computer over USB can). Three ways to get mods there:
+
+- **Import mod (.zip)** in the MODS screen (Installed tab): pick the zip with the system's file picker.
+- **Open with** / **Share**: tap a downloaded mod zip (in the browser's downloads or a file manager) and choose
+  *Carnivores (Modded)*; the MODS screen opens and imports it.
+- **Use a folder...** (for modders), in the same tab: pick a folder of your phone, e.g. `Download/mods`. Its mods
+  (sub-folders and zips) are copied into the app's mods folder at every start and on *Reload scripts*: new and changed
+  files are copied, files you deleted there are deleted from the copy. Edit a mod's Lua in any editor app, then tap
+  *Reload scripts*. *Stop using this folder* keeps the copies as they are.
+
+An imported zip must be a mod: `mod.json` at its top (the zip is used as it is), or inside the one folder that holds
+the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an
+import, *Apply* loads it.
+
 ## mod.json
 
 Optional, but every published mod should have one:
@@ -88,7 +105,8 @@ hello
 ```
 
 **Later wins.** When two mods have a file with the same name, the one lower in the list is used; the Mods screen shows
-these conflicts. Script mods load in list order too, and content packs apply in list order (a later pack overrides
+these conflicts. Scripts (`.lua`) and content packs' `.json` files are read from each mod's own folder, so every script
+mod's `main.lua` is its own and never a conflict. Script mods load in list order too, and content packs apply in list order (a later pack overrides
 the same entry of an earlier one). New mods are added at the end, switched on.
 
 ## File mods: replacing and adding game files

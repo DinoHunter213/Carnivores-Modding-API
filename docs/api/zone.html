@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zone - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html" class="current">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>zone</h1>
+<p class="lead">Named parts of the map: circles, boxes, polygons, terrain regions; enter / leave events (since API 3).</p>
+<div class="intro"><p>A <strong>zone</strong> is a named part of the map: a circle, a box, a polygon or the whole map, cut down by conditions (land or
+water, near water, ground height, slope, a height range). The hunter and, when asked, creatures fire <code>zone_enter</code> /
+<code>zone_leave</code> as they cross its edge. Zones also serve <a href="population.html">populations</a> (where creatures live) and
+<a href="group.html">groups</a> (territories, zones they avoid).</p>
+<p>Zones made by a script are its own: they go when the scripts are reloaded (make them in <code>main.lua</code>; they stay from hunt
+to hunt). A mod's <code>zones.json</code> / <code>populations.json</code> makes them too (read again for every hunt). The guide:
+<a href="../guides/world.html">Zones, populations, herds and packs</a>.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#zone.create"><code>zone.create</code></a></li>
+<li><a href="#zone.circle"><code>zone.circle</code></a></li>
+<li><a href="#zone.box"><code>zone.box</code></a></li>
+<li><a href="#zone.polygon"><code>zone.polygon</code></a></li>
+<li><a href="#zone.terrain"><code>zone.terrain</code></a></li>
+<li><a href="#zone.get"><code>zone.get</code></a></li>
+<li><a href="#zone.list"><code>zone.list</code></a></li>
+<li><a href="#zone.remove"><code>zone.remove</code></a></li>
+<li><a href="#zone.at"><code>zone.at</code></a></li>
+<li><a href="#zone"><b>Zone</b> fields and methods</a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="zone.create">
+<h3><a class="hash" href="#zone.create">#</a> <code><span class="fn">zone.create</span>(<span class="p">def</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Makes a zone (or replaces the zone of that name).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>def</code></td><td class="type">table</td><td>the zone: <code>name</code>, a shape (<code>circle = {x, z, radius}</code>, <code>box = {x1, z1, x2, z2}</code>, <code>polygon = {{x, z}, ...}</code>, or none: the whole map), conditions (<code>water = true</code> / <code>land = true</code>, <code>nearWater</code>, <code>awayFromWater</code>, <code>minHeight</code> / <code>maxHeight</code> of the ground, <code>maxSlope</code>, <code>minY</code> / <code>maxY</code> of what is tested), <code>areas</code> / <code>maps</code> (only on these maps), tracking (<code>hunter = false</code>, <code>creatures = true</code> or <code>{species = {...}, team = n, group = id, predator = bool}</code>)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the lake shore of one map: land within 2 km of water, inside a box</span>
+<span class="a">zone</span>.create{name = <span class="s">&quot;shore&quot;</span>, box = {x1 = <span class="n">60000</span>, z1 = -<span class="n">90000</span>, x2 = <span class="n">90000</span>, z2 = -<span class="n">60000</span>},
+            nearWater = <span class="n">2000</span>, land = <span class="k">true</span>, areas = {<span class="n">2</span>}}</code></pre>
+</section>
+<section class="entry" id="zone.circle">
+<h3><a class="hash" href="#zone.circle">#</a> <code><span class="fn">zone.circle</span>(<span class="p">name</span>, <span class="p">x</span>, <span class="p">z</span>, <span class="p">radius</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A circle zone. Also <code>zone.circle{name =, x =, z =, radius =, ...}</code>.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>radius</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>more of the definition (conditions, tracking)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="k">local</span> camp = <span class="a">zone</span>.circle(<span class="s">&quot;camp&quot;</span>, x, z, <span class="n">3000</span>, {creatures = {predator = <span class="k">true</span>}})</code></pre>
+</section>
+<section class="entry" id="zone.box">
+<h3><a class="hash" href="#zone.box">#</a> <code><span class="fn">zone.box</span>(<span class="p">name</span>, <span class="p">x1</span>, <span class="p">z1</span>, <span class="p">x2</span>, <span class="p">z2</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A box zone (corners in any order).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>x1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>x2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>more of the definition</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="zone.polygon">
+<h3><a class="hash" href="#zone.polygon">#</a> <code><span class="fn">zone.polygon</span>(<span class="p">name</span>, <span class="p">points</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A polygon zone.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>points</code></td><td class="type">table</td><td>{{x, z}, {x, z}, ...}: at least 3 corners</td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>more of the definition</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="zone.terrain">
+<h3><a class="hash" href="#zone.terrain">#</a> <code><span class="fn">zone.terrain</span>(<span class="p">name</span>, <span class="p">opts</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A terrain region: the whole map where the conditions hold.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>opts</code></td><td class="type">table</td><td>its conditions (<code>water</code>, <code>nearWater</code>, <code>minHeight</code> ...)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">zone</span>.terrain(<span class="s">&quot;lakes&quot;</span>, {water = <span class="k">true</span>})
+<span class="a">zone</span>.terrain(<span class="s">&quot;highlands&quot;</span>, {minHeight = <span class="n">9000</span>, maxSlope = <span class="n">0.6</span>})</code></pre>
+</section>
+<section class="entry" id="zone.get">
+<h3><a class="hash" href="#zone.get">#</a> <code><span class="fn">zone.get</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">Zone|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A zone by name.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string|<a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/zone.html#zone">Zone</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="zone.list">
+<h3><a class="hash" href="#zone.list">#</a> <code><span class="fn">zone.list</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every zone (of every mod, also the ones of other maps).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Zone</td></tr>
+</table>
+</section>
+<section class="entry" id="zone.remove">
+<h3><a class="hash" href="#zone.remove">#</a> <code><span class="fn">zone.remove</span>(<span class="p">zone</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Removes a zone.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>zone</code></td><td class="type">string|<a href="../api/zone.html#zone">Zone</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when there was no such zone</td></tr>
+</table>
+</section>
+<section class="entry" id="zone.at">
+<h3><a class="hash" href="#zone.at">#</a> <code><span class="fn">zone.at</span>(<span class="p">x</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The zones of this map that contain a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Zone</td></tr>
+</table>
+</section>
+<h2 id="zone">Zone</h2>
+<div class="intro"><p>A handle to one zone (<code>zone.circle</code>, <code>zone.get</code> ...). Handles compare equal when they are the same zone.</p></div>
+<h3>Fields</h3><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="z.name"><td><code>name</code></td><td class="type">string</td><td>read</td><td>its name (unique: a zone made with a name that exists replaces that one)</td></tr>
+<tr id="z.kind"><td><code>kind</code></td><td class="type">string</td><td>read</td><td>"circle", "box", "polygon" or "map" (a terrain region)</td></tr>
+<tr id="z.valid"><td><code>valid</code></td><td class="type">boolean</td><td>read</td><td>false once it was removed (or the scripts were reloaded)</td></tr>
+<tr id="z.id"><td><code>id</code></td><td class="type">integer</td><td>read</td><td>a number for it</td></tr>
+<tr id="z.hunterInside"><td><code>hunterInside</code></td><td class="type">boolean</td><td>read</td><td>the hunter is in it right now</td></tr>
+<tr id="z.active"><td><code>active</code></td><td class="type">boolean</td><td>read</td><td>it exists on this hunt's map (<code>areas</code> / <code>maps</code>)</td></tr>
+<tr id="z.mod"><td><code>mod</code></td><td class="type">string</td><td>read</td><td>the mod that made it</td></tr>
+<tr id="z.x"><td><code>x</code></td><td class="type">number?</td><td>read / write</td><td>circle: its middle (writable)</td></tr>
+<tr id="z.z"><td><code>z</code></td><td class="type">number?</td><td>read / write</td><td>circle: its middle (writable)</td></tr>
+<tr id="z.radius"><td><code>radius</code></td><td class="type">number?</td><td>read / write</td><td>circle: its radius (writable: a ring that shrinks, a camp that moves; who is inside is kept, and the next frame fires zone_enter / zone_leave for what the new circle takes in or leaves out)</td></tr>
+</table><h3>Methods</h3>
+<section class="entry" id="z:contains">
+<h3><a class="hash" href="#z:contains">#</a> <code><span class="fn">z:contains</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">y?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether a point is in the zone: its shape and all its conditions.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code> <span class="optional">optional</span></td><td class="type">number</td><td>a height for the height range (default: the ground)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="z:creatures">
+<h3><a class="hash" href="#z:creatures">#</a> <code><span class="fn">z:creatures</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The creatures in the zone (living ones by default).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type">string|table</td><td>a species, or <code>{species =, team =, dead =, all =}</code></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Creature</td></tr>
+</table>
+</section>
+<section class="entry" id="z:count">
+<h3><a class="hash" href="#z:count">#</a> <code><span class="fn">z:count</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>How many creatures are in the zone.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type">string|table</td><td>as z:creatures</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="z:randomPoint">
+<h3><a class="hash" href="#z:randomPoint">#</a> <code><span class="fn">z:randomPoint</span>(<span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A random point of the zone that meets its conditions and these.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>conditions as world.randomPoint (on land by default)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>x</td></tr>
+<tr><td class="type">number?</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="z:center">
+<h3><a class="hash" href="#z:center">#</a> <code><span class="fn">z:center</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Its middle.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="z:bounds">
+<h3><a class="hash" href="#z:bounds">#</a> <code><span class="fn">z:bounds</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number, number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The box around it.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x1</td></tr>
+<tr><td class="type">number</td><td>z1</td></tr>
+<tr><td class="type">number</td><td>x2</td></tr>
+<tr><td class="type">number</td><td>z2</td></tr>
+</table>
+</section>
+<section class="entry" id="z:set">
+<h3><a class="hash" href="#z:set">#</a> <code><span class="fn">z:set</span>(<span class="p">fields</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Moves or resizes a circle zone in one call (as writing <code>z.x</code>, <code>z.z</code>, <code>z.radius</code>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>fields</code></td><td class="type">table</td><td><code>{x =, z =, radius =}</code>, any of them</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the arena&#x27;s ring shrinks by 10 % every 20 seconds</span>
+<span class="a">timer</span>.every(<span class="n">20</span>, <span class="k">function</span>() ring:set{radius = ring.radius * <span class="n">0.9</span>} <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="z:remove">
+<h3><a class="hash" href="#z:remove">#</a> <code><span class="fn">z:remove</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Removes the zone (as <code>zone.remove(z)</code>).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it was removed already</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

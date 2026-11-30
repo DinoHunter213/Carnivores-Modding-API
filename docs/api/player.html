@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -66,6 +80,35 @@ raise an error outside a hunt: check <code>game.inHunt()</code> first. <strong>Y
 <li><a href="#player.addCredits"><code>player.addCredits</code></a></li>
 <li><a href="#player.camouflage"><code>player.camouflage</code></a></li>
 <li><a href="#player.scent"><code>player.scent</code></a></li>
+<li><a href="#player.slot"><code>player.slot</code></a></li>
+<li><a href="#player.weapons"><code>player.weapons</code></a></li>
+<li><a href="#player.setWeapon"><code>player.setWeapon</code></a></li>
+<li><a href="#player.velocity"><code>player.velocity</code></a></li>
+<li><a href="#player.swimming"><code>player.swimming</code></a></li>
+<li><a href="#player.underwater"><code>player.underwater</code></a></li>
+<li><a href="#player.inWater"><code>player.inWater</code></a></li>
+<li><a href="#player.breath"><code>player.breath</code></a></li>
+<li><a href="#player.scoped"><code>player.scoped</code></a></li>
+<li><a href="#player.scanned"><code>player.scanned</code></a></li>
+<li><a href="#player.killer"><code>player.killer</code></a></li>
+<li><a href="#player.evacuating"><code>player.evacuating</code></a></li>
+<li><a href="#player.relocating"><code>player.relocating</code></a></li>
+<li><a href="#player.kick"><code>player.kick</code></a></li>
+<li><a href="#player.jump"><code>player.jump</code></a></li>
+<li><a href="#player.speed"><code>player.speed</code></a></li>
+<li><a href="#player.runScale"><code>player.runScale</code></a></li>
+<li><a href="#player.jumpPower"><code>player.jumpPower</code></a></li>
+<li><a href="#player.gravity"><code>player.gravity</code></a></li>
+<li><a href="#player.eyeHeight"><code>player.eyeHeight</code></a></li>
+<li><a href="#player.regenRate"><code>player.regenRate</code></a></li>
+<li><a href="#player.drownRate"><code>player.drownRate</code></a></li>
+<li><a href="#player.fogRate"><code>player.fogRate</code></a></li>
+<li><a href="#player.evacuate"><code>player.evacuate</code></a></li>
+<li><a href="#player.relocate"><code>player.relocate</code></a></li>
+<li><a href="#player.resupply"><code>player.resupply</code></a></li>
+<li><a href="#player.fields"><code>player.fields</code></a></li>
+<li><a href="#player.get"><code>player.get</code></a></li>
+<li><a href="#player.set"><code>player.set</code></a></li>
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="player.exists">
@@ -166,10 +209,13 @@ raise an error outside a hunt: check <code>game.inHunt()</code> first. <strong>Y
 </table>
 </section>
 <section class="entry" id="player.maxHealth">
-<h3><a class="hash" href="#player.maxHealth">#</a> <code><span class="fn">player.maxHealth</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
-<div class="desc"><p>The hunter's full health.</p></div>
+<h3><a class="hash" href="#player.maxHealth">#</a> <code><span class="fn">player.maxHealth</span>(<span class="p opt">health?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>The hunter's full health (128). Since API 3 a value sets it until your mod unloads: regeneration goes up to it and each hunt starts with it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>health</code> <span class="optional">optional</span></td><td class="type">number</td><td>since API 3: his full health from now on (1-100000); nil = 128 again</td></tr>
+</table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">number</td><td></td></tr>
+<tr><td class="type">number</td><td>his full health</td></tr>
 </table>
 </section>
 <section class="entry" id="player.alive">
@@ -264,6 +310,301 @@ raise an error outside a hunt: check <code>game.inHunt()</code> first. <strong>Y
 </table>
 <table class="params"><tr><th>Returns</th><th></th></tr>
 <tr><td class="type">boolean</td><td>whether it is on</td></tr>
+</table>
+</section>
+<section class="entry" id="player.slot">
+<h3><a class="hash" href="#player.slot">#</a> <code><span class="fn">player.slot</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">WeaponSlot|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A weapon slot of the hunter (<code>player.weapon()</code> stays the slot number).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td>a slot 0-7 (default: the weapon in hand)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../types.html#WeaponSlot">WeaponSlot</a>|nil</td><td>nil without a weapon</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> s = <span class="a">player</span>.slot()
+<span class="k">if</span> s <span class="k">then</span> s.ammo = s.ammo + <span class="n">10</span> <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="player.weapons">
+<h3><a class="hash" href="#player.weapons">#</a> <code><span class="fn">player.weapons</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The slots he carries this hunt.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>WeaponSlot list in the chooser's order</td></tr>
+</table>
+</section>
+<section class="entry" id="player.setWeapon">
+<h3><a class="hash" href="#player.setWeapon">#</a> <code><span class="fn">player.setWeapon</span>(<span class="p">n</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Changes the weapon through the game's own change (the one in hand is put away first; <code>weapon_change</code> fires).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code></td><td class="type">integer</td><td>a slot he carries</td></tr>
+</table>
+</section>
+<section class="entry" id="player.velocity">
+<h3><a class="hash" href="#player.velocity">#</a> <code><span class="fn">player.velocity</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>How fast he moves (the game's own velocities).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>forward (units/s)</td></tr>
+<tr><td class="type">number</td><td>sideways</td></tr>
+<tr><td class="type">number</td><td>vertical</td></tr>
+</table>
+</section>
+<section class="entry" id="player.swimming">
+<h3><a class="hash" href="#player.swimming">#</a> <code><span class="fn">player.swimming</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Swimming.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.underwater">
+<h3><a class="hash" href="#player.underwater">#</a> <code><span class="fn">player.underwater</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Under water (drowning, no call, weapon put away).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.inWater">
+<h3><a class="hash" href="#player.inWater">#</a> <code><span class="fn">player.inWater</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Standing in water.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.breath">
+<h3><a class="hash" href="#player.breath">#</a> <code><span class="fn">player.breath</span>() <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>How long he has been under water.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>seconds</td></tr>
+</table>
+</section>
+<section class="entry" id="player.scoped">
+<h3><a class="hash" href="#player.scoped">#</a> <code><span class="fn">player.scoped</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Looking through a scope.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.scanned">
+<h3><a class="hash" href="#player.scanned">#</a> <code><span class="fn">player.scanned</span>() <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The creature under the binocular or camera crosshair.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.killer">
+<h3><a class="hash" href="#player.killer">#</a> <code><span class="fn">player.killer</span>() <span class="arrow">&rarr;</span> <span class="ret">string?, Creature?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>After his death: what killed him (nothing while he lives).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>the species id, "drowning" or "fog"</td></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature?</a></td><td>the creature</td></tr>
+</table>
+</section>
+<section class="entry" id="player.evacuating">
+<h3><a class="hash" href="#player.evacuating">#</a> <code><span class="fn">player.evacuating</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The evacuation runs.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.relocating">
+<h3><a class="hash" href="#player.relocating">#</a> <code><span class="fn">player.relocating</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A relocation runs.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.kick">
+<h3><a class="hash" href="#player.kick">#</a> <code><span class="fn">player.kick</span>(<span class="p">amount</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A recoil kick of the camera.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>amount</code></td><td class="type">number</td><td>camera units (a rifle shot: 64)</td></tr>
+</table>
+</section>
+<section class="entry" id="player.jump">
+<h3><a class="hash" href="#player.jump">#</a> <code><span class="fn">player.jump</span>(<span class="p opt">speed?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Launches him upwards (gravity takes him).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>speed</code> <span class="optional">optional</span></td><td class="type">number</td><td>upward speed (default: his standing jump, 800 x jumpPower)</td></tr>
+</table>
+</section>
+<section class="entry" id="player.speed">
+<h3><a class="hash" href="#player.speed">#</a> <code><span class="fn">player.speed</span>(<span class="p opt">k?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A factor on his walking and swimming speed. Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>k</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-20 (nil = 1)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.runScale">
+<h3><a class="hash" href="#player.runScale">#</a> <code><span class="fn">player.runScale</span>(<span class="p opt">k?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A factor on the forward speed factor (balance PLAYER_FORWARD_SPEED_SCALE). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>k</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-20</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.jumpPower">
+<h3><a class="hash" href="#player.jumpPower">#</a> <code><span class="fn">player.jumpPower</span>(<span class="p opt">k?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A factor on his jumps (800 + forward speed x 800). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>k</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-20</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.gravity">
+<h3><a class="hash" href="#player.gravity">#</a> <code><span class="fn">player.gravity</span>(<span class="p opt">g?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Gravity (3000). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>g</code> <span class="optional">optional</span></td><td class="type">number</td><td>units/s² (0-100000)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.eyeHeight">
+<h3><a class="hash" href="#player.eyeHeight">#</a> <code><span class="fn">player.eyeHeight</span>(<span class="p opt">h?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>His standing eye height (256). 180 or lower is a crouch: creatures see him worse (the game's own rule), shots start lower. Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td>16-2048</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.regenRate">
+<h3><a class="hash" href="#player.regenRate">#</a> <code><span class="fn">player.regenRate</span>(<span class="p opt">r?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Regeneration (4/s). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>r</code> <span class="optional">optional</span></td><td class="type">number</td><td>health per second</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.drownRate">
+<h3><a class="hash" href="#player.drownRate">#</a> <code><span class="fn">player.drownRate</span>(<span class="p opt">r?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Health lost per second under water (12). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>r</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.fogRate">
+<h3><a class="hash" href="#player.fogRate">#</a> <code><span class="fn">player.fogRate</span>(<span class="p opt">r?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Health lost per second in poisonous fog (64). Kept until your mod unloads (every hunt); nil puts the game's value back.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>r</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="player.evacuate">
+<h3><a class="hash" href="#player.evacuate">#</a> <code><span class="fn">player.evacuate</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Starts the evacuation as the in-game menu's exit does (credits are paid at its end).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it started</td></tr>
+<tr><td class="type">string?</td><td>why not</td></tr>
+</table>
+</section>
+<section class="entry" id="player.relocate">
+<h3><a class="hash" href="#player.relocate">#</a> <code><span class="fn">player.relocate</span>(<span class="p">x</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Relocates him as the map's RELOCATE button: the cooldown, a relocation of the profile (Dinosaur Hunter), the fade. The target is kept inside the map.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it started</td></tr>
+<tr><td class="type">string?</td><td>why not</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> ok, why = <span class="a">player</span>.relocate(<span class="n">120000</span>, -<span class="n">130000</span>)
+<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="a">game</span>.message(why) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="player.resupply">
+<h3><a class="hash" href="#player.resupply">#</a> <code><span class="fn">player.resupply</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A resupply as the RESUPPLY button (one of hunt.resupplies; not in water unless hunt.rules.resupplyInWater).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when the supply ship comes</td></tr>
+<tr><td class="type">string?</td><td>why not</td></tr>
+</table>
+</section>
+<section class="entry" id="player.fields">
+<h3><a class="hash" href="#player.fields">#</a> <code><span class="fn">player.fields</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every member of the hunter's struct (the raw layer).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>FieldInfo list</td></tr>
+</table>
+</section>
+<section class="entry" id="player.get">
+<h3><a class="hash" href="#player.get">#</a> <code><span class="fn">player.get</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member (nothing outside a hunt).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">print</span>(<span class="a">player</span>.get(<span class="s">&quot;breath&quot;</span>))</code></pre>
+</section>
+<section class="entry" id="player.set">
+<h3><a class="hash" href="#player.set">#</a> <code><span class="fn">player.set</span>(<span class="p">name</span>, <span class="p">value</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member (health: above 0, at most maxHealth).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td></td></tr>
 </table>
 </section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;

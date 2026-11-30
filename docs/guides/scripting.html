@@ -11,8 +11,12 @@
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html" class="current">Scripting basics</a></li>
 <li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -29,6 +33,7 @@
 <li><a href="../api/hud.html">hud</a></li>
 <li><a href="../api/sound.html">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
 <li><a href="../api/mod.html">mod</a></li>
 <li><a href="../api/mods.html">mods</a></li>
@@ -36,6 +41,15 @@
 <li><a href="../api/content.html">content</a></li>
 <li><a href="../api/json.html">json</a></li>
 <li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -101,12 +115,15 @@ and using it raises an error. Keep creatures you track in a table and check <cod
 <p><code>c.id</code> is a number that identifies the creature for as long as it exists; <code>world.byId(id)</code> finds it again. Use it to
 save references or send them over the network.</p>
 <h3 id="taking-over-a-creatures-ai">Taking over a creature's AI</h3>
+<p>The <a href="behaviour.html">Creature behaviour</a> page goes much further: brains (<code>c.brain</code>) that replace a species' AI while the
+game keeps everything around it, the game's own walking, senses and attacks as creature methods, and Ice Age's AI
+toolkit. The simplest takeover is this one:</p>
 <p>Set <code>c.ai = false</code> and the game's AI stops running for it; your script moves (<code>c:move</code>, <code>c.x</code>, <code>c.yaw</code>) and animates
 it (<code>c.anim</code>, <code>c:animate</code>). For a frame-by-frame decision use the <code>creature_ai</code> event and cancel it for the creatures
 you drive.</p>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a T-Rex that slowly walks to the hunter, whatever happens</span>
 <span class="k">local</span> rex = <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>, <span class="n">4000</span>)
-rex.ai = <span class="k">false</span>
+rex.<span class="a">ai</span> = <span class="k">false</span>
 rex.anim = rex:findAnim(<span class="s">&quot;walk&quot;</span>) <span class="k">or</span> <span class="n">0</span>
 <span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
   <span class="k">if</span> <span class="k">not</span> rex.valid <span class="k">or</span> <span class="k">not</span> rex.alive <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
@@ -170,6 +187,29 @@ comes to the mods first as the <a href="../events.html#ev-back"><code>back</code
 <span class="a">hud</span>.offset(<span class="s">&quot;compass&quot;</span>, <span class="n">0</span>, -<span class="n">40</span>)
 </code></pre>
 <p>Hidden parts come back with <code>hud.show</code>, <code>hud.reset</code> or a reload (F9). <a href="examples.html#clean-hud">Clean HUD</a> is a complete example.</p>
+<h3 id="the-games-menus">The game's menus</h3>
+<p>The menus are open to mods as well, in the game's own style: <a href="../api/menu.html"><code>menu</code></a> adds buttons of the game's kind
+to the main menu, MORE, the hunt menu's pages and the hunt's menu, hides or moves the game's buttons, and opens whole
+pages drawn with the game's backgrounds, fonts and buttons; <code>menu_action</code> hears a menu button before the game does, and
+the <code>gui</code> event draws with the game's sprites and fonts (<code>draw.sprite</code>). <a href="menus.html">Menus and pages</a> is the guide:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> page = <span class="a">menu</span>.page(<span class="s">&quot;mymod:about&quot;</span>, {title = <span class="s">&quot;My mod&quot;</span>})
+page:text(<span class="s">&quot;Made for the hunters of the PC port.&quot;</span>, {width = <span class="n">300</span>})
+<span class="a">menu</span>.button(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;MY MOD&quot;</span>, <span class="k">function</span>() page:open() <span class="k">end</span>)
+</code></pre>
+<h2 id="phones-touch-buttons">Phones: touch buttons</h2>
+<p>The Android edition plays with the original touch controls: no keyboard, so a key your mod binds cannot be pressed
+there. Give it an on-screen button: <code>keys.bind</code>'s <code>touch</code> option makes one that presses the key, or <code>touch.button</code> makes
+one with a key, a function, or both. On the PC nothing changes (the buttons never show there, the key works as before).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;B&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> spawnBoss() <span class="k">end</span>
+<span class="k">end</span>, {<span class="a">touch</span> = {label = <span class="s">&quot;BOSS&quot;</span>}})                      <span class="c">-- B on a PC, a BOSS button on a phone</span>
+
+<span class="a">touch</span>.button({label = <span class="s">&quot;FLARE&quot;</span>, x = -<span class="n">100</span>, y = -<span class="n">260</span>, size = <span class="n">80</span>, onTap = fireFlare})   <span class="c">-- a phone only</span>
+</code></pre>
+<p>Buttons are placed in mod pixels (<code>x</code> / <code>y</code> below 0: from the right / bottom edge) and show in a hunt while nothing
+covers the 3D view (<code>when = "menus"</code> or <code>"always"</code> for elsewhere). The finger on a button never reaches the game. Other
+phone notes: Back is the game's back key (the <code>back</code> event), the mod menu and the console are tabs of the MODS screen,
+and <code>game.platform()</code> is <code>"android"</code>. <code>touch.available()</code> tells whether buttons show.</p>
 <h2 id="sharing-between-mods">Sharing between mods</h2>
 <ul>
 <li><strong>Exports:</strong> put functions in <code>mod.exports</code>; other mods call <code>mods.get("yourid")</code> (in or after <code>mods_loaded</code>).</li>
@@ -225,7 +265,7 @@ function, event and field. What differs is the game's content, and a mod made fo
 <tr>
 <td>content registry built-ins, menu entries of content packs</td>
 <td>yes</td>
-<td>built-ins yes; no new menu entries yet (<a href="content.html#both-games">Content packs</a>)</td>
+<td>yes (each game's own built-ins; <a href="content.html#both-games">Content packs</a>)</td>
 </tr>
 <tr>
 <td>save folder (mod data, settings)</td>
@@ -267,12 +307,20 @@ that needs newer functions puts <code>"api": N</code> into its mod.json: older g
 <td>2.1.0</td>
 <td><code>game.id()</code>, the <code>games</code> field of <code>mods.list()</code> entries</td>
 </tr>
+<tr>
+<td>3</td>
+<td>2.2.0 (PC and the Android edition)</td>
+<td>every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer (<a href="data.html">Game data</a>); creature behaviour: brains, the game's creature functions, <code>ai.*</code>, the behaviour events (<a href="behaviour.html">Creature behaviour</a>); zones, populations, herds and packs (<code>zone.*</code>, <code>population.*</code>, <code>group.*</code>, <a href="world.html">World</a>); <code>menu.*</code>, <code>draw.sprite</code>, the <code>gui</code> event and the menu events (<a href="menus.html">Menus and pages</a>); equipment and Ice Age hunt-menu entries in content packs, per-game content folders (<a href="content.html">Content packs</a>); <code>touch.*</code> (on-screen buttons on a phone), <code>keys.bind</code>'s options table (<code>touch</code>, <code>priority</code>)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="reloading">Reloading</h2>
 <p><strong>F9</strong> (or <em>Reload scripts</em> in the mod menu, or <code>reload()</code> in the console) unloads every script mod and runs them
 again: handlers, timers, windows and panels are dropped, <code>unload</code> fires first so mods can save. The game world stays
-as it is; creatures your mod spawned are still there (find them again with <code>world.creatures</code>).</p></article>
+as it is; creatures your mod spawned are still there (find them again with <code>world.creatures</code>). What the scripts
+switched on goes back to the game's own: API 3's definition changes (the journal), and the world switches
+<code>world.god</code>, <code>world.invisible</code>, <code>world.frozen</code>, <code>world.fights</code>, a possession and <code>camera.follow</code> (the hunter stays where
+the follow camera took him). The same happens when a mod is switched off in the Mods screen and when the game quits.</p></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
 this reference documents the PC port's mod support.</footer></main>
 <script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>

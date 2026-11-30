@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>profile - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html" class="current">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>profile</h1>
+<p class="lead">The player's profile: credits, relocations, resupplies, trophies, statistics (since API 3).</p>
+<div class="intro"><p>The saved profile. Credits, relocations and resupplies are writable; every write is logged (the console and the
+game's log) and kept with the game's save, like the game's own purchases. Trophies and statistics are read only;
+licences are <code>content.unlocked</code> / <code>content.unlock</code>; purchase flags are never written.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#profile.credits"><code>profile.credits</code></a></li>
+<li><a href="#profile.relocations"><code>profile.relocations</code></a></li>
+<li><a href="#profile.resupplies"><code>profile.resupplies</code></a></li>
+<li><a href="#profile.trophies"><code>profile.trophies</code></a></li>
+<li><a href="#profile.stats"><code>profile.stats</code></a></li>
+<li><a href="#profile.fields"><code>profile.fields</code></a></li>
+<li><a href="#profile.get"><code>profile.get</code></a></li>
+<li><a href="#profile.set"><code>profile.set</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="profile.credits">
+<h3><a class="hash" href="#profile.credits">#</a> <code><span class="fn">profile.credits</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The credits (player.credits / addCredits too).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td>0-999999999</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="profile.relocations">
+<h3><a class="hash" href="#profile.relocations">#</a> <code><span class="fn">profile.relocations</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Relocations owned (Ice Age does not use them).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="profile.resupplies">
+<h3><a class="hash" href="#profile.resupplies">#</a> <code><span class="fn">profile.resupplies</span>(<span class="p opt">n?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Resupplies owned (Ice Age gives one per hunt).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="profile.trophies">
+<h3><a class="hash" href="#profile.trophies">#</a> <code><span class="fn">profile.trophies</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The trophy room's trophies.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{slot, species, weapon, time, points, scale, range, locked}...</td></tr>
+</table>
+</section>
+<section class="entry" id="profile.stats">
+<h3><a class="hash" href="#profile.stats">#</a> <code><span class="fn">profile.stats</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Lifetime statistics.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{timePlayed, distance, shots, hits, surviveScore, surviveWaves, surviveTime}</td></tr>
+</table>
+</section>
+<section class="entry" id="profile.fields">
+<h3><a class="hash" href="#profile.fields">#</a> <code><span class="fn">profile.fields</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every member of the profile (the raw layer).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>FieldInfo list</td></tr>
+</table>
+</section>
+<section class="entry" id="profile.get">
+<h3><a class="hash" href="#profile.get">#</a> <code><span class="fn">profile.get</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="profile.set">
+<h3><a class="hash" href="#profile.set">#</a> <code><span class="fn">profile.set</span>(<span class="p">name</span>, <span class="p">value</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One member (logged).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td></td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

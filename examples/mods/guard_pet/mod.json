@@ -1,0 +1,11 @@
+{
+  "name": "Guard Pet",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "Press K for a guard (a Utahraptor; Ice Age: a wolf) that follows you and fights predators coming for you; G sends it at the creature under the crosshair. Your shots do not hurt it; once it dies it is gone for the hunt.",
+  "games": [
+    "dinohunter",
+    "iceage"
+  ],
+  "api": 3
+}

@@ -68,7 +68,7 @@ The version of this API. It grows by one with every release that adds to it; not
 
 | Returns | |
 |---|---|
-| `integer` | the modding API's version (2 in this release) |
+| `integer` | the modding API's version (3 in this release) |
 
 ```lua
 if game.apiVersion() >= 2 then print("running in " .. game.id()) end
@@ -200,6 +200,20 @@ Where a world point appears on the screen, for labels and markers.
 ```lua
 local sx, sy = game.project(x, world.ground(x, z) + 300, z)
 if sx then draw.text(sx, sy, "X marks the spot", "red", 20, "center") end
+```
+
+### `game.changes()` &rarr; `table`
+
+*Since API 3.*
+
+The definition changes the scripts made (species, weapons, weather, rules, overrides ...), each with the value before the first change and the mods that made it. They are undone when the scripts unload.
+
+| Returns | |
+|---|---|
+| `table` | {what, original, mods}... |
+
+```lua
+for _, c in ipairs(game.changes()) do print(c.what, c.original, table.concat(c.mods, ", ")) end
 ```
 
 ---

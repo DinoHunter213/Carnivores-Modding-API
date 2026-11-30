@@ -1,5 +1,6 @@
--- Dino Arena: team fights between dinosaurs (Ice Age: its animals), made only with the modding API.
--- F7 in a hunt (or the Arena tab of the mod menu) starts a match with the current setup.
+-- Dino Arena: team fights between dinosaurs (Ice Age: its animals), made only with the modding API. F7 in a hunt
+-- (phone: ARENA; or the Arena tab of the mod menu) starts a match. API 3: c:attack pairs the fighters, the pens, the ring
+-- and the hazards are zones, the damage / death events feed handicaps, kill cam and statistics, menu.page the results.
 
 local TEAM = { { name = "RED", color = "#ff4a3a", tint = { 1, 0.35, 0.3, 0.75 } },
                { name = "BLUE", color = "#4a8cff", tint = { 0.35, 0.55, 1, 0.75 } } }
@@ -27,12 +28,7 @@ local bet = { team = 1, amount = 100 }
 local stats = mod.load() or { species = {} }
 local arena = nil  -- the running match
 
-local function record(id, won)
-  local s = stats.species[id] or { wins = 0, games = 0 }
-  s.games = s.games + 1
-  if won then s.wins = s.wins + 1 end
-  stats.species[id] = s
-end
+local function fighter(c) return arena and c and c.valid and (c.team == 1 or c.team == 2) end
 
 local function fighters(team)
   local out = {}
@@ -42,102 +38,137 @@ local function fighters(team)
   return out
 end
 
+-- ends the match: the fighters (living and dead) leave, and the rest goes back as it was (also at the hunt's end and
+-- when the mod is switched off)
 local function stop()
   if not arena then return end
-  world.fights(false)
-  camera.follow(nil)
-  game.timeScale(1)
+  for _, c in ipairs(arena.fighters) do if c.valid then c:remove() end end
+  for _, z in ipairs(arena.zones) do zone.remove(z) end  -- (false for a hazard that struck already)
+  world.invisible(false); world.god(false); camera.follow(nil); game.timeScale(1)
+  if game.inHunt() then player.teleport(arena.hx, arena.hz) end  -- the follow camera took him along: back he goes
   arena = nil
 end
 
 local function start(redSpecies, redCount, blueSpecies, blueCount)
   if not game.inHunt() then game.message("Start a hunt first") return end
   stop()
-  world.removeAll(); world.clearBodies(); world.fights(false)
-  world.invisible(true); world.god(true)
+  world.removeAll(); world.clearBodies(); world.invisible(true); world.god(true)
   local cx, _, cz = world.inFront(5000)
   local dx, dz = player.forward()
-  arena = { x = cx, z = cz, fighters = {}, phase = "setup", t = 0, zone = 7000, hazards = {}, nextHazard = 12,
-            pens = { { x = cx - dz * 1800, z = cz + dx * 1800 }, { x = cx + dz * 1800, z = cz - dx * 1800 } },
-            species = { redSpecies, blueSpecies }, bet = nil }
+  local hx, _, hz = player.pos()
+  arena = { x = cx, z = cz, hx = hx, hz = hz, fighters = {}, phase = "setup", t = 0, radius = 7000, hazards = {},
+            nextHazard = 12, species = { redSpecies, blueSpecies }, kills = { 0, 0 }, started = timer.now() }
+  -- a pen per team: a zone that tracks that team's creatures (zone_leave keeps them in), and the ring
+  arena.pens = { zone.circle("arena:red", cx - dz * 1800, cz + dx * 1800, 700, { hunter = false, creatures = { team = 1 } }),
+                 zone.circle("arena:blue", cx + dz * 1800, cz - dx * 1800, 700, { hunter = false, creatures = { team = 2 } }) }
+  arena.ring = zone.circle("arena:ring", cx, cz, arena.radius, { hunter = false })
+  arena.zones = { arena.pens[1], arena.pens[2], arena.ring }
   for team = 1, 2 do
-    local pen = arena.pens[team]
     for i = 1, team == 1 and redCount or blueCount do
-      local c = world.spawn(arena.species[team], pen.x + math.random(-500, 500), pen.z + math.random(-500, 500))
+      local x, z = arena.pens[team]:randomPoint({ species = arena.species[team] })  -- a place it can stand on
+      local c = world.spawn(arena.species[team], x or arena.pens[team].x, z or arena.pens[team].z)
       if c then
-        c.team, c.tint = team, TEAM[team].tint
+        c.team, c.tint, c.data.dealt, c.data.kills = team, TEAM[team].tint, 0, 0
         arena.fighters[#arena.fighters + 1] = c
       end
     end
   end
+  if #fighters(1) == 0 or #fighters(2) == 0 then stop(); game.message("No room for an arena here") return end
   if bet.amount > 0 and player.credits() >= bet.amount then
     player.addCredits(-bet.amount)
     arena.bet = { team = bet.team, amount = bet.amount }
   end
   camera.follow(arena.fighters[1], 3500)
+  player.setPitch(-20)  -- looking down: the follow camera stays above the fight
   game.message("Arena: " .. redCount .. " x " .. redSpecies .. " vs " .. blueCount .. " x " .. blueSpecies, 5)
 end
 
-local function startFromSetup()
-  start(speciesIds[setup[1]], counts[1], speciesIds[setup[2]], counts[2])
+local function startFromSetup() start(speciesIds[setup[1]], counts[1], speciesIds[setup[2]], counts[2]) end
+local function randomDuel() start(speciesIds[math.random(#speciesIds)], 1, speciesIds[math.random(#speciesIds)], 1) end
+
+keys.bind("F7", startFromSetup, { touch = { label = "ARENA" } })
+
+-- the pairings: a fighter without a target goes for the nearest enemy nobody fights yet, else the nearest one
+-- (c:attack: its species' own chase and bite; world fights stay off, nothing else on the map joins in)
+local function pairUp()
+  local taken = {}
+  for _, c in ipairs(fighters()) do
+    local foe = c.target
+    if not foe then
+      local best = math.huge
+      for _, o in ipairs(fighters(3 - c.team)) do
+        local d = c:distanceTo(o) + ((taken[o] or o.chaser) and 6000 or 0)
+        if d < best then foe, best = o, d end
+      end
+      if foe then c:attack(foe) end
+    end
+    if foe then taken[foe] = true end
+  end
 end
 
-local function randomDuel()
-  local a, b = speciesIds[math.random(#speciesIds)], speciesIds[math.random(#speciesIds)]
-  start(a, 1, b, 1)
-end
-
-keys.bind("F7", startFromSetup)
-
--- pens: until the release, nobody leaves its pen
-on("creature_after_ai", function(e)
-  if not arena or arena.phase == "fight" or arena.phase == "over" then return end
+-- before the release nobody leaves its pen: one that crosses the edge is put back inside it
+on("zone_leave", function(e)
   local c = e.creature
-  if c.team ~= 1 and c.team ~= 2 then return end
-  local pen = arena.pens[c.team]
-  local d = c:distanceTo(pen.x, pen.z)
-  if d > 700 then
-    c.x = pen.x + (c.x - pen.x) * 700 / d
-    c.z = pen.z + (c.z - pen.z) * 700 / d
+  local pen = fighter(c) and arena.pens[c.team]
+  if pen and e.zone == pen and (arena.phase == "setup" or arena.phase == "countdown") then
+    local d = c:distanceTo(pen.x, pen.z)
+    c.x, c.z = pen.x + (c.x - pen.x) * 660 / d, pen.z + (c.z - pen.z) * 660 / d
   end
 end)
 
--- handicaps
-on("creature_damage", function(e)
-  if arena and e.attacker and (e.attacker.team == 1 or e.attacker.team == 2) then
-    e.damage = e.damage * handicap[e.attacker.team] / 100
+-- handicaps and the damage statistics: every damage a fighter deals, whoever takes it
+on("damage", function(e)
+  if fighter(e.attacker) then
+    e.amount = e.amount * handicap[e.attacker.team] / 100
+    e.attacker.data.dealt = e.attacker.data.dealt + e.amount
   end
 end)
 
--- kill cam: slow motion on the winner of a duel
-on("kill", function(e)
-  if not arena or arena.phase ~= "fight" or not options.killcam then return end
-  if e.killer and e.killer.valid then
-    camera.follow(e.killer, 2200)
-    game.timeScale(0.3)
+local function record(id, key)  -- the saved statistics: games, wins and kills per species
+  stats.species[id] = stats.species[id] or { wins = 0, games = 0, kills = 0 }
+  stats.species[id][key] = (stats.species[id][key] or 0) + 1
+end
+
+on("death", function(e)  -- kills per fighter, team and species; kill cam: slow motion on the winner of a duel
+  local k = e.killer
+  if not (fighter(e.creature) and fighter(k)) then return end
+  k.data.kills, arena.kills[k.team] = k.data.kills + 1, arena.kills[k.team] + 1
+  record(k.species, "kills")
+  if options.killcam and arena.phase == "fight" and k.alive then
+    camera.follow(k, 2200); game.timeScale(0.3)
     arena.killcamUntil = timer.now() + 1.2
   end
 end)
 
+-- the results, a page in the game's style (the hunt waits while it is open)
+local results = menu.page("arena:results", { title = "Arena", back = "CLOSE" })
+local resultText = results:text("", { width = 380 })
+results:button("REMATCH", function() results:close(); startFromSetup() end)
+results:button("RANDOM DUEL", function() results:close(); randomDuel() end, { textScale = 0.8 })
+
 local function finish(winner)
-  arena.phase, arena.t = "over", 0
-  arena.winner = winner
-  world.fights(false)
-  for team = 1, 2 do record(arena.species[team], winner == team) end
-  mod.save(stats)
+  arena.phase, arena.t, arena.winner, arena.time = "over", 0, winner, timer.now() - arena.started
+  for team = 1, 2 do record(arena.species[team], "games") end
+  if winner > 0 then record(arena.species[winner], "wins") end
   if arena.bet then
-    if arena.bet.team == winner then
-      player.addCredits(arena.bet.amount * 2)
-      game.message("You won the bet: +" .. arena.bet.amount * 2 .. " credits", 6, "yellow")
-    else
-      game.message("You lost the bet", 4, "gray")
-    end
+    local won = arena.bet.team == winner
+    if won then player.addCredits(arena.bet.amount * 2) end
+    arena.bet.text = won and ("You won the bet: +" .. arena.bet.amount * 2 .. " credits") or "You lost the bet"
+    game.message(arena.bet.text, 6, won and "yellow" or "gray")
   end
 end
 
+local function summary()  -- the results page's text (a few seconds after the end: the last bites' deaths have come)
+  local best = arena.fighters[1]
+  for _, c in ipairs(arena.fighters) do if c.data.dealt > best.data.dealt then best = c end end
+  return string.format("%s\n\n%s against %s, %d s\nKills: red %d, blue %d\nBest fighter: %s (%s), damage %d, kills %d%s",
+                       arena.winner == 0 and "DRAW" or TEAM[arena.winner].name .. " WINS", arena.species[1], arena.species[2],
+                       math.floor(arena.time), arena.kills[1], arena.kills[2], best.name, TEAM[best.team].name:lower(),
+                       math.floor(best.data.dealt), best.data.kills, arena.bet and ("\n\n" .. arena.bet.text) or "")
+end
+
 on("frame", function(e)
-  if not arena then return end
-  if not game.inHunt() then arena = nil return end
+  if not arena or not game.inHunt() then return end
   local dt = e.dt
   arena.t = arena.t + dt
   if arena.killcamUntil and timer.now() > arena.killcamUntil then game.timeScale(1); arena.killcamUntil = nil end
@@ -146,45 +177,48 @@ on("frame", function(e)
     arena.phase, arena.t = "countdown", 0
   elseif arena.phase == "countdown" and arena.t > 3 then
     arena.phase, arena.t = "fight", 0
-    world.fights(true)
     game.message("FIGHT!", 2, "orange")
   elseif arena.phase == "fight" then
     local red, blue = #fighters(1), #fighters(2)
     if red == 0 or blue == 0 then finish(red > 0 and 1 or (blue > 0 and 2 or 0)) return end
-    if options.zone then  -- the zone shrinks; outside it, creatures lose health
-      arena.zone = math.max(1500, arena.zone - 60 * dt)
+    pairUp()
+    if options.zone then  -- the ring shrinks (a zone made with its name replaces it); outside it, creatures lose health
+      arena.radius = math.max(1500, arena.radius - 60 * dt)
+      zone.circle("arena:ring", arena.x, arena.z, arena.radius, { hunter = false })
       for _, c in ipairs(fighters()) do
-        if c:distanceTo(arena.x, arena.z) > arena.zone then c.health = math.max(0, c.health - c.maxHealth * 0.08 * dt) end
+        if not arena.ring:contains(c.x, c.z) then c:hurt(c.maxHealth * 0.08 * dt, { calm = true, bleed = false }) end
       end
     end
-    if options.hazards and arena.t > arena.nextHazard then  -- a strike: marked first, then it hits
-      local a, r = math.random() * 360, math.random() * arena.zone * 0.7
-      local hx, hz = math.forward(a)
-      arena.hazards[#arena.hazards + 1] = { x = arena.x + hx * r, z = arena.z + hz * r, at = arena.t + 2 }
+    if options.hazards and arena.t > arena.nextHazard then  -- a strike: a small zone, marked first, hits 2 s later
+      local hx, hz = math.forward(math.random() * 360)
+      local r = math.random() * arena.radius * 0.7
+      local h = zone.circle("arena:hazard" .. #arena.zones, arena.x + hx * r, arena.z + hz * r, 600, { hunter = false })
+      arena.zones[#arena.zones + 1], arena.hazards[h] = h, arena.t + 2
       arena.nextHazard = arena.t + 8 + math.random() * 6
     end
-    for i = #arena.hazards, 1, -1 do
-      local h = arena.hazards[i]
-      if arena.t >= h.at then
-        for _, c in ipairs(fighters()) do
-          if c:distanceTo(h.x, h.z) < 600 then c.health = math.max(0, c.health - c.maxHealth * 0.4) end
-        end
+    for h, at in pairs(arena.hazards) do
+      if arena.t >= at then
+        for _, c in ipairs(h:creatures()) do if fighter(c) then c:hurt(c.maxHealth * 0.4, { calm = true }) end end
         sound.playAt("dbsgun_sound_0.wav", h.x, world.ground(h.x, h.z), h.z, 1, 30000)
-        table.remove(arena.hazards, i)
+        h:remove(); arena.hazards[h] = nil
       end
     end
     if options.director and not arena.killcamUntil and arena.t - (arena.lastCut or -10) > 6 then  -- the director: cut to the action
       local best, bestScore = nil, -1
       for _, c in ipairs(fighters()) do
-        local score = (c.attacking and 100 or 0) + c.damageDealt
+        local score = (c.attacking and 100 or 0) + c.data.dealt
         if score > bestScore then best, bestScore = c, score end
       end
       if best then camera.follow(best, 2600); arena.lastCut = arena.t end
     end
-  elseif arena.phase == "over" and arena.t > 5 then
-    if options.tournament then randomDuel() else stop() end
+  elseif arena.phase == "over" and arena.t > 4 then
+    mod.save(stats)
+    if options.tournament then randomDuel() else resultText:setText(summary()); stop(); results:open() end
   end
 end)
+
+on("hunt_end", stop)
+on("unload", stop)
 
 -- a world-space circle on the screen
 local function circle(x, z, radius, color, thickness)
@@ -199,7 +233,7 @@ local function circle(x, z, radius, color, thickness)
 end
 
 on("draw", function(e)
-  if not arena then return end
+  if not arena or not game.inHunt() then return end
   for _, c in ipairs(fighters()) do  -- health bars in team colours
     local sx, sy = c:screen()
     if sx then
@@ -207,8 +241,8 @@ on("draw", function(e)
       draw.bar(sx - 36, sy - 6, 72, 7, c.health / c.maxHealth, TEAM[c.team].color)
     end
   end
-  if options.zone and arena.phase == "fight" then circle(arena.x, arena.z, arena.zone, "#ffd04099", 3) end
-  for _, h in ipairs(arena.hazards) do circle(h.x, h.z, 600, "#ff2020", 2) end
+  if options.zone and arena.phase == "fight" then circle(arena.x, arena.z, arena.radius, "#ffd04099", 3) end
+  for h in pairs(arena.hazards) do circle(h.x, h.z, 600, "#ff2020", 2) end
   local w = e.width
   draw.fillRect(w / 2 - 190, 10, 380, 34, "#00000099", 6)
   draw.text(w / 2, 15, string.format("RED %d   vs   %d BLUE", #fighters(1), #fighters(2)), "white", 22, "center")
@@ -250,15 +284,16 @@ ui.panel("Arena", function()
   if arena and ui.button("Stop") then stop() end
   if ui.collapsing("Species win rates") then
     local rows = {}
-    for id, s in pairs(stats.species) do rows[#rows + 1] = { id = id, s = s } end
+    for id, s in pairs(stats.species) do if s.games > 0 then rows[#rows + 1] = { id = id, s = s } end end
     table.sort(rows, function(a, b) return a.s.wins / a.s.games > b.s.wins / b.s.games end)
-    ui.table("rates", 3, function()
+    ui.table("rates", 4, function()
       for _, r in ipairs(rows) do
         ui.nextRow(); ui.text(r.id)
         ui.nextColumn(); ui.text(r.s.wins .. " / " .. r.s.games)
+        ui.nextColumn(); ui.text(r.s.kills or 0)
         ui.nextColumn(); ui.progress(r.s.wins / r.s.games)
       end
-    end, { "Species", "Wins", "Rate" })
+    end, { "Species", "Wins", "Kills", "Rate" })
     if ui.smallButton("Reset") then stats.species = {}; mod.save(stats) end
   end
 end)

@@ -1,0 +1,8 @@
+{
+  "name": "Sandbox Panel",
+  "version": "1.0",
+  "author": "Carnivores PC examples",
+  "description": "F6 (or the Sandbox tab of the mod menu): edit the creature under the crosshair and its species, the weapon in hand, the hunter's speed, jump and gravity, the fog, sky and wind. Everything goes back to normal when the mod is switched off.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
+}

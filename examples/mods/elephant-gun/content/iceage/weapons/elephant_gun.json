@@ -1,0 +1,6 @@
+{
+  // Ice Age: no licences; the price counts against the hunter's credits when it is chosen for a hunt
+  "id": "elephant_gun",
+  "info": "A double rifle for mammoths and worse.\nTwo heavy rounds, then a long reload.\nEvery predator of the valley hears it.\n\nPower: ==== Precision: ==={\nLoudness: ==== Firing Rate: ={^^",
+  "price": 250
+}

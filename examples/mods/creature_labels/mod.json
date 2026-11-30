@@ -1,7 +1,8 @@
 {
   "name": "Creature Labels",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC examples",
-  "description": "Names and health bars over nearby creatures.",
-  "games": ["dinohunter", "iceage"]
+  "description": "Names, distances and health bars over nearby creatures, and which of them are alert, hunting you or fleeing.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
 }

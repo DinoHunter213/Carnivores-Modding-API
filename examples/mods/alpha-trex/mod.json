@@ -1,9 +1,8 @@
 {
   "name": "Alpha T-Rex",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Carnivores PC port examples",
-  "description": "A new hunt species: a bigger, tougher T-Rex with its own licence, score and menu entry. Reuses the game's tirex.cat (model, animations, sounds) and the T-Rex AI.",
-  "games": [
-    "dinohunter"
-  ]
+  "description": "A new hunt species in each game: a bigger, tougher T-Rex in Dinosaur Hunter, an alpha sabertooth in Ice Age, each with its own name, card, price, score and tinted menu cell (the game's own model, animations, sounds and AI). A small script gives the alpha armour against body shots, a roar when it is wounded and a warning when it hunts you.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
 }
