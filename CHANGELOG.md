@@ -1,5 +1,53 @@
 # Changelog
 
+## 2.3.0 — shaders and weather
+
+Mods can now change how the game looks and what the sky does: colour, style and shape of the world, effects over the
+whole picture, their own shaders, and rain, thunderstorms, snow and fog that come and go during a hunt. Both games play
+and look exactly as before; everything new is used only by mods. Mods ask for it with `"api": 4` in mod.json.
+
+### Shaders
+
+- **World effects** (`shader.world`): exposure, contrast, saturation, hue, temperature and tint; vision modes (night
+  vision, thermal, depth, rainbow, blueprint, matrix); toon shading, posterize, dithering, sepia; a fog and a sonar ring
+  by distance; waves, a world that curves away like a tiny planet, wobble, melting and PS1 vertex snapping. They work
+  inside the game's own shaders, and `shader.targets` chooses which (terrain, water, models, plants, sky, particles,
+  shadows, menus and HUD).
+- **Screen effects** (`shader.screen`): blur, sharpen, bloom, outlines, halftone, chromatic aberration, a curved CRT
+  screen, scanlines and the CRT mask, film grain, vignette, heat haze, double vision, zoom blur, kaleidoscope,
+  letterbox, mirror, upside down, and an old VHS tape.
+- **Your own post shaders** (`shader.post`): a fragment shader of a mod over the picture, with uniforms set from Lua.
+- **Live shaders** (`shader.setSource`): a game shader's GLSL replaced while the game runs; a shader that does not
+  compile is refused with the compiler's message, and the game keeps the one it had.
+- **Safer shader mods**: a shader file shipped in a mod that does not compile no longer ends the game; the game's own
+  file is used and the log says why.
+
+### Weather
+
+- **Rain** that the wind slants, with splashes and the sound of rain; **thunderstorms** with lightning bolts, flashes
+  and thunder that comes later the farther away the strike was (the `lightning` event, `weather.strike`); a **cloud
+  cover** that darkens the day; **snow in Dinosaur Hunter** (the same snowfall as Ice Age's).
+- **Presets that fade** (`weather.set`): map, clear, overcast, fog, rain, storm, snow and blizzard, over as many
+  seconds as a mod wants, worked out from each map's own weather (a night hunt stays dark).
+- The sounds are made by the game itself (no new files); mods can replace them with their own `rain.wav` and
+  `thunder.wav`. The map's own weather comes back when the mod is switched off.
+
+### Examples
+
+- New: **Shader Lab** (every shader effect in one window: 20 presets, a VHS button with the camcorder's PLAY and date,
+  every value as a slider, an editor for the game's shaders) and **Storm Chaser** (the hunt's weather changes by
+  itself: a thunderstorm rolls in and clears, then fog, in Ice Age snow and a blizzard).
+
+### Fixes
+
+- The programs no longer contain the folder names of the computer they were built on.
+- A mod zipped together with its folder (`pet_raptor.zip` holding `pet_raptor/`) now works from "Use a folder" too; the
+  Mods screen shows in orange what keeps a mod from working (a `main.lua.txt` from a phone's browser, a missing
+  script, a broken mod.json ...), and **Remove...** deletes a mod.
+- A mod switched on with the Mods screen while the game runs gets its hunt-menu pictures (no blank or faint cells).
+- A content pack map whose terrain name is longer than 11 characters is refused with a log line (Android stopped the
+  app).
+
 ## 2.2.0 — the modding update
 
 The Lua modding API now reaches nearly the whole game: every value of the creatures, weapons, the hunter and the world,

@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -69,7 +73,15 @@ mods/
   RaptorPack.zip          a mod as a zip (the same files inside)
 </code></pre>
 <p>A zip is unpacked by the game into <code>mods/.unpacked/</code> (again whenever the zip is newer). Its id is the zip's file name,
-<code>RaptorPack.zip</code>. Inside the zip, files may sit at the top or in folders; both work.</p>
+<code>RaptorPack.zip</code>. Inside the zip, <code>mod.json</code> and <code>main.lua</code> sit at the top, or in the one folder that holds the whole
+mod (a zip made from the mod's folder): the game then reads the mod from that folder. A folder that holds nothing but
+the mod's own folder (<code>mods/hello/hello/mod.json</code>) is read the same way. The game files a mod replaces may sit in any
+folder inside it.</p>
+<p>To delete a mod, select it in the Mods screen and press <strong>Remove...</strong>: its folder (or zip) goes, its saved data and
+settings stay. A mod that came from the phone's <em>Use a folder</em> folder is deleted there instead.</p>
+<p>When something keeps a mod from working, the Mods screen shows its name in orange; select it to read why (a <code>main.lua</code>
+saved as <code>main.lua.txt</code>, a <code>mod.json</code> that is not valid JSON, the mod's folder buried deeper inside, a mod with nothing
+but <code>mod.json</code>). The log says the same in lines starting <code>mods: &lt;id&gt;:</code>.</p>
 <h3 id="on-an-android-phone">On an Android phone</h3>
 <p>The Android edition keeps its mods folder in <code>Android/data/io.github.dinohunter213.carnivores/files/mods</code>, which file
 managers cannot open on Android 11 and later (a computer over USB can). Three ways to get mods there:</p>
@@ -79,8 +91,9 @@ managers cannot open on Android 11 and later (a computer over USB can). Three wa
   <em>Carnivores (Modded)</em>; the MODS screen opens and imports it.</li>
 <li><strong>Use a folder...</strong> (for modders), in the same tab: pick a folder of your phone, e.g. <code>Download/mods</code>. Its mods
   (sub-folders and zips) are copied into the app's mods folder at every start and on <em>Reload scripts</em>: new and changed
-  files are copied, files you deleted there are deleted from the copy. Edit a mod's Lua in any editor app, then tap
-  <em>Reload scripts</em>. <em>Stop using this folder</em> keeps the copies as they are.</li>
+  files are copied, files you deleted there are deleted from the copy. Keep the mods in that folder: a mod you delete
+  there is deleted from the game too. Edit a mod's Lua in any editor app, then tap <em>Reload scripts</em>. <em>Stop using this
+  folder</em> keeps the copies as they are.</li>
 </ul>
 <p>An imported zip must be a mod: <code>mod.json</code> at its top (the zip is used as it is), or inside the one folder that holds
 the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an

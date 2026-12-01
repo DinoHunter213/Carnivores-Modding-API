@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html" class="current">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -72,7 +76,7 @@ rex.health = <span class="n">3000</span>            <span class="c">-- the T-Rex
 rex:applyToLiving()          <span class="c">-- and the ones already walking around</span>
 
 <span class="a">player</span>.speed(<span class="n">1.5</span>)            <span class="c">-- the hunter walks and swims 50% faster</span>
-<span class="a">world</span>.weather.fogEnd = <span class="n">9000</span>  <span class="c">-- thicker fog on this map</span>
+<span class="a">world</span>.<span class="a">weather</span>.fogEnd = <span class="n">9000</span>  <span class="c">-- thicker fog on this map</span>
 <span class="a">weapons</span>.get(<span class="s">&quot;rifle&quot;</span>).power = <span class="n">300</span>
 </code></pre>
 <h2 id="what-lasts-how-long">What lasts how long</h2>
@@ -277,16 +281,19 @@ so a mod can refuse it there.</p>
 mid-hunt changes the score bonus of the trophies taken after it.</p>
 <h2 id="the-world">The world</h2>
 <p><code>world.weather</code>: <code>fogStart</code>, <code>fogEnd</code>, <code>skyColor</code>, <code>sunColor</code>, <code>shadowColor</code>, <code>skyPlaneColor</code> (the creatures' and the
-hunter's light follows the sun and shadow colours), <code>cloudsSpeed</code>, <code>snow</code> (Ice Age), the map's fog volumes
+hunter's light follows the sun and shadow colours), <code>cloudsSpeed</code>, <code>snow</code> (Ice Age; since API 4 Dinosaur Hunter too:
+<a href="weather.html">Weather</a>), the map's fog volumes
 (<code>weather:fog(i)</code>, <code>weather:setFog(i, altitude, poisonous)</code>) and waters (<code>weather:water(i)</code>, <code>weather:setWater(i,
 color, opacity)</code>), and <code>viewDistance</code> (it can only be lowered: set <code>fogEnd</code> below it to hide the edge).
 <code>world.weather:reset()</code> puts the map's own weather back while your mod keeps running (every script's weather changes on
 this map are undone, as when the scripts unload).</p>
+<p>Rain, thunderstorms, snow, fog and presets that fade all of these fields in and out are the <code>weather</code> namespace
+(API 4): <a href="weather.html">Weather</a>.</p>
 <p><code>world.wind</code>: <code>yaw</code> (where it blows to), <code>speed</code>, and <code>locked</code>: the game's wind stops changing.</p>
 <p><code>world.time()</code> is the loaded map's time of day. It is chosen when a map loads (the sky, shadows and sounds come from
 it), so a mod sets it for the hunts loaded from now on: <code>world.nextTime("night")</code>.</p>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
-  <span class="k">local</span> w = <span class="a">world</span>.weather
+  <span class="k">local</span> w = <span class="a">world</span>.<span class="a">weather</span>
   w.fogStart, w.fogEnd = <span class="n">2000</span>, <span class="n">6000</span>
   w.skyColor = <span class="s">&quot;#8a9aa8&quot;</span>
   <span class="a">world</span>.wind.locked = <span class="k">true</span>

@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -311,6 +315,11 @@ that needs newer functions puts <code>"api": N</code> into its mod.json: older g
 <td>3</td>
 <td>2.2.0 (PC and the Android edition)</td>
 <td>every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer (<a href="data.html">Game data</a>); creature behaviour: brains, the game's creature functions, <code>ai.*</code>, the behaviour events (<a href="behaviour.html">Creature behaviour</a>); zones, populations, herds and packs (<code>zone.*</code>, <code>population.*</code>, <code>group.*</code>, <a href="world.html">World</a>); <code>menu.*</code>, <code>draw.sprite</code>, the <code>gui</code> event and the menu events (<a href="menus.html">Menus and pages</a>); equipment and Ice Age hunt-menu entries in content packs, per-game content folders (<a href="content.html">Content packs</a>); <code>touch.*</code> (on-screen buttons on a phone), <code>keys.bind</code>'s options table (<code>touch</code>, <code>priority</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.3.0</td>
+<td>the picture: <code>shader.world</code>, <code>shader.screen</code>, <code>shader.targets</code>, <code>shader.post</code>, <code>shader.setSource</code> (<a href="shaders.html">Shaders</a>); weather: <code>weather.*</code> (rain, thunderstorms, snow, cover, presets that fade), the <code>lightning</code> event, <code>world.weather.snow</code> in Dinosaur Hunter (<a href="weather.html">Weather</a>)</td>
 </tr>
 </tbody>
 </table>

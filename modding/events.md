@@ -72,6 +72,7 @@ Custom events work the same way: `events.emit("mymod:boss_spawned", {creature = 
 | [`group_kill`](#group_kill) | A pack killed its prey (then it stays at the kill for `feedTime`). |  |
 | [`group_calm`](#group_calm) | A group's flight or hunt is over. |  |
 | [`group_home`](#group_home) | A group starts to walk back to its territory. |  |
+| [`lightning`](#lightning) | Lightning strikes: a random strike of `weather.lightning`, or `weather.strike`. | yes |
 
 ## mods_loaded
 
@@ -1138,3 +1139,29 @@ on("group_home", function(e) ... end)
 | `x` | `number` | read | where it goes |
 | `z` | `number` | read |  |
 | `distance` | `number` | read |  |
+
+## lightning
+
+```lua
+on("lightning", function(e) ... end)
+```
+
+**When:** Lightning strikes: a random strike of `weather.lightning`, or `weather.strike`.
+
+Before the flash. A strike made in a lightning handler gets no event of its own.
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `x` | `number` | read | where it strikes |
+| `z` | `number` | read |  |
+| `distance` | `number` | read | from the hunter, in units (128 = 1 m) |
+| `delay` | `number` | read | seconds until its thunder |
+| `scripted` | `boolean` | read | it comes from weather.strike |
+
+**`e.cancelled = true`:** no flash, no bolt, no thunder
+
+```lua
+on("lightning", function(e)
+  if e.distance < 30000 then game.message("That was close!") end
+end)
+```

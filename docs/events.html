@@ -15,8 +15,10 @@
 <li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="guides/network.html">Multiplayer and networking</a></li>
 <li><a href="guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="guides/formats.html">Data file formats</a></li>
 <li><a href="guides/files.html">The game&#x27;s files</a></li>
 <li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="api/zone.html">zone</a></li>
 <li><a href="api/group.html">group</a></li>
 <li><a href="api/population.html">population</a></li>
+<li><a href="api/shader.html">shader</a></li>
+<li><a href="api/weather.html">weather</a></li>
 <li><a href="types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -124,6 +128,7 @@ order they were added; later handlers see what earlier ones changed.</p>
 <tr><td><a href="#ev-group_kill"><code>group_kill</code></a></td><td>A pack killed its prey (then it stays at the kill for <code>feedTime</code>).</td><td></td></tr>
 <tr><td><a href="#ev-group_calm"><code>group_calm</code></a></td><td>A group's flight or hunt is over.</td><td></td></tr>
 <tr><td><a href="#ev-group_home"><code>group_home</code></a></td><td>A group starts to walk back to its territory.</td><td></td></tr>
+<tr><td><a href="#ev-lightning"><code>lightning</code></a></td><td>Lightning strikes: a random strike of <code>weather.lightning</code>, or <code>weather.strike</code>.</td><td>yes</td></tr>
 </table>
 <section class="entry" id="ev-mods_loaded"><h3><a class="hash" href="#ev-mods_loaded">#</a> <code>on("mods_loaded", function(e) ... end)</code></h3>
 <div class="desc"><p><b>When:</b> Once after every script mod has loaded (at start and after each reload).</p><p>The place for setup that needs other mods: <code>mods.get(id)</code> returns their exports by now.</p></div>
@@ -718,6 +723,21 @@ order they were added; later handlers see what earlier ones changed.</p>
 <tr><td><code>z</code></td><td class="type">number</td><td>read</td><td></td></tr>
 <tr><td><code>distance</code></td><td class="type">number</td><td>read</td><td></td></tr>
 </table>
+</section>
+<section class="entry" id="ev-lightning"><h3><a class="hash" href="#ev-lightning">#</a> <code>on("lightning", function(e) ... end)</code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p><b>When:</b> Lightning strikes: a random strike of <code>weather.lightning</code>, or <code>weather.strike</code>.</p><p>Before the flash. A strike made in a lightning handler gets no event of its own.</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td>read</td><td>where it strikes</td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>distance</code></td><td class="type">number</td><td>read</td><td>from the hunter, in units (128 = 1 m)</td></tr>
+<tr><td><code>delay</code></td><td class="type">number</td><td>read</td><td>seconds until its thunder</td></tr>
+<tr><td><code>scripted</code></td><td class="type">boolean</td><td>read</td><td>it comes from weather.strike</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> no flash, no bolt, no thunder</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;lightning&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.distance &lt; <span class="n">30000</span> <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;That was close!&quot;</span>) <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
 </section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
 this reference documents the PC port's mod support.</footer></main>

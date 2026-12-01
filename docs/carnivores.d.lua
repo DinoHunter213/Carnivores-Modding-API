@@ -480,7 +480,7 @@ function WeaponSlot:set(name, value) end
 ---@field shadowColor string|table shadow light; the same
 ---@field skyPlaneColor string|table the sky plane's colour and opacity (maps with a sky sphere); reads {r, g, b, a}
 ---@field cloudsSpeed number clouds speed factor
----@field snow number Ice Age: snow, 0-1 (the map's snow_density); nil in Dinosaur Hunter
+---@field snow number snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it)
 ---@field viewDistance number how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads
 ---@field time string "dawn", "day" or "night" (chosen when the map loads: world.nextTime)
 ---@field fogCount integer the map's fog volumes
@@ -567,6 +567,122 @@ local HuntRules = {}
 ---@field note string? what it does
 ---@field games string "both", "dinohunter" or "iceage"
 local FieldInfo = {}
+
+---@class ShaderWorld
+---@field exposure number brightness in stops: +1 doubles the light
+---@field brightness number added to every colour (the game's colours are dark: small steps)
+---@field contrast number around mid grey
+---@field saturation number 0 = grey
+---@field gamma number above 1 brightens the dark parts
+---@field hue number hue shift in degrees
+---@field temperature number cold (blue) to warm (orange)
+---@field tint string|table the tint's colour
+---@field tintAmount number how much of the tint
+---@field pulse number the light pulses by this much
+---@field pulseSpeed number pulses per second
+---@field vision string a vision mode: "none", "night", "thermal", "depth", "rainbow", "blueprint", "matrix"
+---@field visionMix number how much of the vision mode
+---@field toon number toon shading: this many light bands (0 = off)
+---@field posterize number colour levels per channel (0 = off)
+---@field dither number ordered dithering of the posterized levels
+---@field sepia number old photo
+---@field invert number negative
+---@field fog string|table the colour of the API's fog (on top of the game's own fog)
+---@field fogAmount number how thick at fogEnd
+---@field fogStart number where it starts, in game units from the camera (128 = 1 m)
+---@field fogEnd number where it is thickest
+---@field sonar string|table the sonar ring's colour
+---@field sonarStrength number a bright ring that runs out from the camera over the world
+---@field sonarSpeed number units per second
+---@field sonarWidth number the ring's width in units
+---@field depthRange number the distance the depth vision and the sonar span
+---@field wave number the world waves up and down
+---@field waveFrequency number waves across the screen
+---@field waveSpeed number how fast they move
+---@field curve number the world curves away (a tiny planet; negative: up like a bowl)
+---@field wobble number the view rocks from side to side
+---@field twist number the view turns more with distance
+---@field melt number things drip down
+---@field stretchX number wider or narrower
+---@field stretchY number taller or flatter
+---@field shake number the picture shakes
+---@field snap number PS1 style vertex snapping: the grid (80 = strong, 0 = off)
+local ShaderWorld = {}
+--- A plain table of the values.
+---@return table # every field's value
+function ShaderWorld:get() end
+--- Several fields at once (each checked).
+---@param values table {field = value, ...}
+function ShaderWorld:set(values) end
+--- Every field back to its default.
+function ShaderWorld:reset() end
+
+---@class ShaderScreen
+---@field pixelate number pixel size in screen pixels (2 or more)
+---@field blur number blur radius in pixels
+---@field sharpen number 
+---@field chromatic number colour fringes towards the edges, in pixels
+---@field bloom number glow around bright parts
+---@field bloomThreshold number what counts as bright
+---@field outlines number edges drawn as lines
+---@field outlineThreshold number how strong an edge must be
+---@field outlineColor string|table the lines' colour
+---@field halftone number newspaper dots of this size in pixels (2 or more)
+---@field barrel number a curved CRT screen (positive) or a fisheye (negative)
+---@field vignette number darker corners
+---@field grain number film grain
+---@field scanlines number dark lines across
+---@field crtMask number the red, green and blue stripes of a CRT
+---@field jitter number lines shifted sideways
+---@field haze number heat haze
+---@field ghost number double vision: the second picture's offset in pixels
+---@field zoomBlur number blur out from the middle
+---@field kaleidoscope number mirrored segments (2 or more)
+---@field letterbox number black bars top and bottom (part of the height)
+---@field mirror boolean the left half mirrored to the right
+---@field flip boolean upside down
+---@field vhs boolean an old tape: wobble, smeared colour, a tracking band, noise, dropouts
+local ShaderScreen = {}
+--- A plain table of the values.
+---@return table # every field's value
+function ShaderScreen:get() end
+--- Several fields at once (each checked).
+---@param values table {field = value, ...}
+function ShaderScreen:set(values) end
+--- Every field back to its default.
+function ShaderScreen:reset() end
+
+---@class ShaderTargets
+---@field terrain boolean the ground
+---@field water boolean 
+---@field models boolean dinosaurs, animals, objects, the hunter's weapon
+---@field plants boolean grass, bushes and the other sprites
+---@field sky boolean 
+---@field particles boolean blood, splashes, snow
+---@field shadows boolean shadows multiply what is under them: graded twice they get much darker
+---@field interface boolean the menus, the HUD and the compass
+local ShaderTargets = {}
+--- A plain table of the values.
+---@return table # every field's value
+function ShaderTargets:get() end
+--- Several fields at once (each checked).
+---@param values table {field = value, ...}
+function ShaderTargets:set(values) end
+--- Every field back to its default.
+function ShaderTargets:reset() end
+
+---@class PostShader
+---@field enabled boolean drawn (true when made)
+---@field id integer its number
+---@field alive boolean not removed
+local PostShader = {}
+--- Sets a uniform (float, vec2, vec3 or vec4 by the count); it keeps its value until set again.
+---@param uniform string a uniform of the shader
+---@param ... any 1 to 4 numbers, or a table {x, y, ...} / a colour table
+function PostShader:set(uniform, ...) end
+--- Removes the post shader.
+---@return boolean # whether it was there
+function PostShader:remove() end
 
 --- Writes a line to the console ( ) and the game's log, prefixed with your mod's id: [mymod] hello.
 ---@param ... any values, converted with tostring and separated by spaces
@@ -1554,7 +1670,7 @@ mods = {}
 ---@return table|nil # its mod.exports
 function mods.get(id) end
 --- Every installed mod made for this game (the mods folder is shared; another game's mods are not listed).
----@return table # a list of {id, name, version, author, description, games, enabled, scripted, loaded, files}; games (since API 2): the mod.json "games" list
+---@return table # a list of {id, name, version, author, description, games, enabled, scripted, loaded, files, problems}; games (since API 2): the mod.json "games" list; problems (API 3): what keeps the mod from working, as its files show (the Mods screen's warnings)
 function mods.list() end
 --- Whether a mod is installed and on.
 ---@param id string 
@@ -2378,4 +2494,85 @@ function population.count(id) end
 ---@param groups? integer default 1
 ---@return integer # creatures placed
 function population.spawn(id, groups) end
+
+shader = {}
+---@type ShaderWorld
+shader.world = nil -- The world effects (fields on the Types page).
+---@type ShaderScreen
+shader.screen = nil -- The screen effects.
+---@type ShaderTargets
+shader.targets = nil -- Which shader groups the world effects change.
+--- Adds a fragment shader of your own over the picture, after the screen effects (several run in the order they were added). Before your code it gets uniform sampler2D screen; (the picture so far), varying vec2 uv; (0-1, bottom left), uniform vec2 resolution; (pixels) and uniform float time; (seconds, back to 0 every 10 minutes), and the precision; your line 1 is the first line of source in error messages. Declare more uniforms and set them with fx:set. It stays until removed or your mod unloads (dropping the handle does not remove it).
+---@param source string a GLSL ES 1.00 fragment shader (it gets screen, uv, resolution, time)
+---@param name? string for the log (default: your mod's id)
+---@return PostShader? # the post shader, or nil
+---@return string? # the compile or link error
+function shader.post(source, name) end
+--- The game's shader files that are loaded (the game loads them at start).
+---@return table # the loaded shader files: {"sh_gui_sprite.fsh", ...}
+function shader.files() end
+--- The game's shader programs: their files and the target group (shader.targets) they belong to.
+---@return table # {{name, vertex, fragment, target}, ...}
+function shader.programs() end
+--- A shader file's GLSL as the game uses it now (a mod's change included; without the API's own code).
+---@param file string a loaded shader file, e.g. "sh_world_water.fsh"
+---@return string # its GLSL
+function shader.source(file) end
+--- The shader file's GLSL as the game loaded it.
+---@param file string 
+---@return string # 
+function shader.original(file) end
+--- Replaces a game shader file while the game runs. The uniform and attribute names the game sets (input_mvp, input_texture ...) must stay. A source that does not compile or link is refused and the game keeps the shader it had. The world effects still work with your source (they wrap its main). Undone when your mod unloads.
+---@param file string a loaded shader file
+---@param source string its new GLSL
+---@return boolean # true: every program with the file uses it now
+---@return string? # the error when it was refused
+function shader.setSource(file, source) end
+--- The game's own GLSL for the file again.
+---@param file string 
+---@return boolean # 
+---@return string? # error
+function shader.revert(file) end
+--- Everything back at once: world and screen effects, targets, every post shader and changed shader file (every mod's).
+function shader.reset() end
+
+weather = {}
+--- Fades the weather to a preset (or to the values of a table) over seconds. A table without preset changes only the values it names; with one, it is the preset with those values changed (current().preset is "custom" then). In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).
+---@param preset string|table a preset's name, or a table: preset (optional: the start) and any of fogStart, fogEnd (units), skyColor, sunColor, shadowColor, skyPlaneColor (Color), cloudsSpeed, cover (0-1), rain (0-1), snow (0-1), lightning (strikes per minute, 0-60)
+---@param seconds? number the fade, 0-3600 (default 0: at once)
+function weather.set(preset, seconds) end
+--- The weather now: the last preset set (map before any), the seconds left of the fade, every value as it is at this moment and target, where the fade goes. The colours are the weather's own; world.weather reads what is drawn (with the rain's light and the lightning's flash on top).
+---@return table|nil # {preset, fade, fogStart, fogEnd, skyColor, sunColor, shadowColor, skyPlaneColor, cloudsSpeed, cover, rain, snow, lightning, target = {...}}; nil outside a hunt
+function weather.current() end
+--- The presets: map, clear, overcast, fog, rain, storm, snow, blizzard.
+---@return table # the preset names
+function weather.presets() end
+--- Back to the map's own weather (the map preset), at once or in a fade. In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).
+---@param seconds? number the fade (default 0)
+function weather.reset(seconds) end
+--- The rain: weather.rain() reads it, weather.rain(0.8, 20) fades it. Rain on a bright sky brings its own darker light and clouds; the presets rain and storm come with their own sky.
+---@param intensity? number 0-1; nil: none (the map's)
+---@param seconds? number the fade
+---@return number # the rain now
+function weather.rain(intensity, seconds) end
+--- The snowfall, in both games (Ice Age: the map's own snow; Dinosaur Hunter: the same snowfall made for it).
+---@param amount? number 0-1 (1: 2048 flakes, as Ice Age's snow_density); nil: the map's
+---@param seconds? number the fade
+---@return number # the snow now
+function weather.snow(amount, seconds) end
+--- Random lightning: strikes per minute (on average), each anywhere from about a hundred metres to three kilometres away. The lightning event comes before each.
+---@param perMinute? number 0-60; nil: none
+---@param seconds? number the fade
+---@return number # strikes per minute now
+function weather.lightning(perMinute, seconds) end
+--- The clouds that hide the sky, drawn in the sky colour (1: the sky is the fog's colour). Rain and snow bring some by themselves.
+---@param amount? number 0-1; nil: none
+---@param seconds? number the fade
+---@return number # the cover now
+function weather.cover(amount, seconds) end
+--- A lightning strike now: the flash, the bolt from the clouds, and its thunder after distance / 128 / 343 seconds (sound at 343 m/s). Works in any weather. In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).
+---@param x? number where (default: a random place around the hunter)
+---@param z? number 
+---@return table|nil # {x, z, distance, delay}: distance in units, delay = seconds until the thunder; nil when a lightning handler cancelled it
+function weather.strike(x, z) end
 

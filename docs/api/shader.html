@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shader - Lua API</title><link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html" class="current">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>shader</h1>
+<p class="lead">The game's shaders: world and screen effects, your own post shaders, live GLSL.</p>
+<div class="intro"><p>The game draws everything with GLSL shaders, and <code>shader</code> opens them to mods (since API 4), on PC and Android, in
+both games. The <a href="../guides/shaders.html">Shaders</a> guide walks through it.</p>
+<ul>
+<li><strong>World effects</strong> (<code>shader.world</code>): values the port's code inside every game shader uses: colour (exposure,
+  contrast, saturation, hue ...), style (visions like thermal or night vision, toon bands, posterize, sepia), a fog and
+  a sonar ring by distance, and shape (waves, world curve, wobble, PS1 vertex snapping). <code>shader.targets</code> says which
+  groups of shaders they change (the menus and the HUD are off by default).</li>
+<li><strong>Screen effects</strong> (<code>shader.screen</code>): a pass over the finished picture: blur, pixelate, bloom, outlines, CRT,
+  scanlines, VHS, kaleidoscope ...</li>
+<li><strong>Post shaders</strong> (<code>shader.post</code>): your own fragment shader over the picture, after the screen effects, with
+  uniforms you set from Lua.</li>
+<li><strong>Live shaders</strong> (<code>shader.setSource</code>): replace a game shader file's GLSL while the game runs. A source that does
+  not compile or link is refused with the error, and the game keeps the shader it had.</li>
+</ul>
+<p>While no mod sets a value the game looks exactly as it always did; the screen pass only runs while a screen effect or a
+post shader is on. Everything goes back to the game's own when your mod unloads (F9, <em>Reload scripts</em>, the Mods screen,
+quitting), and <code>shader.reset()</code> does it at once. A shader file a mod ships (<code>sh_world_water.fsh</code> in its folder, see
+<a href="../guides/files.html">The game's files</a>) that does not compile no longer ends the game: the game's own file is used,
+and the log says why.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#shader.world"><code>shader.world</code></a></li>
+<li><a href="#shader.screen"><code>shader.screen</code></a></li>
+<li><a href="#shader.targets"><code>shader.targets</code></a></li>
+<li><a href="#shader.post"><code>shader.post</code></a></li>
+<li><a href="#shader.files"><code>shader.files</code></a></li>
+<li><a href="#shader.programs"><code>shader.programs</code></a></li>
+<li><a href="#shader.source"><code>shader.source</code></a></li>
+<li><a href="#shader.original"><code>shader.original</code></a></li>
+<li><a href="#shader.setSource"><code>shader.setSource</code></a></li>
+<li><a href="#shader.revert"><code>shader.revert</code></a></li>
+<li><a href="#shader.reset"><code>shader.reset</code></a></li>
+</ul></div>
+<h2>Fields</h2><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="shader.world"><td><code>shader.world</code></td><td class="type"><a href="../types.html#ShaderWorld">ShaderWorld</a></td><td>read / write</td><td>The world effects (fields on the Types page).</td></tr>
+<tr id="shader.screen"><td><code>shader.screen</code></td><td class="type"><a href="../types.html#ShaderScreen">ShaderScreen</a></td><td>read / write</td><td>The screen effects.</td></tr>
+<tr id="shader.targets"><td><code>shader.targets</code></td><td class="type"><a href="../types.html#ShaderTargets">ShaderTargets</a></td><td>read / write</td><td>Which shader groups the world effects change.</td></tr>
+</table>
+<h2>Functions</h2>
+<section class="entry" id="shader.post">
+<h3><a class="hash" href="#shader.post">#</a> <code><span class="fn">shader.post</span>(<span class="p">source</span>, <span class="p opt">name?</span>) <span class="arrow">&rarr;</span> <span class="ret">PostShader?, string?</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Adds a fragment shader of your own over the picture, after the screen effects (several run in the order they were added). Before your code it gets <code>uniform sampler2D screen;</code> (the picture so far), <code>varying vec2 uv;</code> (0-1, bottom left), <code>uniform vec2 resolution;</code> (pixels) and <code>uniform float time;</code> (seconds, back to 0 every 10 minutes), and the precision; your line 1 is the first line of <code>source</code> in error messages. Declare more uniforms and set them with <code>fx:set</code>. It stays until removed or your mod unloads (dropping the handle does not remove it).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>source</code></td><td class="type">string</td><td>a GLSL ES 1.00 fragment shader (it gets <code>screen</code>, <code>uv</code>, <code>resolution</code>, <code>time</code>)</td></tr>
+<tr><td><code>name</code> <span class="optional">optional</span></td><td class="type">string</td><td>for the log (default: your mod's id)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../types.html#PostShader">PostShader?</a></td><td>the post shader, or nil</td></tr>
+<tr><td class="type">string?</td><td>the compile or link error</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> fx, err = <span class="a">shader</span>.post(<span class="s">[[
+  uniform float strength;
+  void main() {
+    vec3 c = texture2D(screen, uv).rgb;
+    float grey = dot(c, vec3(0.3, 0.59, 0.11));
+    gl_FragColor = vec4(mix(c, vec3(grey), strength), 1.0);
+  }]]</span>)
+<span class="k">if</span> <span class="k">not</span> fx <span class="k">then</span> <span class="a">print</span>(err) <span class="k">return</span> <span class="k">end</span>
+fx:set(<span class="s">&quot;strength&quot;</span>, <span class="n">0.8</span>)
+<span class="a">keys</span>.bind(<span class="s">&quot;G&quot;</span>, <span class="k">function</span>() fx.enabled = <span class="k">not</span> fx.enabled <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="shader.files">
+<h3><a class="hash" href="#shader.files">#</a> <code><span class="fn">shader.files</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The game's shader files that are loaded (the game loads them at start).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the loaded shader files: {"sh_gui_sprite.fsh", ...}</td></tr>
+</table>
+</section>
+<section class="entry" id="shader.programs">
+<h3><a class="hash" href="#shader.programs">#</a> <code><span class="fn">shader.programs</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The game's shader programs: their files and the target group (<code>shader.targets</code>) they belong to.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{{name, vertex, fragment, target}, ...}</td></tr>
+</table>
+</section>
+<section class="entry" id="shader.source">
+<h3><a class="hash" href="#shader.source">#</a> <code><span class="fn">shader.source</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>A shader file's GLSL as the game uses it now (a mod's change included; without the API's own code).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a loaded shader file, e.g. "sh_world_water.fsh"</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>its GLSL</td></tr>
+</table>
+</section>
+<section class="entry" id="shader.original">
+<h3><a class="hash" href="#shader.original">#</a> <code><span class="fn">shader.original</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The shader file's GLSL as the game loaded it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="shader.setSource">
+<h3><a class="hash" href="#shader.setSource">#</a> <code><span class="fn">shader.setSource</span>(<span class="p">file</span>, <span class="p">source</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Replaces a game shader file while the game runs. The uniform and attribute names the game sets (<code>input_mvp</code>, <code>input_texture</code> ...) must stay. A source that does not compile or link is refused and the game keeps the shader it had. The world effects still work with your source (they wrap its <code>main</code>). Undone when your mod unloads.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a loaded shader file</td></tr>
+<tr><td><code>source</code></td><td class="type">string</td><td>its new GLSL</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true: every program with the file uses it now</td></tr>
+<tr><td class="type">string?</td><td>the error when it was refused</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> file = <span class="s">&quot;sh_world_water.fsh&quot;</span>
+<span class="k">local</span> src = <span class="a">shader</span>.source(file)
+<span class="c">-- redder water: change the last colour the shader writes</span>
+src = src:gsub(<span class="s">&quot;gl_FragColor = &quot;</span>, <span class="s">&quot;gl_FragColor = vec4(1.3, 0.8, 0.8, 1.0) * &quot;</span>)
+<span class="k">local</span> ok, err = <span class="a">shader</span>.setSource(file, src)
+<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="a">print</span>(err) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="shader.revert">
+<h3><a class="hash" href="#shader.revert">#</a> <code><span class="fn">shader.revert</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The game's own GLSL for the file again.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+<tr><td class="type">string?</td><td>error</td></tr>
+</table>
+</section>
+<section class="entry" id="shader.reset">
+<h3><a class="hash" href="#shader.reset">#</a> <code><span class="fn">shader.reset</span>()</code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Everything back at once: world and screen effects, targets, every post shader and changed shader file (every mod's).</p></div>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
+this reference documents the PC port's mod support.</footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

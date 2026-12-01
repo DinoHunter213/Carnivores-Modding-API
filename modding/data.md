@@ -157,11 +157,15 @@ mid-hunt changes the score bonus of the trophies taken after it.
 ## The world
 
 `world.weather`: `fogStart`, `fogEnd`, `skyColor`, `sunColor`, `shadowColor`, `skyPlaneColor` (the creatures' and the
-hunter's light follows the sun and shadow colours), `cloudsSpeed`, `snow` (Ice Age), the map's fog volumes
+hunter's light follows the sun and shadow colours), `cloudsSpeed`, `snow` (Ice Age; since API 4 Dinosaur Hunter too:
+[Weather](weather.md)), the map's fog volumes
 (`weather:fog(i)`, `weather:setFog(i, altitude, poisonous)`) and waters (`weather:water(i)`, `weather:setWater(i,
 color, opacity)`), and `viewDistance` (it can only be lowered: set `fogEnd` below it to hide the edge).
 `world.weather:reset()` puts the map's own weather back while your mod keeps running (every script's weather changes on
 this map are undone, as when the scripts unload).
+
+Rain, thunderstorms, snow, fog and presets that fade all of these fields in and out are the `weather` namespace
+(API 4): [Weather](weather.md).
 
 `world.wind`: `yaw` (where it blows to), `speed`, and `locked`: the game's wind stops changing.
 

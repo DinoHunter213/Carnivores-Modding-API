@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,11 +52,13 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
 </ul></nav></aside><main><article><h1 id="examples">Examples</h1>
-<p>Sixteen complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code> folder
+<p>Eighteen complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code> folder
 (the repository's <code>examples/</code> folder also has a gallery with a screenshot of each): copy one into your <code>mods</code> folder to
 try it, then change it. Every one of them is tested in the game, and all but the Ice Age-only Hunting Lodge run in both
 games (<code>"games": ["dinohunter", "iceage"]</code> in their mod.json). The script mods pick their creatures with <code>game.id()</code>
@@ -116,6 +120,11 @@ keep what differs between the games in <code>content/dinohunter/</code> and <cod
 <td>the game's own HUD: <code>hud.hide</code>, <code>hud.offset</code>, <code>hud.scale</code>, <code>player.ammo</code>, the <code>back</code> event; a cell in the hunt's menu and a counter in the game's font (the <code>gui</code> event, API 3)</td>
 </tr>
 <tr>
+<td><a href="#shader-lab">Shader Lab</a></td>
+<td>F8, F1 (phone: LAB)</td>
+<td>the shader API (API 4): world and screen effects, the shader groups, live GLSL (<code>shader.setSource</code>), the <code>draw</code> event for a camcorder overlay, <code>mod.exports</code> for other mods</td>
+</tr>
+<tr>
 <td><a href="#hunting-lodge">Hunting Lodge</a></td>
 <td></td>
 <td>Ice Age: a content pack (a new animal, new equipment) and a page in the game's style: <code>menu.page</code>, <code>menu.list</code>, <code>draw.sprite</code></td>
@@ -124,6 +133,11 @@ keep what differs between the games in <code>content/dinohunter/</code> and <cod
 <td><a href="world.html#example-living-herds">Living Herds</a></td>
 <td></td>
 <td>populations (<code>populations.json</code>): herds near water that flee together, a raptor pack (a wolf pack) with a territory that hunts as a group; Ice Age's mammoth herds in a wedge (API 3)</td>
+</tr>
+<tr>
+<td><a href="weather.html#example-storm-chaser">Storm Chaser</a></td>
+<td>F3, F4, F5 (phone: WEATHER, STRIKE, AUTO)</td>
+<td>the weather (API 4): presets that fade in and out (<code>weather.set</code>), lightning strikes (<code>weather.strike</code>), the <code>lightning</code> event; the map's own weather back when the mod is off</td>
 </tr>
 <tr>
 <td><a href="#sandbox-panel">Sandbox Panel</a></td>
@@ -333,7 +347,7 @@ Switched off, the mod takes the boss away. Needs API 3.</p>
 <span class="k">local</span> DARK = { skyColor = { <span class="n">0.6</span>, <span class="n">0.4</span>, <span class="n">0.4</span> }, skyPlaneColor = { <span class="n">0.45</span>, <span class="n">0.3</span>, <span class="n">0.3</span> }, sunColor = { <span class="n">0.6</span>, <span class="n">0.55</span>, <span class="n">0.55</span> },
                shadowColor = { <span class="n">0.6</span>, <span class="n">0.5</span>, <span class="n">0.5</span> } }
 <span class="k">local</span> <span class="k">function</span> darken()
-  <span class="k">local</span> w = <span class="a">world</span>.weather
+  <span class="k">local</span> w = <span class="a">world</span>.<span class="a">weather</span>
   w.fogStart, w.fogEnd = w.fogStart * <span class="n">0.3</span>, w.fogEnd * <span class="n">0.6</span>
   <span class="k">for</span> field, k <span class="k">in</span> pairs(DARK) <span class="k">do</span>
     <span class="k">local</span> c = w[field]
@@ -343,7 +357,7 @@ Switched off, the mod takes the boss away. Needs API 3.</p>
 <span class="k">end</span>
 <span class="k">local</span> <span class="k">function</span> brighten()
   <span class="k">if</span> dark <span class="k">then</span>
-    <span class="a">world</span>.weather:reset()
+    <span class="a">world</span>.<span class="a">weather</span>:reset()
     dark = <span class="k">false</span>
   <span class="k">end</span>
 <span class="k">end</span>
@@ -651,7 +665,7 @@ the camera. Needs API 3.</p>
 <span class="k">local</span> TIMES = { <span class="s">&quot;the menu&#x27;s choice&quot;</span>, <span class="s">&quot;dawn&quot;</span>, <span class="s">&quot;day&quot;</span>, <span class="s">&quot;night&quot;</span> }
 
 <span class="k">local</span> <span class="k">function</span> drawWeather()
-  <span class="k">local</span> w = <span class="a">world</span>.weather
+  <span class="k">local</span> w = <span class="a">world</span>.<span class="a">weather</span>
   <span class="a">ui</span>.text(<span class="s">&quot;Time of day: &quot;</span> .. tostring(<span class="a">world</span>.time()))
   sliders(w, WEATHER_FIELDS)
   <span class="k">if</span> w.snow <span class="k">then</span> sliders(w, { { <span class="s">&quot;snow&quot;</span>, <span class="s">&quot;Snow&quot;</span>, <span class="n">0</span>, <span class="n">1</span> } }) <span class="k">end</span>  <span class="c">-- Ice Age only</span>
@@ -1501,6 +1515,246 @@ apply()
   <span class="a">draw</span>.text(x, y, text, total == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;#ff6040&quot;</span> <span class="k">or</span> <span class="s">&quot;#ffd040&quot;</span>, <span class="n">16</span>, <span class="s">&quot;right&quot;</span>, <span class="s">&quot;ccra14&quot;</span>)
 <span class="k">end</span>)
 </code></pre>
+<h2 id="shader-lab">Shader Lab</h2>
+<p>The whole <a href="shaders.html">shader API</a> in one window, opened with <strong>F8</strong> (on a phone the LAB button) and also a tab of the
+mod menu (F1). A preset sets a few values of <code>shader.world</code> and <code>shader.screen</code> (<code>:set</code> after <code>:reset</code>), the tabs show
+every value as a slider bound to its field, the Targets tab switches the shader groups, and the Editor tab loads a game
+shader's GLSL (<code>shader.source</code>), compiles your change into the game (<code>shader.setSource</code>) or shows why it was refused.
+The <strong>VHS</strong> button switches <code>shader.screen.vhs</code> and draws the camcorder's PLAY and date with <code>draw.text</code> in the <code>draw</code>
+event. Other mods can use it through <code>mod.exports</code>: <code>mods.get("shader_lab").preset("CRT arcade")</code>. Needs API 4.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Shader Lab: the shader API (API 4) in one window. F8 (LAB on a phone) opens it; it is also a tab of the mod menu (F1).</span>
+<span class="c">-- Shows: shader.world / shader.screen / shader.targets (:set, :get, :reset), shader.files, shader.source,</span>
+<span class="c">-- shader.setSource and shader.revert, ui.window with tabs, sliders, combo boxes, colour pickers and a text editor, and</span>
+<span class="c">-- the draw event for the VHS camcorder text.</span>
+
+<span class="k">local</span> W, S, T = <span class="a">shader</span>.<span class="a">world</span>, <span class="a">shader</span>.screen, <span class="a">shader</span>.targets
+
+<span class="c">-- ---- presets: each starts from the game&#x27;s own picture ----</span>
+<span class="k">local</span> PRESETS = {
+  {<span class="s">&quot;Original&quot;</span>, {}, {}},
+  {<span class="s">&quot;Night vision&quot;</span>, {vision = <span class="s">&quot;night&quot;</span>}, {vignette = <span class="n">0.9</span>, grain = <span class="n">0.35</span>, bloom = <span class="n">0.4</span>, bloomThreshold = <span class="n">0.5</span>}},
+  {<span class="s">&quot;Thermal&quot;</span>, {vision = <span class="s">&quot;thermal&quot;</span>}, {blur = <span class="n">1</span>, grain = <span class="n">0.1</span>}},
+  {<span class="s">&quot;Film noir&quot;</span>, {saturation = <span class="n">0</span>, contrast = <span class="n">1.25</span>, exposure = <span class="n">0.3</span>}, {vignette = <span class="n">0.8</span>, grain = <span class="n">0.25</span>, letterbox = <span class="n">0.1</span>}},
+  {<span class="s">&quot;Old photo&quot;</span>, {sepia = <span class="n">1</span>, contrast = <span class="n">0.85</span>}, {vignette = <span class="n">1</span>, grain = <span class="n">0.3</span>, blur = <span class="n">0.6</span>}},
+  {<span class="s">&quot;PS1&quot;</span>, {snap = <span class="n">80</span>, posterize = <span class="n">24</span>, dither = <span class="n">1</span>}, {pixelate = <span class="n">3</span>}},
+  {<span class="s">&quot;Comic book&quot;</span>, {toon = <span class="n">5</span>, saturation = <span class="n">1.5</span>, contrast = <span class="n">1.15</span>}, {outlines = <span class="n">0.9</span>, outlineThreshold = <span class="n">0.35</span>}},
+  {<span class="s">&quot;CRT arcade&quot;</span>, {}, {barrel = <span class="n">0.6</span>, scanlines = <span class="n">0.7</span>, crtMask = <span class="n">0.6</span>, chromatic = <span class="n">2</span>, vignette = <span class="n">0.6</span>, bloom = <span class="n">0.3</span>}},
+  {<span class="s">&quot;Drunk&quot;</span>, {wobble = <span class="n">1</span>, wave = <span class="n">0.15</span>, waveFrequency = <span class="n">3</span>}, {ghost = <span class="n">18</span>, blur = <span class="n">1</span>, haze = <span class="n">0.6</span>}},
+  {<span class="s">&quot;Dreamy&quot;</span>, {temperature = <span class="n">0.4</span>, saturation = <span class="n">1.15</span>, exposure = -<span class="n">0.2</span>}, {bloom = <span class="n">0.5</span>, bloomThreshold = <span class="n">0.6</span>, blur = <span class="n">1</span>, vignette = <span class="n">0.5</span>}},
+  {<span class="s">&quot;Sonar&quot;</span>, {sonarStrength = <span class="n">1.2</span>, sonarSpeed = <span class="n">6000</span>, exposure = -<span class="n">0.8</span>, saturation = <span class="n">0.3</span>}, {scanlines = <span class="n">0.3</span>}},
+  {<span class="s">&quot;Toxic&quot;</span>, {hue = <span class="n">120</span>, saturation = <span class="n">1.8</span>, contrast = <span class="n">1.2</span>}, {chromatic = <span class="n">3</span>, haze = <span class="n">0.3</span>}},
+  {<span class="s">&quot;Underwater&quot;</span>, {fogAmount = <span class="n">0.9</span>, fog = {<span class="n">0.05</span>, <span class="n">0.35</span>, <span class="n">0.45</span>}, fogStart = <span class="n">500</span>, fogEnd = <span class="n">9000</span>, tintAmount = <span class="n">0.6</span>,
+                  tint = {<span class="n">0.3</span>, <span class="n">0.8</span>, <span class="n">1</span>}, wave = <span class="n">0.04</span>, waveFrequency = <span class="n">12</span>}, {haze = <span class="n">1</span>}},
+  {<span class="s">&quot;Pixel art&quot;</span>, {posterize = <span class="n">6</span>, dither = <span class="n">1</span>, saturation = <span class="n">1.3</span>}, {pixelate = <span class="n">6</span>}},
+  {<span class="s">&quot;Rainbow&quot;</span>, {vision = <span class="s">&quot;rainbow&quot;</span>, visionMix = <span class="n">0.75</span>}, {bloom = <span class="n">0.5</span>}},
+  {<span class="s">&quot;Blueprint&quot;</span>, {vision = <span class="s">&quot;blueprint&quot;</span>}, {outlines = <span class="n">0.7</span>, outlineColor = {<span class="n">0.9</span>, <span class="n">0.97</span>, <span class="n">1</span>}, outlineThreshold = <span class="n">0.3</span>, vignette = <span class="n">0.4</span>}},
+  {<span class="s">&quot;Matrix&quot;</span>, {vision = <span class="s">&quot;matrix&quot;</span>}, {scanlines = <span class="n">0.4</span>, bloom = <span class="n">0.6</span>, bloomThreshold = <span class="n">0.3</span>}},
+  {<span class="s">&quot;Tiny planet&quot;</span>, {curve = <span class="n">1.6</span>, saturation = <span class="n">1.3</span>}, {vignette = <span class="n">0.4</span>}},
+  {<span class="s">&quot;Kaleidoscope&quot;</span>, {saturation = <span class="n">1.5</span>, hue = <span class="n">40</span>}, {kaleidoscope = <span class="n">8</span>}},
+  {<span class="s">&quot;Melting&quot;</span>, {melt = <span class="n">0.6</span>, wave = <span class="n">0.05</span>, temperature = <span class="n">0.8</span>}, {haze = <span class="n">0.8</span>}},
+}
+<span class="k">local</span> presetNames = {}
+<span class="k">for</span> i, p <span class="k">in</span> ipairs(PRESETS) <span class="k">do</span> presetNames[i] = p[<span class="n">1</span>] <span class="k">end</span>
+<span class="k">local</span> preset = <span class="n">1</span>
+
+<span class="k">local</span> <span class="k">function</span> applyPreset(i)
+  <span class="k">local</span> vhs = S.vhs                    <span class="c">-- the VHS button is its own switch: presets keep it</span>
+  W:reset() S:reset()
+  W:set(PRESETS[i][<span class="n">2</span>]) S:set(PRESETS[i][<span class="n">3</span>])
+  S.vhs = vhs <span class="k">and</span> i ~= <span class="n">1</span>               <span class="c">-- Original: the tape too</span>
+  preset = i
+<span class="k">end</span>
+
+<span class="c">-- ---- widgets bound to a field ----</span>
+<span class="k">local</span> <span class="k">function</span> slider(t, key, label, min, max, fmt)
+  <span class="k">local</span> v, changed = <span class="a">ui</span>.slider(label, t[key], min, max, fmt <span class="k">or</span> <span class="s">&quot;%.2f&quot;</span>)
+  <span class="k">if</span> changed <span class="k">then</span> t[key] = math.max(min, math.min(max, v)) <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">local</span> <span class="k">function</span> color(t, key, label)
+  <span class="k">local</span> c, changed = <span class="a">ui</span>.color(label, t[key])
+  <span class="k">if</span> changed <span class="k">then</span> t[key] = c <span class="k">end</span>
+<span class="k">end</span>
+<span class="k">local</span> <span class="k">function</span> check(t, key, label)
+  <span class="k">local</span> v, changed = <span class="a">ui</span>.checkbox(label, t[key])
+  <span class="k">if</span> changed <span class="k">then</span> t[key] = v <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> VISIONS = {<span class="s">&quot;none&quot;</span>, <span class="s">&quot;night&quot;</span>, <span class="s">&quot;thermal&quot;</span>, <span class="s">&quot;depth&quot;</span>, <span class="s">&quot;rainbow&quot;</span>, <span class="s">&quot;blueprint&quot;</span>, <span class="s">&quot;matrix&quot;</span>}
+<span class="k">local</span> VISION_LABELS = {<span class="s">&quot;None&quot;</span>, <span class="s">&quot;Night vision&quot;</span>, <span class="s">&quot;Thermal&quot;</span>, <span class="s">&quot;Depth&quot;</span>, <span class="s">&quot;Rainbow&quot;</span>, <span class="s">&quot;Blueprint&quot;</span>, <span class="s">&quot;Matrix&quot;</span>}
+
+<span class="k">local</span> <span class="k">function</span> colourTab()
+  slider(W, <span class="s">&quot;exposure&quot;</span>, <span class="s">&quot;Exposure (stops)&quot;</span>, -<span class="n">3</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;brightness&quot;</span>, <span class="s">&quot;Brightness&quot;</span>, -<span class="n">0.5</span>, <span class="n">0.5</span>)
+  slider(W, <span class="s">&quot;contrast&quot;</span>, <span class="s">&quot;Contrast&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;saturation&quot;</span>, <span class="s">&quot;Saturation&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;gamma&quot;</span>, <span class="s">&quot;Gamma&quot;</span>, <span class="n">0.3</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;hue&quot;</span>, <span class="s">&quot;Hue shift&quot;</span>, -<span class="n">180</span>, <span class="n">180</span>, <span class="s">&quot;%.0f deg&quot;</span>)
+  slider(W, <span class="s">&quot;temperature&quot;</span>, <span class="s">&quot;Temperature&quot;</span>, -<span class="n">1</span>, <span class="n">1</span>)
+  slider(W, <span class="s">&quot;tintAmount&quot;</span>, <span class="s">&quot;Tint&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  color(W, <span class="s">&quot;tint&quot;</span>, <span class="s">&quot;Tint colour&quot;</span>)
+  slider(W, <span class="s">&quot;pulse&quot;</span>, <span class="s">&quot;Pulse&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(W, <span class="s">&quot;pulseSpeed&quot;</span>, <span class="s">&quot;Pulse speed&quot;</span>, <span class="n">0.1</span>, <span class="n">8</span>, <span class="s">&quot;%.1f Hz&quot;</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> styleTab()
+  <span class="k">local</span> index = <span class="n">1</span>
+  <span class="k">for</span> i, name <span class="k">in</span> ipairs(VISIONS) <span class="k">do</span> <span class="k">if</span> W.vision == name <span class="k">then</span> index = i <span class="k">end</span> <span class="k">end</span>
+  <span class="k">local</span> chosen, changed = <span class="a">ui</span>.combo(<span class="s">&quot;Vision&quot;</span>, index, VISION_LABELS)
+  <span class="k">if</span> changed <span class="k">then</span> W.vision = VISIONS[chosen] <span class="k">end</span>
+  slider(W, <span class="s">&quot;visionMix&quot;</span>, <span class="s">&quot;Vision mix&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(W, <span class="s">&quot;toon&quot;</span>, <span class="s">&quot;Toon bands&quot;</span>, <span class="n">0</span>, <span class="n">8</span>, <span class="s">&quot;%.0f&quot;</span>)
+  slider(W, <span class="s">&quot;posterize&quot;</span>, <span class="s">&quot;Posterize&quot;</span>, <span class="n">0</span>, <span class="n">32</span>, <span class="s">&quot;%.0f levels&quot;</span>)
+  slider(W, <span class="s">&quot;dither&quot;</span>, <span class="s">&quot;Dither&quot;</span>, <span class="n">0</span>, <span class="n">2</span>)
+  slider(W, <span class="s">&quot;sepia&quot;</span>, <span class="s">&quot;Sepia&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(W, <span class="s">&quot;invert&quot;</span>, <span class="s">&quot;Invert&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  <span class="a">ui</span>.heading(<span class="s">&quot;Fog&quot;</span>)
+  slider(W, <span class="s">&quot;fogAmount&quot;</span>, <span class="s">&quot;Fog&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  color(W, <span class="s">&quot;fog&quot;</span>, <span class="s">&quot;Fog colour&quot;</span>)
+  slider(W, <span class="s">&quot;fogStart&quot;</span>, <span class="s">&quot;Fog start&quot;</span>, <span class="n">0</span>, <span class="n">40000</span>, <span class="s">&quot;%.0f&quot;</span>)
+  slider(W, <span class="s">&quot;fogEnd&quot;</span>, <span class="s">&quot;Fog end&quot;</span>, <span class="n">0</span>, <span class="n">40000</span>, <span class="s">&quot;%.0f&quot;</span>)
+  <span class="a">ui</span>.heading(<span class="s">&quot;Sonar&quot;</span>)
+  slider(W, <span class="s">&quot;sonarStrength&quot;</span>, <span class="s">&quot;Sonar&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  color(W, <span class="s">&quot;sonar&quot;</span>, <span class="s">&quot;Sonar colour&quot;</span>)
+  slider(W, <span class="s">&quot;sonarSpeed&quot;</span>, <span class="s">&quot;Sonar speed&quot;</span>, <span class="n">0</span>, <span class="n">20000</span>, <span class="s">&quot;%.0f&quot;</span>)
+  slider(W, <span class="s">&quot;sonarWidth&quot;</span>, <span class="s">&quot;Sonar width&quot;</span>, <span class="n">20</span>, <span class="n">3000</span>, <span class="s">&quot;%.0f&quot;</span>)
+  slider(W, <span class="s">&quot;depthRange&quot;</span>, <span class="s">&quot;Depth range&quot;</span>, <span class="n">1000</span>, <span class="n">40000</span>, <span class="s">&quot;%.0f&quot;</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> shapeTab()
+  slider(W, <span class="s">&quot;wave&quot;</span>, <span class="s">&quot;Wave&quot;</span>, <span class="n">0</span>, <span class="n">0.5</span>)
+  slider(W, <span class="s">&quot;waveFrequency&quot;</span>, <span class="s">&quot;Wave frequency&quot;</span>, <span class="n">0.5</span>, <span class="n">40</span>)
+  slider(W, <span class="s">&quot;waveSpeed&quot;</span>, <span class="s">&quot;Wave speed&quot;</span>, <span class="n">0</span>, <span class="n">10</span>)
+  slider(W, <span class="s">&quot;curve&quot;</span>, <span class="s">&quot;World curve&quot;</span>, -<span class="n">2</span>, <span class="n">2</span>)
+  slider(W, <span class="s">&quot;wobble&quot;</span>, <span class="s">&quot;Wobble&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;twist&quot;</span>, <span class="s">&quot;Twist&quot;</span>, -<span class="n">3</span>, <span class="n">3</span>)
+  slider(W, <span class="s">&quot;melt&quot;</span>, <span class="s">&quot;Melt&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(W, <span class="s">&quot;stretchX&quot;</span>, <span class="s">&quot;Stretch X&quot;</span>, <span class="n">0.25</span>, <span class="n">2.5</span>)
+  slider(W, <span class="s">&quot;stretchY&quot;</span>, <span class="s">&quot;Stretch Y&quot;</span>, <span class="n">0.25</span>, <span class="n">2.5</span>)
+  slider(W, <span class="s">&quot;shake&quot;</span>, <span class="s">&quot;Shake&quot;</span>, <span class="n">0</span>, <span class="n">2</span>)
+  slider(W, <span class="s">&quot;snap&quot;</span>, <span class="s">&quot;PS1 snap&quot;</span>, <span class="n">0</span>, <span class="n">240</span>, <span class="s">&quot;%.0f&quot;</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> screenTab()
+  slider(S, <span class="s">&quot;pixelate&quot;</span>, <span class="s">&quot;Pixelate&quot;</span>, <span class="n">0</span>, <span class="n">24</span>, <span class="s">&quot;%.0f px&quot;</span>)
+  slider(S, <span class="s">&quot;blur&quot;</span>, <span class="s">&quot;Blur&quot;</span>, <span class="n">0</span>, <span class="n">6</span>, <span class="s">&quot;%.1f px&quot;</span>)
+  slider(S, <span class="s">&quot;sharpen&quot;</span>, <span class="s">&quot;Sharpen&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(S, <span class="s">&quot;chromatic&quot;</span>, <span class="s">&quot;Chromatic&quot;</span>, <span class="n">0</span>, <span class="n">12</span>, <span class="s">&quot;%.1f px&quot;</span>)
+  slider(S, <span class="s">&quot;bloom&quot;</span>, <span class="s">&quot;Bloom&quot;</span>, <span class="n">0</span>, <span class="n">2</span>)
+  slider(S, <span class="s">&quot;bloomThreshold&quot;</span>, <span class="s">&quot;Bloom threshold&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(S, <span class="s">&quot;outlines&quot;</span>, <span class="s">&quot;Outlines&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  color(S, <span class="s">&quot;outlineColor&quot;</span>, <span class="s">&quot;Outline colour&quot;</span>)
+  slider(S, <span class="s">&quot;outlineThreshold&quot;</span>, <span class="s">&quot;Outline threshold&quot;</span>, <span class="n">0.02</span>, <span class="n">1</span>)
+  slider(S, <span class="s">&quot;halftone&quot;</span>, <span class="s">&quot;Halftone&quot;</span>, <span class="n">0</span>, <span class="n">16</span>, <span class="s">&quot;%.0f px&quot;</span>)
+  slider(S, <span class="s">&quot;barrel&quot;</span>, <span class="s">&quot;Barrel / CRT&quot;</span>, -<span class="n">1</span>, <span class="n">1.5</span>)
+  slider(S, <span class="s">&quot;vignette&quot;</span>, <span class="s">&quot;Vignette&quot;</span>, <span class="n">0</span>, <span class="n">1.5</span>)
+  slider(S, <span class="s">&quot;grain&quot;</span>, <span class="s">&quot;Film grain&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(S, <span class="s">&quot;scanlines&quot;</span>, <span class="s">&quot;Scanlines&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(S, <span class="s">&quot;crtMask&quot;</span>, <span class="s">&quot;CRT mask&quot;</span>, <span class="n">0</span>, <span class="n">1</span>)
+  slider(S, <span class="s">&quot;jitter&quot;</span>, <span class="s">&quot;Jitter&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(S, <span class="s">&quot;haze&quot;</span>, <span class="s">&quot;Heat haze&quot;</span>, <span class="n">0</span>, <span class="n">3</span>)
+  slider(S, <span class="s">&quot;ghost&quot;</span>, <span class="s">&quot;Double vision&quot;</span>, <span class="n">0</span>, <span class="n">40</span>, <span class="s">&quot;%.0f px&quot;</span>)
+  slider(S, <span class="s">&quot;zoomBlur&quot;</span>, <span class="s">&quot;Zoom blur&quot;</span>, <span class="n">0</span>, <span class="n">2</span>)
+  slider(S, <span class="s">&quot;kaleidoscope&quot;</span>, <span class="s">&quot;Kaleidoscope&quot;</span>, <span class="n">0</span>, <span class="n">16</span>, <span class="s">&quot;%.0f&quot;</span>)
+  slider(S, <span class="s">&quot;letterbox&quot;</span>, <span class="s">&quot;Letterbox&quot;</span>, <span class="n">0</span>, <span class="n">0.3</span>)
+  check(S, <span class="s">&quot;mirror&quot;</span>, <span class="s">&quot;Mirror&quot;</span>) <span class="a">ui</span>.sameLine() check(S, <span class="s">&quot;flip&quot;</span>, <span class="s">&quot;Upside down&quot;</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> TARGETS = {{<span class="s">&quot;terrain&quot;</span>, <span class="s">&quot;Terrain&quot;</span>}, {<span class="s">&quot;water&quot;</span>, <span class="s">&quot;Water&quot;</span>}, {<span class="s">&quot;models&quot;</span>, <span class="s">&quot;Models (dinosaurs, objects, weapons)&quot;</span>},
+                 {<span class="s">&quot;plants&quot;</span>, <span class="s">&quot;Plants and sprites&quot;</span>}, {<span class="s">&quot;sky&quot;</span>, <span class="s">&quot;Sky&quot;</span>}, {<span class="s">&quot;particles&quot;</span>, <span class="s">&quot;Particles&quot;</span>},
+                 {<span class="s">&quot;shadows&quot;</span>, <span class="s">&quot;Shadows&quot;</span>}, {<span class="s">&quot;interface&quot;</span>, <span class="s">&quot;Interface (menus, HUD, compass)&quot;</span>}}
+<span class="k">local</span> <span class="k">function</span> targetsTab()
+  <span class="a">ui</span>.textDisabled(<span class="s">&quot;The world effects change these shader groups:&quot;</span>)
+  <span class="k">local</span> counts = {}
+  <span class="k">for</span> _, p <span class="k">in</span> ipairs(<span class="a">shader</span>.programs()) <span class="k">do</span> counts[p.target] = (counts[p.target] <span class="k">or</span> <span class="n">0</span>) + <span class="n">1</span> <span class="k">end</span>
+  <span class="k">for</span> _, t <span class="k">in</span> ipairs(TARGETS) <span class="k">do</span> check(T, t[<span class="n">1</span>], string.format(<span class="s">&quot;%s (%d)&quot;</span>, t[<span class="n">2</span>], counts[t[<span class="n">1</span>]] <span class="k">or</span> <span class="n">0</span>)) <span class="k">end</span>
+  <span class="a">ui</span>.separator()
+  <span class="a">ui</span>.textDisabled(#<span class="a">shader</span>.programs() .. <span class="s">&quot; programs, &quot;</span> .. #<span class="a">shader</span>.files() .. <span class="s">&quot; shader files&quot;</span>)
+<span class="k">end</span>
+
+<span class="c">-- ---- the editor: a game shader&#x27;s GLSL, changed while the game runs ----</span>
+<span class="k">local</span> files, fileIndex, text, message, failed = <span class="k">nil</span>, <span class="n">1</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">false</span>
+<span class="k">local</span> <span class="k">function</span> editorTab()
+  files = files <span class="k">or</span> <span class="a">shader</span>.files()
+  <span class="k">if</span> #files == <span class="n">0</span> <span class="k">then</span> <span class="a">ui</span>.textDisabled(<span class="s">&quot;No shaders loaded yet.&quot;</span>) <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> i, changed = <span class="a">ui</span>.combo(<span class="s">&quot;File&quot;</span>, fileIndex, files)
+  <span class="k">if</span> changed <span class="k">or</span> <span class="k">not</span> text <span class="k">then</span> fileIndex, text, message = i, <span class="a">shader</span>.source(files[i]), <span class="k">nil</span> <span class="k">end</span>
+  text = <span class="a">ui</span>.inputMultiline(<span class="s">&quot;##glsl&quot;</span>, text, -<span class="n">1</span>, <span class="n">320</span>)
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Compile&quot;</span>) <span class="k">then</span>
+    <span class="k">local</span> ok, err = <span class="a">shader</span>.setSource(files[fileIndex], text)
+    failed, message = <span class="k">not</span> ok, ok <span class="k">and</span> <span class="s">&quot;Compiled: the game draws with it now.&quot;</span> <span class="k">or</span> err
+  <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Revert to the game&#x27;s&quot;</span>) <span class="k">then</span>
+    <span class="a">shader</span>.revert(files[fileIndex])
+    text, failed, message = <span class="a">shader</span>.source(files[fileIndex]), <span class="k">false</span>, <span class="s">&quot;The game&#x27;s own shader again.&quot;</span>
+  <span class="k">end</span>
+  <span class="k">if</span> message <span class="k">then</span>
+    <span class="a">ui</span>.textColored(failed <span class="k">and</span> <span class="s">&quot;#ff7070&quot;</span> <span class="k">or</span> <span class="s">&quot;#80ff80&quot;</span>, failed <span class="k">and</span> (<span class="s">&quot;Refused, the game keeps the last good one:\n&quot;</span> .. message) <span class="k">or</span> message)
+  <span class="k">else</span>
+    <span class="a">ui</span>.textWrapped(<span class="s">&quot;Change the GLSL and press Compile. A shader that does not compile is refused with the error.&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ---- the window ----</span>
+<span class="k">local</span> <span class="k">function</span> lab()
+  <span class="k">local</span> chosen, changed = <span class="a">ui</span>.combo(<span class="s">&quot;Preset&quot;</span>, preset, presetNames)
+  <span class="k">if</span> changed <span class="k">then</span> applyPreset(chosen) <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.smallButton(<span class="s">&quot;Reset&quot;</span>) <span class="k">then</span> applyPreset(<span class="n">1</span>) <span class="k">end</span>
+  <span class="k">if</span> <span class="a">ui</span>.button(S.vhs <span class="k">and</span> <span class="s">&quot;VHS  ON&quot;</span> <span class="k">or</span> <span class="s">&quot;VHS&quot;</span>) <span class="k">then</span> S.vhs = <span class="k">not</span> S.vhs <span class="k">end</span>
+  <span class="k">if</span> <span class="a">ui</span>.hovered() <span class="k">then</span> <span class="a">ui</span>.tooltip(<span class="s">&quot;An old tape: wobble, smeared colour, tracking noise, PLAY and the date&quot;</span>) <span class="k">end</span>
+  <span class="a">ui</span>.tabs(<span class="s">&quot;lab&quot;</span>, <span class="k">function</span>()
+    <span class="a">ui</span>.tab(<span class="s">&quot;Colour&quot;</span>, colourTab)
+    <span class="a">ui</span>.tab(<span class="s">&quot;Style&quot;</span>, styleTab)
+    <span class="a">ui</span>.tab(<span class="s">&quot;Shape&quot;</span>, shapeTab)
+    <span class="a">ui</span>.tab(<span class="s">&quot;Screen&quot;</span>, screenTab)
+    <span class="a">ui</span>.tab(<span class="s">&quot;Targets&quot;</span>, targetsTab)
+    <span class="a">ui</span>.tab(<span class="s">&quot;Editor&quot;</span>, editorTab)
+  <span class="k">end</span>)
+<span class="k">end</span>
+
+<span class="k">local</span> open = <span class="k">false</span>
+<span class="k">local</span> <span class="k">function</span> toggle()
+  open = <span class="k">not</span> open
+  <span class="a">ui</span>.cursor(open)
+<span class="k">end</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;F8&quot;</span>, toggle, {<span class="a">touch</span> = {label = <span class="s">&quot;LAB&quot;</span>}})
+<span class="a">ui</span>.panel(<span class="s">&quot;Shader Lab&quot;</span>, lab)
+
+<span class="c">-- the camcorder text of an old tape</span>
+<span class="k">local</span> MONTHS = {<span class="s">&quot;JAN.&quot;</span>, <span class="s">&quot;FEB.&quot;</span>, <span class="s">&quot;MAR.&quot;</span>, <span class="s">&quot;APR.&quot;</span>, <span class="s">&quot;MAY&quot;</span>, <span class="s">&quot;JUN.&quot;</span>, <span class="s">&quot;JUL.&quot;</span>, <span class="s">&quot;AUG.&quot;</span>, <span class="s">&quot;SEP.&quot;</span>, <span class="s">&quot;OCT.&quot;</span>, <span class="s">&quot;NOV.&quot;</span>, <span class="s">&quot;DEC.&quot;</span>}
+<span class="k">local</span> <span class="k">function</span> camcorder(e)
+  <span class="k">local</span> size = e.height / <span class="n">15</span>
+  <span class="k">local</span> x, y = e.height * <span class="n">0.06</span>, e.height * <span class="n">0.06</span>
+  <span class="a">draw</span>.text(x, y, <span class="s">&quot;PLAY&quot;</span>, <span class="s">&quot;#f0f0ea&quot;</span>, size)
+  <span class="k">local</span> w = <span class="a">draw</span>.textSize(<span class="s">&quot;PLAY &quot;</span>, size)
+  <span class="k">local</span> h = size * <span class="n">0.62</span>
+  <span class="a">draw</span>.fillTriangle(x + w, y + size * <span class="n">0.18</span>, x + w, y + size * <span class="n">0.18</span> + h, x + w + h * <span class="n">0.9</span>, y + size * <span class="n">0.18</span> + h / <span class="n">2</span>, <span class="s">&quot;#f0f0ea&quot;</span>)
+  <span class="a">draw</span>.text(x, y + size * <span class="n">1.1</span>, <span class="s">&quot;SP&quot;</span>, <span class="s">&quot;#f0f0ea&quot;</span>, size)
+  <span class="k">local</span> t = os.date(<span class="s">&quot;*t&quot;</span>)
+  <span class="k">local</span> hour = (t.hour + <span class="n">11</span>) % <span class="n">12</span> + <span class="n">1</span>
+  <span class="a">draw</span>.text(x, e.height - y - size * <span class="n">2.1</span>, string.format(<span class="s">&quot;%s %2d:%02d&quot;</span>, t.hour &lt; <span class="n">12</span> <span class="k">and</span> <span class="s">&quot;AM&quot;</span> <span class="k">or</span> <span class="s">&quot;PM&quot;</span>, hour, t.min), <span class="s">&quot;#f0f0ea&quot;</span>, size)
+  <span class="a">draw</span>.text(x, e.height - y - size * <span class="n">1.05</span>, string.format(<span class="s">&quot;%s %2d %d&quot;</span>, MONTHS[t.month], t.day, t.year), <span class="s">&quot;#f0f0ea&quot;</span>, size)
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> S.vhs <span class="k">then</span> camcorder(e) <span class="k">end</span>
+  <span class="k">if</span> open <span class="k">then</span>
+    open = <span class="a">ui</span>.window(<span class="s">&quot;Shader Lab&quot;</span>, lab, {x = e.width - <span class="n">400</span>, y = <span class="n">20</span>, w = <span class="n">380</span>, h = <span class="n">600</span>, closable = <span class="k">true</span>})
+    <span class="k">if</span> <span class="k">not</span> open <span class="k">then</span> <span class="a">ui</span>.cursor(<span class="k">false</span>) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- other mods (and the tests) can use the lab: mods.get(&quot;shader_lab&quot;).preset(&quot;CRT arcade&quot;)</span>
+<span class="a">mod</span>.exports = {
+  presets = presetNames,
+  preset = <span class="k">function</span>(name)
+    <span class="k">for</span> i, n <span class="k">in</span> ipairs(presetNames) <span class="k">do</span> <span class="k">if</span> n == name <span class="k">then</span> applyPreset(i) <span class="k">return</span> <span class="k">true</span> <span class="k">end</span> <span class="k">end</span>
+    <span class="k">return</span> <span class="k">false</span>
+  <span class="k">end</span>,
+  open = <span class="k">function</span>(<span class="a">on</span>) <span class="k">if</span> <span class="a">on</span> ~= open <span class="k">then</span> toggle() <span class="k">end</span> <span class="k">end</span>,
+}
+</code></pre>
 <h2 id="hunting-lodge">Hunting Lodge</h2>
 <p>Ice Age only. Its content pack adds the Dire Wolf (the wolf's own model and AI, bigger, with its own card, price and a
 reddish menu cell) and a fur cloak to the hunt menu's equipment; the script puts a LODGE button in the main menu that
@@ -1672,7 +1926,7 @@ the <code>unload</code> handler gives the creatures it resized their size and AI
 <span class="k">end</span>
 
 <span class="k">local</span> <span class="k">function</span> drawWorld()
-  <span class="k">local</span> w = <span class="a">world</span>.weather
+  <span class="k">local</span> w = <span class="a">world</span>.<span class="a">weather</span>
   <span class="a">ui</span>.text(<span class="s">&quot;Time of day: &quot;</span> .. tostring(<span class="a">world</span>.time()))
   <span class="k">local</span> v = slider(<span class="s">&quot;Fog start&quot;</span>, w.fogStart, <span class="n">0</span>, <span class="n">20000</span>, <span class="s">&quot;%.0f&quot;</span>)
   <span class="k">if</span> v <span class="k">then</span> w.fogStart = v <span class="k">end</span>

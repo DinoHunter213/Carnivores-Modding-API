@@ -20,7 +20,10 @@ value of the game's objects (creatures, species, weapons, the hunter, the weathe
 Creatures' minds are open too: [Creature behaviour and AI](behaviour.md) shows the events around every creature and the
 hunter, the game's own creature functions, brains that replace a species' AI and Ice Age's AI toolkit for both games.
 [Zones, populations, herds and packs](world.md) decide where and when animals live and let them move, flee and hunt in
-groups, and [Menus and pages](menus.md) adds buttons and whole screens in the game's own style.
+groups, and [Menus and pages](menus.md) adds buttons and whole screens in the game's own style. The picture is open as
+well: [Shaders](shaders.md) colours, styles and bends the world, adds screen effects and your own post shaders, and
+replaces the game's shaders while it runs, and [Weather](weather.md) brings rain, thunderstorms, snow and fog, fading in
+and out over the map's own weather.
 
 
 This is the Markdown edition of the documentation; the same, with search, is on the website.
@@ -35,8 +38,10 @@ This is the Markdown edition of the documentation; the same, with search, is on 
 - [Content packs: species, weapons, maps, prices](content.md)
 - [Menus and pages in the game's style](menus.md)
 - [Game data: every field from Lua](data.md)
+- [Shaders: the picture from Lua](shaders.md)
 - [Multiplayer and networking](network.md)
 - [Zones, populations, herds and packs](world.md)
+- [Weather: rain, storms, snow and fog](weather.md)
 - [Data file formats](formats.md)
 - [The game's files](files.md)
 - [Troubleshooting](troubleshooting.md)
@@ -72,6 +77,8 @@ This is the Markdown edition of the documentation; the same, with search, is on 
 - [zone](api/zone.md): Named parts of the map: circles, boxes, polygons, terrain regions; enter / leave events (since API 3).
 - [group](api/group.md): Herds and packs: groups that follow a leader, share alerts, flee and hunt together (since API 3).
 - [population](api/population.md): Where and when species live: counts, places, herds and packs, respawns (since API 3).
+- [shader](api/shader.md): The game's shaders: world and screen effects, your own post shaders, live GLSL.
+- [weather](api/weather.md): Rain, thunderstorms, snow, fog and the cloud cover, with presets that fade the map's weather in and out (since API 4).
 - [Types](types.md): Creature, Color, Species, Filter
 
 **Editor support:** [carnivores.d.lua](carnivores.d.lua) gives VS Code (with the *Lua* extension) autocompletion and these docs while you type.

@@ -29,7 +29,7 @@ Every installed mod made for this game (the mods folder is shared; another game'
 
 | Returns | |
 |---|---|
-| `table` | a list of {id, name, version, author, description, games, enabled, scripted, loaded, files}; games (since API 2): the mod.json "games" list |
+| `table` | a list of {id, name, version, author, description, games, enabled, scripted, loaded, files, problems}; games (since API 2): the mod.json "games" list; problems (API 3): what keeps the mod from working, as its files show (the Mods screen's warnings) |
 
 ### `mods.has(id)` &rarr; `boolean`
 
