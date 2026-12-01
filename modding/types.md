@@ -128,7 +128,7 @@ The loaded map's weather (`world.weather`, since API 3). Writes are journaled fo
 | `shadowColor` | Color | read / write | shadow light; the same |
 | `skyPlaneColor` | Color | read / write | the sky plane's colour and opacity (maps with a sky sphere); reads {r, g, b, a} |
 | `cloudsSpeed` | number | read / write | clouds speed factor |
-| `snow` | number | read / write | Ice Age: snow, 0-1 (the map's snow_density); nil in Dinosaur Hunter |
+| `snow` | number | read / write | snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it) |
 | `viewDistance` | number | read / write | how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads |
 | `time` | string | read | "dawn", "day" or "night" (chosen when the map loads: world.nextTime) |
 | `fogCount` | integer | read | the map's fog volumes |
@@ -208,3 +208,127 @@ A handle to one zone: see **zone** for its fields and methods (`z.name`, `z:cont
 ## Group
 
 A handle to one herd, pack or group: see **group** for its fields and methods (`g.leader`, `g:add(c)` ...).
+
+## ShaderWorld
+
+The world effects (`shader.world`, since API 4): values the code inside every game shader uses. Set a field to change the picture at once; a value out of its range, an unknown name or a wrong type raises an error and changes nothing. Defaults in brackets: with all of them the picture is the game's own.
+
+| Field | Type | Range | |
+|---|---|---|---|
+| `exposure` | number | -5 to 5 (0) | brightness in stops: +1 doubles the light |
+| `brightness` | number | -1 to 1 (0) | added to every colour (the game's colours are dark: small steps) |
+| `contrast` | number | 0 to 4 (1) | around mid grey |
+| `saturation` | number | 0 to 4 (1) | 0 = grey |
+| `gamma` | number | 0.05 to 5 (1) | above 1 brightens the dark parts |
+| `hue` | number | -360 to 360 (0) | hue shift in degrees |
+| `temperature` | number | -1 to 1 (0) | cold (blue) to warm (orange) |
+| `tint` | Color | (orange) | the tint's colour |
+| `tintAmount` | number | 0 to 1 (0) | how much of the tint |
+| `pulse` | number | 0 to 1 (0) | the light pulses by this much |
+| `pulseSpeed` | number | 0 to 20 (1) | pulses per second |
+| `vision` | string | "none" | a vision mode: "none", "night", "thermal", "depth", "rainbow", "blueprint", "matrix" |
+| `visionMix` | number | 0 to 1 (1) | how much of the vision mode |
+| `toon` | number | 0 to 16 (0) | toon shading: this many light bands (0 = off) |
+| `posterize` | number | 0 to 64 (0) | colour levels per channel (0 = off) |
+| `dither` | number | 0 to 4 (0) | ordered dithering of the posterized levels |
+| `sepia` | number | 0 to 1 (0) | old photo |
+| `invert` | number | 0 to 1 (0) | negative |
+| `fog` | Color | (light grey) | the colour of the API's fog (on top of the game's own fog) |
+| `fogAmount` | number | 0 to 1 (0) | how thick at fogEnd |
+| `fogStart` | number | 0 to 100000 (3000) | where it starts, in game units from the camera (128 = 1 m) |
+| `fogEnd` | number | 0 to 100000 (18000) | where it is thickest |
+| `sonar` | Color | (green) | the sonar ring's colour |
+| `sonarStrength` | number | 0 to 5 (0) | a bright ring that runs out from the camera over the world |
+| `sonarSpeed` | number | 0 to 50000 (5000) | units per second |
+| `sonarWidth` | number | 1 to 10000 (400) | the ring's width in units |
+| `depthRange` | number | 100 to 100000 (20000) | the distance the depth vision and the sonar span |
+| `wave` | number | 0 to 1 (0) | the world waves up and down |
+| `waveFrequency` | number | 0 to 100 (8) | waves across the screen |
+| `waveSpeed` | number | 0 to 50 (2) | how fast they move |
+| `curve` | number | -5 to 5 (0) | the world curves away (a tiny planet; negative: up like a bowl) |
+| `wobble` | number | 0 to 5 (0) | the view rocks from side to side |
+| `twist` | number | -5 to 5 (0) | the view turns more with distance |
+| `melt` | number | 0 to 2 (0) | things drip down |
+| `stretchX` | number | 0.1 to 5 (1) | wider or narrower |
+| `stretchY` | number | 0.1 to 5 (1) | taller or flatter |
+| `shake` | number | 0 to 5 (0) | the picture shakes |
+| `snap` | number | 0 to 1000 (0) | PS1 style vertex snapping: the grid (80 = strong, 0 = off) |
+
+| Method | Returns | |
+|---|---|---|
+| `t:get()` | table | A plain table of the values. |
+| `t:set(values)` |  | Several fields at once (each checked). |
+| `t:reset()` |  | Every field back to its default. |
+
+## ShaderScreen
+
+The screen effects (`shader.screen`, since API 4), drawn over the finished picture in this order: mirror, flip, kaleidoscope, barrel, haze, jitter, VHS, pixelate, halftone, chromatic, blur, zoom blur, ghost, sharpen, bloom, outlines, scanlines, CRT mask, grain, vignette, letterbox.
+
+| Field | Type | Range | |
+|---|---|---|---|
+| `pixelate` | number | 0 to 64 (0) | pixel size in screen pixels (2 or more) |
+| `blur` | number | 0 to 16 (0) | blur radius in pixels |
+| `sharpen` | number | 0 to 5 (0) |  |
+| `chromatic` | number | 0 to 32 (0) | colour fringes towards the edges, in pixels |
+| `bloom` | number | 0 to 4 (0) | glow around bright parts |
+| `bloomThreshold` | number | 0 to 1 (0.65) | what counts as bright |
+| `outlines` | number | 0 to 1 (0) | edges drawn as lines |
+| `outlineThreshold` | number | 0 to 2 (0.25) | how strong an edge must be |
+| `outlineColor` | Color | (black) | the lines' colour |
+| `halftone` | number | 0 to 64 (0) | newspaper dots of this size in pixels (2 or more) |
+| `barrel` | number | -2 to 3 (0) | a curved CRT screen (positive) or a fisheye (negative) |
+| `vignette` | number | 0 to 2 (0) | darker corners |
+| `grain` | number | 0 to 2 (0) | film grain |
+| `scanlines` | number | 0 to 1 (0) | dark lines across |
+| `crtMask` | number | 0 to 1 (0) | the red, green and blue stripes of a CRT |
+| `jitter` | number | 0 to 5 (0) | lines shifted sideways |
+| `haze` | number | 0 to 5 (0) | heat haze |
+| `ghost` | number | 0 to 100 (0) | double vision: the second picture's offset in pixels |
+| `zoomBlur` | number | 0 to 4 (0) | blur out from the middle |
+| `kaleidoscope` | number | 0 to 32 (0) | mirrored segments (2 or more) |
+| `letterbox` | number | 0 to 0.45 (0) | black bars top and bottom (part of the height) |
+| `mirror` | boolean | (false) | the left half mirrored to the right |
+| `flip` | boolean | (false) | upside down |
+| `vhs` | boolean | (false) | an old tape: wobble, smeared colour, a tracking band, noise, dropouts |
+
+| Method | Returns | |
+|---|---|---|
+| `t:get()` | table | A plain table of the values. |
+| `t:set(values)` |  | Several fields at once (each checked). |
+| `t:reset()` |  | Every field back to its default. |
+
+## ShaderTargets
+
+Which groups of the game's shaders the world effects change (`shader.targets`, since API 4).
+
+| Field | Type | Range | |
+|---|---|---|---|
+| `terrain` | boolean | (true) | the ground |
+| `water` | boolean | (true) |  |
+| `models` | boolean | (true) | dinosaurs, animals, objects, the hunter's weapon |
+| `plants` | boolean | (true) | grass, bushes and the other sprites |
+| `sky` | boolean | (true) |  |
+| `particles` | boolean | (true) | blood, splashes, snow |
+| `shadows` | boolean | (false) | shadows multiply what is under them: graded twice they get much darker |
+| `interface` | boolean | (false) | the menus, the HUD and the compass |
+
+| Method | Returns | |
+|---|---|---|
+| `t:get()` | table | A plain table of the values. |
+| `t:set(values)` |  | Several fields at once (each checked). |
+| `t:reset()` |  | Every field back to its default. |
+
+## PostShader
+
+A post shader of your mod (`shader.post`, since API 4).
+
+| Field | Type | Access | |
+|---|---|---|---|
+| `enabled` | boolean | read / write | drawn (true when made) |
+| `id` | integer | read | its number |
+| `alive` | boolean | read | not removed |
+
+| Method | Returns | |
+|---|---|---|
+| `fx:set(uniform, ...)` |  | Sets a uniform (float, vec2, vec3 or vec4 by the count); it keeps its value until set again. |
+| `fx:remove()` | boolean | Removes the post shader. |

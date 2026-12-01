@@ -13,7 +13,7 @@
 ![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-c08a1e)
 ![Dinosaur Hunter HD + Ice Age](https://img.shields.io/badge/games-Dinosaur%20Hunter%20HD%20%2B%20Ice%20Age-2f7f8f)
 ![Lua 5.4 mods](https://img.shields.io/badge/mods-Lua%205.4-4a4aa8)
-![Version](https://img.shields.io/badge/version-2.2.0-a33a2a)
+![Version](https://img.shields.io/badge/version-2.3.0-a33a2a)
 ![Docs and examples: MIT](https://img.shields.io/badge/docs%20%26%20examples-MIT-555)
 
 </div>
@@ -47,6 +47,7 @@ reaches from replacing a texture to writing whole new game modes in Lua.
 | 📦 **Content packs** | New animals, weapons, maps and equipment in both games' hunt menus, every price and hunt rule, and where animals live — in herds or packs — in plain JSON. |
 | 📜 **Lua scripting** | Every value of the creatures, weapons, the hunter, the weather and the hunt; events for everything; your own HUDs, windows and pages in the game's style; sounds, saves and settings, with a live console and hot reload. One mod can run in both games. |
 | 🧠 **Custom AI** | Give any creature a new brain in Lua, built from the game's own movement, senses and attacks — or another species' AI. Zones, territories, herds that flee together and packs that hunt together. |
+| 🎨 **Shaders and weather** | Colour grades, night vision and thermal, toon shading, CRT and VHS screens, your own post shaders and the game's GLSL edited live; rain, thunderstorms, snow and fog that fade in and out during a hunt. |
 | 🌐 **Multiplayer mods** | Host or join a hunt: script mods get networking, and creatures and players are kept in sync. |
 
 ## Screenshots
@@ -73,7 +74,7 @@ reaches from replacing a texture to writing whole new game modes in Lua.
 ## Play
 
 1. **Download** the archive for your system from the [latest release](https://github.com/DinoHunter213/Carnivores-PC/releases/latest):
-   `carnivores-pc-2.2.0-windows-x64.zip` or `carnivores-pc-2.2.0-linux-x64.tar.gz`.
+   `carnivores-pc-2.3.0-windows-x64.zip` or `carnivores-pc-2.3.0-linux-x64.tar.gz`.
 2. **Unpack** it anywhere and start `carnivores.exe` (Windows) or `./carnivores` (Linux).
 3. **Drop the 2.0.1 APK** of Carnivores: Dinosaur Hunter HD or of Carnivores: Ice Age onto the setup window (an
    `.apk`, or a `.xapk` / `.apks` bundle). Drop both at once to install both. The port checks each file by what is

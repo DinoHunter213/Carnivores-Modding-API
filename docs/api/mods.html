@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -80,7 +84,7 @@
 <h3><a class="hash" href="#mods.list">#</a> <code><span class="fn">mods.list</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
 <div class="desc"><p>Every installed mod made for this game (the mods folder is shared; another game's mods are not listed).</p></div>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">table</td><td>a list of {id, name, version, author, description, games, enabled, scripted, loaded, files}; games (since API 2): the mod.json "games" list</td></tr>
+<tr><td class="type">table</td><td>a list of {id, name, version, author, description, games, enabled, scripted, loaded, files, problems}; games (since API 2): the mod.json "games" list; problems (API 3): what keeps the mod from working, as its files show (the Mods screen's warnings)</td></tr>
 </table>
 </section>
 <section class="entry" id="mods.has">

@@ -15,8 +15,10 @@
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="../guides/formats.html">Data file formats</a></li>
 <li><a href="../guides/files.html">The game&#x27;s files</a></li>
 <li><a href="../guides/troubleshooting.html" class="current">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="../api/zone.html">zone</a></li>
 <li><a href="../api/group.html">group</a></li>
 <li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
 <li><a href="../types.html">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -65,6 +69,8 @@
 </ul>
 <h2 id="my-script-mod-does-nothing">My script mod does nothing</h2>
 <ul>
+<li>Is its name orange in the Mods screen? Select it: the screen says what is wrong (a <code>main.lua</code> saved as
+  <code>main.lua.txt</code>, a broken <code>mod.json</code>, the mod's folder one level too deep ...).</li>
 <li>Open the console (<strong>`</strong>): errors are red, with the file and line.</li>
 <li><strong>F1 → Scripts</strong> shows <em>failed</em> with the error when <code>main.lua</code> could not run at all.</li>
 <li>Is the file called <code>main.lua</code> (or named in <code>mod.json</code> as <code>"main"</code>)? Is the mod ticked in the Mods screen?</li>

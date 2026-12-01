@@ -1,6 +1,6 @@
 # Example mods
 
-Sixteen complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part of
+Eighteen complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part of
 the modding API. Every one is tested in the game, and all but the Hunting Lodge (Ice Age only) run in both games.
 
 **To try one:** copy its folder from [`mods/`](mods) into the game's `mods` folder (on Android: **MODS** → **Installed**
@@ -43,6 +43,17 @@ wounded and enraged: then it grows, speeds up, roars and calls helpers. The fog 
 Herds that graze near water and flee together, and packs with a territory that hunt as a group, surround their prey
 and take turns attacking. Ice Age: mammoth herds in a wedge and a wolf pack. **Shows:** `populations.json`, herds and
 packs (`group.*`), zones.
+
+## World
+
+### [Storm Chaser](mods/storm-chaser)
+
+<img src="screenshots/storm-chaser.jpg" alt="Lightning striking behind the trees in a rainstorm" width="640">
+
+The hunt's weather changes by itself: clouds gather, a thunderstorm with rain and lightning rolls in over a minute and
+clears again, then fog (Ice Age: snow and a blizzard). **Keys:** F3 switches the weather (WEATHER), F4 calls lightning
+ahead (STRIKE), F5 stops and restarts the changes (AUTO). **Shows:** `weather.set` with fades, `weather.strike`, the
+`lightning` event (API 4).
 
 ## Game modes
 
@@ -100,6 +111,15 @@ starter example: short and easy to change. **Shows:** the `draw` event, `world.c
 
 Hides, moves and scales the game's own HUD, adds a HIDE HUD cell to the in-hunt menu and draws the ammunition in the
 game's font. **Keys:** H (HUD), Esc. **Shows:** `hud.*`, `menu.button`, the `gui` event.
+
+### [Shader Lab](mods/shader_lab)
+
+<img src="screenshots/shader_lab.jpg" alt="A thermal view of the forest with the Shader Lab window open" width="640">
+
+Every shader effect in one window: 20 presets (night vision, thermal, film noir, PS1, comic book, CRT arcade,
+tiny planet ...), a VHS button with the camcorder text, every value as a slider, and an editor that changes the
+game's GLSL while it runs. **Keys:** F8 (LAB). **Shows:** `shader.world`, `shader.screen`, `shader.targets`,
+`shader.setSource`, a window with tabs, sliders, colour pickers and a text editor (API 4).
 
 ## Content packs
 

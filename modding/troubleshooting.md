@@ -11,6 +11,8 @@
 
 ## My script mod does nothing
 
+- Is its name orange in the Mods screen? Select it: the screen says what is wrong (a `main.lua` saved as
+  `main.lua.txt`, a broken `mod.json`, the mod's folder one level too deep ...).
 - Open the console (**`**): errors are red, with the file and line.
 - **F1 → Scripts** shows *failed* with the error when `main.lua` could not run at all.
 - Is the file called `main.lua` (or named in `mod.json` as `"main"`)? Is the mod ticked in the Mods screen?

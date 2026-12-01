@@ -260,6 +260,7 @@ end
 | 1 | 2.0.1 | the first API |
 | 2 | 2.1.0 | `game.id()`, the `games` field of `mods.list()` entries |
 | 3 | 2.2.0 (PC and the Android edition) | every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer ([Game data](data.md)); creature behaviour: brains, the game's creature functions, `ai.*`, the behaviour events ([Creature behaviour](behaviour.md)); zones, populations, herds and packs (`zone.*`, `population.*`, `group.*`, [World](world.md)); `menu.*`, `draw.sprite`, the `gui` event and the menu events ([Menus and pages](menus.md)); equipment and Ice Age hunt-menu entries in content packs, per-game content folders ([Content packs](content.md)); `touch.*` (on-screen buttons on a phone), `keys.bind`'s options table (`touch`, `priority`) |
+| 4 | 2.3.0 | the picture: `shader.world`, `shader.screen`, `shader.targets`, `shader.post`, `shader.setSource` ([Shaders](shaders.md)); weather: `weather.*` (rain, thunderstorms, snow, cover, presets that fade), the `lightning` event, `world.weather.snow` in Dinosaur Hunter ([Weather](weather.md)) |
 
 ## Reloading
 

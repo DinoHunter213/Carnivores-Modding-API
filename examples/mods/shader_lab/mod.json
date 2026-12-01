@@ -1,0 +1,8 @@
+{
+  "name": "Shader Lab",
+  "version": "1.0",
+  "author": "Carnivores PC",
+  "description": "Every shader effect of the shader API in one window (F8, LAB on a phone): 20 presets, a VHS button with the camcorder text, every world and screen value as a slider, the shader groups, and an editor that changes the game's GLSL while it runs.",
+  "games": ["dinohunter", "iceage"],
+  "api": 4
+}

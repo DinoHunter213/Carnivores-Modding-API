@@ -19,7 +19,17 @@ mods/
 ```
 
 A zip is unpacked by the game into `mods/.unpacked/` (again whenever the zip is newer). Its id is the zip's file name,
-`RaptorPack.zip`. Inside the zip, files may sit at the top or in folders; both work.
+`RaptorPack.zip`. Inside the zip, `mod.json` and `main.lua` sit at the top, or in the one folder that holds the whole
+mod (a zip made from the mod's folder): the game then reads the mod from that folder. A folder that holds nothing but
+the mod's own folder (`mods/hello/hello/mod.json`) is read the same way. The game files a mod replaces may sit in any
+folder inside it.
+
+To delete a mod, select it in the Mods screen and press **Remove...**: its folder (or zip) goes, its saved data and
+settings stay. A mod that came from the phone's *Use a folder* folder is deleted there instead.
+
+When something keeps a mod from working, the Mods screen shows its name in orange; select it to read why (a `main.lua`
+saved as `main.lua.txt`, a `mod.json` that is not valid JSON, the mod's folder buried deeper inside, a mod with nothing
+but `mod.json`). The log says the same in lines starting `mods: <id>:`.
 
 ### On an Android phone
 
@@ -31,8 +41,9 @@ managers cannot open on Android 11 and later (a computer over USB can). Three wa
   *Carnivores (Modded)*; the MODS screen opens and imports it.
 - **Use a folder...** (for modders), in the same tab: pick a folder of your phone, e.g. `Download/mods`. Its mods
   (sub-folders and zips) are copied into the app's mods folder at every start and on *Reload scripts*: new and changed
-  files are copied, files you deleted there are deleted from the copy. Edit a mod's Lua in any editor app, then tap
-  *Reload scripts*. *Stop using this folder* keeps the copies as they are.
+  files are copied, files you deleted there are deleted from the copy. Keep the mods in that folder: a mod you delete
+  there is deleted from the game too. Edit a mod's Lua in any editor app, then tap *Reload scripts*. *Stop using this
+  folder* keeps the copies as they are.
 
 An imported zip must be a mod: `mod.json` at its top (the zip is used as it is), or inside the one folder that holds
 the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an

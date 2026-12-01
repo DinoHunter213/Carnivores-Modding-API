@@ -15,8 +15,10 @@
 <li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="guides/shaders.html">Shaders: the picture from Lua</a></li>
 <li><a href="guides/network.html">Multiplayer and networking</a></li>
 <li><a href="guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="guides/weather.html">Weather: rain, storms, snow and fog</a></li>
 <li><a href="guides/formats.html">Data file formats</a></li>
 <li><a href="guides/files.html">The game&#x27;s files</a></li>
 <li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
@@ -50,6 +52,8 @@
 <li><a href="api/zone.html">zone</a></li>
 <li><a href="api/group.html">group</a></li>
 <li><a href="api/population.html">population</a></li>
+<li><a href="api/shader.html">shader</a></li>
+<li><a href="api/weather.html">weather</a></li>
 <li><a href="types.html" class="current">Types (Creature, Color ...)</a></li>
 </ul><h4>Downloads</h4><ul>
 <li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
@@ -583,7 +587,7 @@
 <td><code>snow</code></td>
 <td>number</td>
 <td>read / write</td>
-<td>Ice Age: snow, 0-1 (the map's snow_density); nil in Dinosaur Hunter</td>
+<td>snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it)</td>
 </tr>
 <tr>
 <td><code>viewDistance</code></td>
@@ -902,7 +906,596 @@
 </tbody>
 </table></section>
 <section class="entry" id="Zone"><h3><a class="hash" href="#Zone">#</a> Zone</h3><p>A handle to one zone: see <strong>zone</strong> for its fields and methods (<code>z.name</code>, <code>z:contains(x, z)</code> ...).</p></section>
-<section class="entry" id="Group"><h3><a class="hash" href="#Group">#</a> Group</h3><p>A handle to one herd, pack or group: see <strong>group</strong> for its fields and methods (<code>g.leader</code>, <code>g:add(c)</code> ...).</p></section></article>
+<section class="entry" id="Group"><h3><a class="hash" href="#Group">#</a> Group</h3><p>A handle to one herd, pack or group: see <strong>group</strong> for its fields and methods (<code>g.leader</code>, <code>g:add(c)</code> ...).</p></section>
+<section class="entry" id="ShaderWorld"><h3><a class="hash" href="#ShaderWorld">#</a> ShaderWorld</h3><p>The world effects (<code>shader.world</code>, since API 4): values the code inside every game shader uses. Set a field to change the picture at once; a value out of its range, an unknown name or a wrong type raises an error and changes nothing. Defaults in brackets: with all of them the picture is the game's own.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exposure</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>brightness in stops: +1 doubles the light</td>
+</tr>
+<tr>
+<td><code>brightness</code></td>
+<td>number</td>
+<td>-1 to 1 (0)</td>
+<td>added to every colour (the game's colours are dark: small steps)</td>
+</tr>
+<tr>
+<td><code>contrast</code></td>
+<td>number</td>
+<td>0 to 4 (1)</td>
+<td>around mid grey</td>
+</tr>
+<tr>
+<td><code>saturation</code></td>
+<td>number</td>
+<td>0 to 4 (1)</td>
+<td>0 = grey</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>number</td>
+<td>0.05 to 5 (1)</td>
+<td>above 1 brightens the dark parts</td>
+</tr>
+<tr>
+<td><code>hue</code></td>
+<td>number</td>
+<td>-360 to 360 (0)</td>
+<td>hue shift in degrees</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>number</td>
+<td>-1 to 1 (0)</td>
+<td>cold (blue) to warm (orange)</td>
+</tr>
+<tr>
+<td><code>tint</code></td>
+<td>Color</td>
+<td>(orange)</td>
+<td>the tint's colour</td>
+</tr>
+<tr>
+<td><code>tintAmount</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>how much of the tint</td>
+</tr>
+<tr>
+<td><code>pulse</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the light pulses by this much</td>
+</tr>
+<tr>
+<td><code>pulseSpeed</code></td>
+<td>number</td>
+<td>0 to 20 (1)</td>
+<td>pulses per second</td>
+</tr>
+<tr>
+<td><code>vision</code></td>
+<td>string</td>
+<td>"none"</td>
+<td>a vision mode: "none", "night", "thermal", "depth", "rainbow", "blueprint", "matrix"</td>
+</tr>
+<tr>
+<td><code>visionMix</code></td>
+<td>number</td>
+<td>0 to 1 (1)</td>
+<td>how much of the vision mode</td>
+</tr>
+<tr>
+<td><code>toon</code></td>
+<td>number</td>
+<td>0 to 16 (0)</td>
+<td>toon shading: this many light bands (0 = off)</td>
+</tr>
+<tr>
+<td><code>posterize</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>colour levels per channel (0 = off)</td>
+</tr>
+<tr>
+<td><code>dither</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>ordered dithering of the posterized levels</td>
+</tr>
+<tr>
+<td><code>sepia</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>old photo</td>
+</tr>
+<tr>
+<td><code>invert</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>negative</td>
+</tr>
+<tr>
+<td><code>fog</code></td>
+<td>Color</td>
+<td>(light grey)</td>
+<td>the colour of the API's fog (on top of the game's own fog)</td>
+</tr>
+<tr>
+<td><code>fogAmount</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>how thick at fogEnd</td>
+</tr>
+<tr>
+<td><code>fogStart</code></td>
+<td>number</td>
+<td>0 to 100000 (3000)</td>
+<td>where it starts, in game units from the camera (128 = 1 m)</td>
+</tr>
+<tr>
+<td><code>fogEnd</code></td>
+<td>number</td>
+<td>0 to 100000 (18000)</td>
+<td>where it is thickest</td>
+</tr>
+<tr>
+<td><code>sonar</code></td>
+<td>Color</td>
+<td>(green)</td>
+<td>the sonar ring's colour</td>
+</tr>
+<tr>
+<td><code>sonarStrength</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>a bright ring that runs out from the camera over the world</td>
+</tr>
+<tr>
+<td><code>sonarSpeed</code></td>
+<td>number</td>
+<td>0 to 50000 (5000)</td>
+<td>units per second</td>
+</tr>
+<tr>
+<td><code>sonarWidth</code></td>
+<td>number</td>
+<td>1 to 10000 (400)</td>
+<td>the ring's width in units</td>
+</tr>
+<tr>
+<td><code>depthRange</code></td>
+<td>number</td>
+<td>100 to 100000 (20000)</td>
+<td>the distance the depth vision and the sonar span</td>
+</tr>
+<tr>
+<td><code>wave</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the world waves up and down</td>
+</tr>
+<tr>
+<td><code>waveFrequency</code></td>
+<td>number</td>
+<td>0 to 100 (8)</td>
+<td>waves across the screen</td>
+</tr>
+<tr>
+<td><code>waveSpeed</code></td>
+<td>number</td>
+<td>0 to 50 (2)</td>
+<td>how fast they move</td>
+</tr>
+<tr>
+<td><code>curve</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>the world curves away (a tiny planet; negative: up like a bowl)</td>
+</tr>
+<tr>
+<td><code>wobble</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>the view rocks from side to side</td>
+</tr>
+<tr>
+<td><code>twist</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>the view turns more with distance</td>
+</tr>
+<tr>
+<td><code>melt</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>things drip down</td>
+</tr>
+<tr>
+<td><code>stretchX</code></td>
+<td>number</td>
+<td>0.1 to 5 (1)</td>
+<td>wider or narrower</td>
+</tr>
+<tr>
+<td><code>stretchY</code></td>
+<td>number</td>
+<td>0.1 to 5 (1)</td>
+<td>taller or flatter</td>
+</tr>
+<tr>
+<td><code>shake</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>the picture shakes</td>
+</tr>
+<tr>
+<td><code>snap</code></td>
+<td>number</td>
+<td>0 to 1000 (0)</td>
+<td>PS1 style vertex snapping: the grid (80 = strong, 0 = off)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="ShaderScreen"><h3><a class="hash" href="#ShaderScreen">#</a> ShaderScreen</h3><p>The screen effects (<code>shader.screen</code>, since API 4), drawn over the finished picture in this order: mirror, flip, kaleidoscope, barrel, haze, jitter, VHS, pixelate, halftone, chromatic, blur, zoom blur, ghost, sharpen, bloom, outlines, scanlines, CRT mask, grain, vignette, letterbox.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pixelate</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>pixel size in screen pixels (2 or more)</td>
+</tr>
+<tr>
+<td><code>blur</code></td>
+<td>number</td>
+<td>0 to 16 (0)</td>
+<td>blur radius in pixels</td>
+</tr>
+<tr>
+<td><code>sharpen</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>chromatic</code></td>
+<td>number</td>
+<td>0 to 32 (0)</td>
+<td>colour fringes towards the edges, in pixels</td>
+</tr>
+<tr>
+<td><code>bloom</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>glow around bright parts</td>
+</tr>
+<tr>
+<td><code>bloomThreshold</code></td>
+<td>number</td>
+<td>0 to 1 (0.65)</td>
+<td>what counts as bright</td>
+</tr>
+<tr>
+<td><code>outlines</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>edges drawn as lines</td>
+</tr>
+<tr>
+<td><code>outlineThreshold</code></td>
+<td>number</td>
+<td>0 to 2 (0.25)</td>
+<td>how strong an edge must be</td>
+</tr>
+<tr>
+<td><code>outlineColor</code></td>
+<td>Color</td>
+<td>(black)</td>
+<td>the lines' colour</td>
+</tr>
+<tr>
+<td><code>halftone</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>newspaper dots of this size in pixels (2 or more)</td>
+</tr>
+<tr>
+<td><code>barrel</code></td>
+<td>number</td>
+<td>-2 to 3 (0)</td>
+<td>a curved CRT screen (positive) or a fisheye (negative)</td>
+</tr>
+<tr>
+<td><code>vignette</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>darker corners</td>
+</tr>
+<tr>
+<td><code>grain</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>film grain</td>
+</tr>
+<tr>
+<td><code>scanlines</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>dark lines across</td>
+</tr>
+<tr>
+<td><code>crtMask</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the red, green and blue stripes of a CRT</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>lines shifted sideways</td>
+</tr>
+<tr>
+<td><code>haze</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>heat haze</td>
+</tr>
+<tr>
+<td><code>ghost</code></td>
+<td>number</td>
+<td>0 to 100 (0)</td>
+<td>double vision: the second picture's offset in pixels</td>
+</tr>
+<tr>
+<td><code>zoomBlur</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>blur out from the middle</td>
+</tr>
+<tr>
+<td><code>kaleidoscope</code></td>
+<td>number</td>
+<td>0 to 32 (0)</td>
+<td>mirrored segments (2 or more)</td>
+</tr>
+<tr>
+<td><code>letterbox</code></td>
+<td>number</td>
+<td>0 to 0.45 (0)</td>
+<td>black bars top and bottom (part of the height)</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>the left half mirrored to the right</td>
+</tr>
+<tr>
+<td><code>flip</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>upside down</td>
+</tr>
+<tr>
+<td><code>vhs</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>an old tape: wobble, smeared colour, a tracking band, noise, dropouts</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="ShaderTargets"><h3><a class="hash" href="#ShaderTargets">#</a> ShaderTargets</h3><p>Which groups of the game's shaders the world effects change (<code>shader.targets</code>, since API 4).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terrain</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>the ground</td>
+</tr>
+<tr>
+<td><code>water</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>dinosaurs, animals, objects, the hunter's weapon</td>
+</tr>
+<tr>
+<td><code>plants</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>grass, bushes and the other sprites</td>
+</tr>
+<tr>
+<td><code>sky</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>particles</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>blood, splashes, snow</td>
+</tr>
+<tr>
+<td><code>shadows</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>shadows multiply what is under them: graded twice they get much darker</td>
+</tr>
+<tr>
+<td><code>interface</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>the menus, the HUD and the compass</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="PostShader"><h3><a class="hash" href="#PostShader">#</a> PostShader</h3><p>A post shader of your mod (<code>shader.post</code>, since API 4).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>drawn (true when made)</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its number</td>
+</tr>
+<tr>
+<td><code>alive</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>not removed</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fx:set(uniform, ...)</code></td>
+<td></td>
+<td>Sets a uniform (float, vec2, vec3 or vec4 by the count); it keeps its value until set again.</td>
+</tr>
+<tr>
+<td><code>fx:remove()</code></td>
+<td>boolean</td>
+<td>Removes the post shader.</td>
+</tr>
+</tbody>
+</table></section></article>
 <footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
 this reference documents the PC port's mod support.</footer></main>
 <script>var ROOT = "";</script><script src="search-index.js"></script><script src="site.js"></script>
