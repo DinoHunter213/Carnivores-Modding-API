@@ -1,0 +1,59 @@
+carnivores_character
+
+[general]
+title = Diplodocus
+model = diplodocus.3dn
+
+[animations]
+count = 10
+animation_id 0
+    file = diplodocus_run
+    sound_index = 0
+animation_id 1
+    file = diplodocus_walk
+    sound_index = 1
+animation_id 2
+    file = diplodocus_die
+    sound_index = 2
+animation_id 3
+    file = diplodocus_idle_active
+    sound_index = 3
+animation_id 4
+    file = diplodocus_idle_passive
+    sound_index = 4
+animation_id 5
+    file = diplodocus_eat
+    sound_index = 5
+animation_id 6
+    file = diplodocus_sleep
+    sound_index = 6
+animation_id 7
+    file = diplodocus_whip_left
+    sound_index = 7
+animation_id 8
+    file = diplodocus_whip_right
+    sound_index = 7
+animation_id 9
+    file = diplodocus_rear
+    sound_index = 8
+
+[sounds]
+count = 9
+sound_id 0
+    file = diplodocus_sound_0
+sound_id 1
+    file = diplodocus_sound_1
+sound_id 2
+    file = diplodocus_sound_2
+sound_id 3
+    file = diplodocus_sound_3
+sound_id 4
+    file = diplodocus_sound_4
+sound_id 5
+    file = diplodocus_sound_5
+sound_id 6
+    file = diplodocus_sound_6
+sound_id 7
+    file = diplodocus_whip
+sound_id 8
+    file = diplodocus_alert

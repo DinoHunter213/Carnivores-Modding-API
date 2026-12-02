@@ -228,6 +228,10 @@ every species are listed in [The game's files](files.md#animation-slots).
 
 ## Models (.3dn)
 
+A `.3dn` (with its `.ani` animations and `.tga` texture) can also come from a **glTF model** (`.glb` / `.gltf`) of the
+same name, made in Blender: [Models from Blender: glTF](gltf.md).
+
+
 **What:** a static mesh: points, triangles with texture coordinates, and the name of its texture. Used for creatures,
 weapons (with the hunter's hands), map objects, vehicles, the compass, the muzzle flash and the sky sphere.
 

@@ -1,0 +1,41 @@
+{
+  // Compsognathus: a new hunt species with the Coelophysis' AI slots (compsognathus.cat lists its animations in that
+  // order, then the extras of its Lua brain, compsognathus/brain.lua, which main.lua gives every Compsognathus).
+  // The model, animations and texture come from compsognathus.glb (made by tools/gltf/make_compsognathus.py).
+  "id": "compsognathus",
+  "ai": "coelophysis",
+  "file": "compsognathus",
+  "name": "Compsognathus",
+  "card": {
+    "length": {"en": "8 ft (2.5 m)", "de": "2,5 m", "fr": "2,5 m", "es": "2,5 m"},
+    "weight": {"en": "100 lbs (45 kg)", "de": "45 kg", "fr": "45 kg", "es": "45 kg"},
+    "diet": {"en": "Lizards, insects, carrion", "de": "Echsen, Insekten, Aas", "fr": "Lézards, insectes, charognes",
+             "es": "Lagartos, insectos, carroña"},
+    "danger": {
+      "en": "Small and skittish, in packs.\nIt shadows the hunter and nips\nwhen he stands still.",
+      "de": "Klein und scheu, im Rudel.\nFolgt dem Jäger und schnappt zu,\nwenn er stillsteht.",
+      "fr": "Petit et craintif, en meute.\nIl suit le chasseur et le mord\nquand il reste immobile.",
+      "es": "Pequeño y asustadizo, en grupo.\nSigue al cazador y le muerde\ncuando se queda quieto."
+    }
+  },
+  "price": 120,
+  "score": 8,
+  "health": 2,
+  "mass": 0.007,              // tons at scale 1: the game shows mass x scale² (0.04 t at 2.5)
+  "size": 1.0,                // metres at scale 1: the game shows size x scale (2.5 m)
+  "radius": 140,
+  "sight": 0.8,
+  "smell": 0.6,
+  "hearing": 0.85,
+  "scale": [1.95, 2.35],      // the game multiplies by 64/55: 2.27 - 2.73 in a hunt, about 2.5 m long (a big one:
+                              // the real animal was about 1 m, hidden by the grass at even twice that)
+  "huntable": true,
+  "dangerous": true,
+  "group": [4, 7],
+  "groupChance": 1.0,
+  "trophyPriority": 1,
+  "order": 1,
+  "icon": "compsognathus_icon.tga",
+  "iconLocked": "compsognathus_icon_locked.tga",
+  "calls": ["compsognathus_call_a", "compsognathus_call_b", "compsognathus_call_c"]
+}

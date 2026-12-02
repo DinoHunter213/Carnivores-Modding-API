@@ -1,0 +1,8 @@
+{
+  "name": "Swiftclaw (a dinosaur from Blender)",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "A new hunt species made entirely in Blender: the Swiftclaw, a small feathered predator with its own model, skeleton, eight animations and texture in one glTF file (swiftclaw.glb), its source (swiftclaw.blend) to open and change, and its own hunt-menu picture. It hunts with the Velociraptor's AI and calls.",
+  "games": ["dinohunter"],
+  "api": 4
+}

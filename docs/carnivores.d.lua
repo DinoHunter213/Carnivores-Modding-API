@@ -1,5 +1,5 @@
 ---@meta
--- Carnivores (PC port: Dinosaur Hunter HD and Ice Age) modding API, for the Lua language server (VS Code: the 'Lua' extension).
+-- Carnivores modding API (Dinosaur Hunter HD and Ice Age; Windows, Linux and Android), for the Lua language server (VS Code: the 'Lua' extension).
 -- Put this file into your workspace (or point Lua.workspace.library at it) for autocompletion and docs.
 
 ---@class Creature

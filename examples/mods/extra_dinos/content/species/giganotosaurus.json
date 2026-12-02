@@ -1,0 +1,44 @@
+{
+  // Giganotosaurus: a new hunt species with the T-Rex's AI slots and rules (its kill with the death camera, its
+  // reactions to shots and noise). giganotosaurus.cat lists the T-Rex's ten animations in that order, then the sniff
+  // of its Lua brain, giganotosaurus/brain.lua, which main.lua gives every Giganotosaurus: it stalks the hunter from a
+  // distance, sniffing the air, and charges when it sees him close or is shot. Unlike the T-Rex (health 1024: only an
+  // eye shot kills it) it dies from body shots; a shot into an eye still kills at once. The model, animations and
+  // texture come from giganotosaurus.glb (made by tools/gltf/make_giganotosaurus.py).
+  "id": "giganotosaurus",
+  "ai": "trex",
+  "file": "giganotosaurus",
+  "name": "Giganotosaurus",
+  "card": {
+    "length": {"en": "40-48 ft (12-15 m)", "de": "12-15 m", "fr": "12-15 m", "es": "12-15 m"},
+    "weight": {"en": "up to 9 tons", "de": "bis zu 9 Tonnen", "fr": "jusqu'à 9 tonnes", "es": "hasta 9 toneladas"},
+    "diet": {"en": "Giant plant eaters", "de": "Riesige Pflanzenfresser", "fr": "Herbivores géants",
+             "es": "Herbívoros gigantes"},
+    "danger": {
+      "en": "Extremely dangerous.\nIt stalks the hunter by scent\nand charges when it sees him.",
+      "de": "Äußerst gefährlich.\nEs folgt der Witterung des Jägers\nund greift an, wenn es ihn sieht.",
+      "fr": "Extrêmement dangereux.\nIl traque le chasseur à l'odeur\net charge quand il le voit.",
+      "es": "Extremadamente peligroso.\nAcecha al cazador por su olor\ny embiste cuando lo ve."
+    }
+  },
+  "price": 1400,
+  "score": 65,
+  "health": 40,
+  "mass": 7.6,               // x scale²: about 8 t
+  "size": 13.0,              // x scale: the trophy's length
+  "radius": 400,
+  "sight": 0.75,
+  "smell": 0.95,
+  "hearing": 0.85,
+  "scale": [0.80, 0.96],     // the game multiplies by 64/55: 0.93 - 1.12 in a hunt, 12 - 15 m long, 4 m at the hips
+  "huntable": true,
+  "dangerous": true,
+  "group": [1, 1],
+  "groupChance": 0,
+  "skipChance": 0.5,
+  "trophyPriority": 18,
+  "order": 6,
+  "icon": "giganotosaurus_icon.tga",
+  "iconLocked": "giganotosaurus_icon_locked.tga",
+  "calls": ["giganotosaurus_call_a", "giganotosaurus_call_b", "giganotosaurus_call_c"]
+}

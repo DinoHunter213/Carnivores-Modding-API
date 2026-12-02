@@ -1,7 +1,7 @@
 {
   "name": "Pet Raptor",
   "version": "2.0",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "Press K (on a phone: tap PET) for a tame Utahraptor (Ice Age: a wolf) that follows you and stands by you when you stop. Your shots do not hurt it.",
   "games": [
     "dinohunter",

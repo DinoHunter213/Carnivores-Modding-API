@@ -1,0 +1,43 @@
+{
+  // Baryonyx: a new hunt species with the Carnotaurus' AI slots (baryonyx.cat lists its animations in that order,
+  // then the three extras of its Lua brain, baryonyx/brain.lua, which main.lua gives every Baryonyx: a river
+  // ambusher that lurks in the shallows, bursts out at a hunter who comes near and gives up far from the water).
+  // The model, animations and texture come from baryonyx.glb (made by tools/gltf/make_baryonyx.py). A solitary
+  // predator, like the game's own.
+  "id": "baryonyx",
+  "ai": "carnotaurus",
+  "file": "baryonyx",
+  "name": "Baryonyx",
+  "card": {
+    "length": {"en": "30 ft (9 m)", "de": "9 m", "fr": "9 m", "es": "9 m"},
+    "weight": {"en": "3,700 lbs (1.7 t)", "de": "1,7 t", "fr": "1,7 t", "es": "1,7 t"},
+    "diet": {"en": "Fish, carrion, small dinosaurs", "de": "Fische, Aas, kleine Dinosaurier",
+             "fr": "Poissons, charognes, petits dinosaures", "es": "Peces, carroña, dinosaurios pequeños"},
+    "danger": {
+      "en": "Dangerous near water.\nIt lurks in the shallows and bursts\nout at a hunter who comes close.",
+      "de": "Gefährlich am Wasser.\nEs lauert im Flachwasser und stürmt\nauf den Jäger los, der zu nahe kommt.",
+      "fr": "Dangereux près de l'eau.\nIl guette en eau peu profonde et\ncharge le chasseur qui s'approche.",
+      "es": "Peligroso cerca del agua.\nAcecha en aguas poco profundas y\nembiste al cazador que se acerca."
+    }
+  },
+  "price": 800,
+  "score": 45,
+  "health": 16,
+  "mass": 1.7,
+  "size": 9,
+  "radius": 420,
+  "sight": 0.75,
+  "smell": 0.6,
+  "hearing": 0.7,
+  "carryHeight": 90,
+  "scale": [0.78, 0.94],     // the game takes this x 64/55: 0.91 .. 1.09, an 8.2 .. 9.8 m animal (the model is 9 m)
+  "huntable": true,
+  "dangerous": true,
+  "group": [1, 1],
+  "groupChance": 0,
+  "trophyPriority": 14,
+  "order": 5,
+  "icon": "baryonyx_icon.tga",
+  "iconLocked": "baryonyx_icon_locked.tga",
+  "calls": ["baryonyx_call_a", "baryonyx_call_b", "baryonyx_call_c"]
+}

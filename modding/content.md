@@ -130,8 +130,8 @@ wide).
 **Icons**: the name of a sprite the game has (`button_dino_active_9` is the T-Rex's cell, `button_weapon_active_5` the
 rifle's, `button_area_active_3` the third map; the `_inactive_` ones are the locked pictures), a sprite from a sprite file
 of the mod (list it in rules.json `"sprites"`, the game's `.cfg` format: `sprite name { texture = "file" tc_x = 0 tc_y =
-0 tc_width = 90 tc_height = 100 }`, textures are `.tga`), or a `.tga` file name (the whole texture becomes the picture:
-90 x 100 pixels, like every cell picture of the game).
+0 tc_width = 90 tc_height = 100 }`, textures are `.tga`), or a `.tga` file name (the whole picture fills the cell: 180 x 200
+pixels like the game's own cell pictures, or 90 x 100).
 
 ## Species (`content/species/*.json`)
 
@@ -268,11 +268,11 @@ Other effects are a script's: `content.equipped("night_goggles")` tells whether 
 
 ## The hunt menu
 
-The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells (Ice Age: 5 maps, 15 animals, 7
-weapons). Added entries go on extra pages of the same grid: small hexagon arrows (`<` `>`, with the page number) appear
-left of the dinosaur grid and above the map / weapon grids. Selections stay across pages. Hidden built-ins leave an
-empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same way. Scripts add their
-own buttons, pages and checks to the menus with the [menu API](menus.md).
+The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells (Ice Age: 5 maps, 15 animals, 7 weapons).
+Added entries go on extra pages of the same grid: two small hexagon buttons with arrows appear left of the dinosaur grid
+and above the map / weapon grids, with a lamp per page under them (red: the page shown). Selections stay across pages.
+Hidden built-ins leave an empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same
+way. Scripts add their own buttons, pages and checks to the menus with the [menu API](menus.md).
 
 ## Saves
 

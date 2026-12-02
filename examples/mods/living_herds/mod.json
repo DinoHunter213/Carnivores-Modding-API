@@ -1,7 +1,7 @@
 {
   "name": "Living Herds",
   "version": "1.0",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "Herds and packs: Parasaurolophus herds near water at dawn that flee together, a Velociraptor pack with its own territory that hunts together (Ice Age: mammoth herds and a wolf pack).",
   "games": ["dinohunter", "iceage"],
   "api": 3

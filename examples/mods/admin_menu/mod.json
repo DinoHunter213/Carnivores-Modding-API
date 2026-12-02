@@ -1,7 +1,7 @@
 {
   "name": "Admin Menu",
   "version": "2.0",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "A mod menu tab (F1): spawn any species, god mode, fights and more; a live creature table with tools for the selected creature (brain, mood, tame, armor, watch, drive); the species, weapon, weather, wind and hunter values; and the list of everything changed and by which mod. Switched off, everything goes back.",
   "games": ["dinohunter", "iceage"],
   "api": 3

@@ -1,0 +1,8 @@
+{
+  "name": "Extra Dinos",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "Six new dinosaurs to hunt: Compsognathus, Concavenator, Diplodocus, Therizinosaurus, Baryonyx and Giganotosaurus, each with its own model, animations, sounds, hunt-menu picture and behaviour. Everything is made from scratch (models in Blender, synthesized sounds), so it can be shared and changed freely. License them on the hunt menu's second dinosaur page.",
+  "games": ["dinohunter"],
+  "api": 4
+}

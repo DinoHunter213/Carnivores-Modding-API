@@ -1,0 +1,27 @@
+{
+  // The Lever-Action Rifle: a new weapon in the rifle's slot (its behaviour: reload, recoil, aim zoom), with its own
+  // model, animations and sounds (lever_rifle/lever_rifle.cat: a glTF model made by tools/gltf/make_lever_rifle.py,
+  // sounds from tools/sfx/), stats, licence and card. In a hunt it takes the rifle's place.
+  "id": "lever_rifle",
+  "base": "rifle",
+  "file": "lever_rifle",
+  "name": {"en": "Lever-Action Rifle", "de": "Unterhebelrepetierer", "fr": "Carabine à levier", "es": "Rifle de palanca"},
+  "info": {
+    "en": "A big-bore lever action for heavy game. The\ntube under the barrel holds eight rounds, one\nthrow of the lever loads the next. It hits\nharder than the rifle and a little quieter;\nreloading through the side gate takes time.\n\nPower: =={^ Precision: ===^\nLoudness: =={^ Firing Rate: =={^",
+    "de": "Ein großkalibriger Unterhebelrepetierer für\nschweres Wild. Das Röhrenmagazin unter dem\nLauf fasst acht Patronen, ein Zug am Hebel\nlädt die nächste. Stärker als das Gewehr und\netwas leiser; das Nachladen dauert.\n\nFeuerkraft: =={^ Genauigkeit: ===^\nLautstärke: =={^ Feuerrate: =={^",
+    "fr": "Une carabine à levier de gros calibre pour\nle gros gibier. Le magasin tubulaire sous le\ncanon contient huit cartouches, un coup de\nlevier charge la suivante. Plus puissante que\nla carabine et un peu moins bruyante.\n\nPuissance: =={^ Précision: ===^\nBruit: =={^ Cadence de tir: =={^",
+    "es": "Un rifle de palanca de gran calibre para la\ncaza mayor. El tubo bajo el cañón lleva ocho\ncartuchos y cada golpe de palanca carga el\nsiguiente. Pega más fuerte que el fusil y\nhace algo menos de ruido.\n\nPotencia: =={^ Precisión: ===^\nRuido: =={^ Tasa de disparo: =={^"
+  },
+  "power": 5,
+  "precision": 1.7,
+  "pellets": 1,
+  "loudness": 1.3,
+  "rate": 1.6,
+  "ammo": 24,
+  "magazine": 8,
+  "price": 900,
+  "ammoPrice": 35,
+  "icon": "lever_rifle_icon.tga",
+  "iconLocked": "lever_rifle_icon_locked.tga",
+  "order": 2
+}

@@ -1,0 +1,78 @@
+carnivores_character
+
+[general]
+title = Compsognathus
+model = compsognathus.3dn
+
+[animations]
+count = 14
+animation_id 0
+    file = compsognathus_walk
+    sound_index = 0
+animation_id 1
+    file = compsognathus_run
+    sound_index = 1
+animation_id 2
+    file = compsognathus_idle_active
+    sound_index = 2
+animation_id 3
+    file = compsognathus_idle_passive
+    sound_index = 3
+animation_id 4
+    file = compsognathus_growl
+    sound_index = 4
+animation_id 5
+    file = compsognathus_die
+    sound_index = 5
+animation_id 6
+    file = compsognathus_sleep
+    sound_index = 6
+animation_id 7
+    file = compsognathus_eat
+    sound_index = 7
+animation_id 8
+    file = compsognathus_swim
+    sound_index = 8
+animation_id 9
+    file = compsognathus_attack
+    sound_index = 9
+animation_id 10
+    file = compsognathus_call
+    sound_index = 10
+animation_id 11
+    file = compsognathus_look
+animation_id 12
+    file = compsognathus_hop
+    sound_index = 11
+animation_id 13
+    file = compsognathus_nip
+    sound_index = 12
+
+[sounds]
+count = 13
+sound_id 0
+    file = compsognathus_sound_0
+sound_id 1
+    file = compsognathus_sound_1
+sound_id 2
+    file = compsognathus_sound_2
+sound_id 3
+    file = compsognathus_sound_3
+sound_id 4
+    file = compsognathus_sound_4
+sound_id 5
+    file = compsognathus_sound_5
+sound_id 6
+    file = compsognathus_sound_6
+sound_id 7
+    file = compsognathus_sound_7
+sound_id 8
+    file = compsognathus_sound_8
+sound_id 9
+    file = compsognathus_sound_9
+sound_id 10
+    file = compsognathus_sound_10
+sound_id 11
+    file = compsognathus_alert
+sound_id 12
+    file = compsognathus_attack

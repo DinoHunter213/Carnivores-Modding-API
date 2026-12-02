@@ -1,0 +1,28 @@
+carnivores_character
+
+[general]
+title = "HarpoonGun"
+model = "harpoon_gun.3dn"
+
+[animations]
+count = 3
+
+animation_id 0
+	file = "harpoon_gun_take"
+	sound_index = 0
+animation_id 1
+	file = "harpoon_gun_fire"
+	sound_index = 1
+animation_id 2
+	file = "harpoon_gun_put_away"
+	sound_index = 2
+
+[sounds]
+count = 3
+
+sound_id 0
+	file = "harpoon_gun_sound_0"
+sound_id 1
+	file = "harpoon_gun_sound_1"
+sound_id 2
+	file = "harpoon_gun_sound_2"
