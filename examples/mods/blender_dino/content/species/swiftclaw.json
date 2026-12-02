@@ -1,0 +1,19 @@
+{
+  // A new species: a copy of the Velociraptor (its AI, senses, sounds) with a model of its own. "file" names the
+  // character file swiftclaw.cat, whose model and animations come from swiftclaw.glb (the game makes swiftclaw.3dn,
+  // swiftclaw_run.ani ... and swiftclaw.tga from the glTF when it loads them).
+  "id": "swiftclaw",
+  "copy": "velociraptor",
+  "file": "swiftclaw",
+  "name": "Swiftclaw",
+  "card": {
+    "length": "13 ft (4 m)",
+    "weight": "330 lbs (150 kg)",
+    "diet": "Small animals, carrion",
+    "danger": "Fast and curious.\nIt hunts the hunter\nwhen it catches his scent."
+  },
+  "price": 150,
+  "score": 18,
+  "icon": "swiftclaw_icon.tga",
+  "iconLocked": "swiftclaw_icon_locked.tga"
+}

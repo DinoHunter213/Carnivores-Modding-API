@@ -1,0 +1,41 @@
+{
+  // Concavenator: a new hunt species with the Ceratosaurus' AI slots (concavenator.cat lists its animations in that
+  // order, then the extras of its Lua brain, concavenator/brain.lua, which main.lua gives every Concavenator: it
+  // patrols, displays its hump, charges, and searches where it lost the hunter). The model, animations and texture
+  // come from concavenator.glb (made by tools/gltf/make_concavenator.py). A solitary predator, like the game's own.
+  "id": "concavenator",
+  "ai": "ceratosaurus",
+  "file": "concavenator",
+  "name": "Concavenator",
+  "card": {
+    "length": {"en": "21 ft (6.5 m)", "de": "6,5 m", "fr": "6,5 m", "es": "6,5 m"},
+    "weight": {"en": "1,100 lbs (500 kg)", "de": "500 kg", "fr": "500 kg", "es": "500 kg"},
+    "diet": {"en": "Large plant eaters, carrion", "de": "Große Pflanzenfresser, Aas",
+             "fr": "Grands herbivores, charognes", "es": "Grandes herbívoros, carroña"},
+    "danger": {
+      "en": "Very dangerous and persistent.\nIt shows its hump, then charges;\nit searches where it lost the hunter.",
+      "de": "Sehr gefährlich und beharrlich.\nZeigt den Höcker, dann greift es an;\nes sucht, wo es den Jäger verlor.",
+      "fr": "Très dangereux et obstiné.\nIl montre sa bosse puis charge ;\nil fouille où il a perdu le chasseur.",
+      "es": "Muy peligroso y obstinado.\nMuestra su joroba y embiste;\nbusca donde perdió al cazador."
+    }
+  },
+  "price": 650,
+  "score": 38,
+  "health": 14,
+  "mass": 0.5,
+  "size": 6.5,
+  "radius": 256,
+  "sight": 0.85,
+  "smell": 0.9,
+  "hearing": 0.8,
+  "scale": [0.82, 0.98],     // the game takes this x 64/55: 0.95 .. 1.14, a 6.3 .. 7.5 m animal (the model is 6.6 m)
+  "huntable": true,
+  "dangerous": true,
+  "group": [1, 1],
+  "groupChance": 0,
+  "trophyPriority": 10,
+  "order": 2,
+  "icon": "concavenator_icon.tga",
+  "iconLocked": "concavenator_icon_locked.tga",
+  "calls": ["concavenator_call_a", "concavenator_call_b", "concavenator_call_c"]
+}

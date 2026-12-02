@@ -1,0 +1,8 @@
+{
+  "name": "Extra Guns",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "Four new weapons: a Lever-Action Rifle, a Harpoon Gun, an Auto Shotgun and a .577 Express Rifle with open express sights, each with its own model, animations, sounds, stats and hunt-menu picture. Each takes the slot of a weapon of the game (shotgun, double-barrelled shotgun, crossbow, rifle), so you can carry all four. Everything is made from scratch (models in Blender, synthesized sounds), so it can be shared and changed freely. License them on the hunt menu's second weapon page.",
+  "games": ["dinohunter"],
+  "api": 4
+}

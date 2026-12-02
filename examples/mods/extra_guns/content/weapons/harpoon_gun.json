@@ -1,0 +1,28 @@
+{
+  // The Harpoon Gun: a heavy pneumatic launcher in the crossbow's slot (its slot and behaviour: the harpoon flies
+  // like the crossbow's bolts and drops with distance; no reload animation, the fire animation loads the next
+  // harpoon). One harpoon per shot: after each the hunter slides a new one into the barrel and pumps the air tank
+  // up again, so it fires slowly. harpoon_gun.cat names the model and animations (harpoon_gun.glb, made by
+  // tools/gltf/make_harpoon_gun.py) and the sounds (harpoon_gun/sounds/, made by tools/sfx/).
+  "id": "harpoon_gun",
+  "base": "xbow",
+  "file": "harpoon_gun",
+  "name": {"en": "Harpoon Gun", "de": "Harpunengewehr", "fr": "Fusil-harpon", "es": "Fusil arpón"},
+  "info": {
+    "en": "A heavy pneumatic launcher for big game. Its\n barbed harpoon hits harder than any bullet,\n and the shot is quieter than a crossbow's.\n But each harpoon must be slid into the barrel\n by hand and the air tank pumped up again.\n\nPower: ==== Precision: ===^\nLoudness: {^^^ Firing Rate: {^^^",
+    "de": "Ein schwerer Druckluftwerfer für Großwild.\nSeine Widerhakenharpune trifft härter als\njede Kugel, und der Schuss ist leiser als\nder eines Kreuzbogens. Doch jede Harpune\nmuss von Hand in den Lauf geschoben und\nder Lufttank neu aufgepumpt werden.\n\nFeuerkraft: ==== Genauigkeit: ===^\nLautstärke: {^^^ Feuerrate: {^^^",
+    "fr": "Un lourd lance-harpon pneumatique pour le\ngros gibier. Son harpon barbelé frappe plus\nfort que toute balle, et le tir est plus\ndiscret que celui d'une arbalète. Mais chaque\nharpon doit être glissé à la main dans le\ncanon et le réservoir d'air regonflé.\n\nPuissance: ==== Précision: ===^\nBruit: {^^^ Cadence de tir: {^^^",
+    "es": "Un pesado lanzaarpones neumático para caza\nmayor. Su arpón con lengüetas golpea más\nfuerte que cualquier bala y el disparo es más\nsilencioso que el de una ballesta. Pero cada\narpón se mete a mano en el cañón y hay que\nbombear de nuevo el depósito de aire.\n\nPotencia: ==== Precisión: ===^\nRuido: {^^^ Tasa de disparo: {^^^"
+  },
+  "power": 12,
+  "precision": 1.4,
+  "loudness": 0.25,
+  "rate": 0.45,
+  "ammo": 10,
+  "magazine": 1,
+  "price": 1100,
+  "ammoPrice": 45,
+  "icon": "harpoon_gun_icon.tga",
+  "iconLocked": "harpoon_gun_icon_locked.tga",
+  "order": 3
+}

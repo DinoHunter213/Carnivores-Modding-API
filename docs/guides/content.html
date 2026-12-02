@@ -16,6 +16,7 @@
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
 <li><a href="../guides/data.html">Game data: every field from Lua</a></li>
 <li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
 <li><a href="../guides/network.html">Multiplayer and networking</a></li>
 <li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
 <li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
@@ -244,8 +245,8 @@ wide).</p>
 <p><strong>Icons</strong>: the name of a sprite the game has (<code>button_dino_active_9</code> is the T-Rex's cell, <code>button_weapon_active_5</code> the
 rifle's, <code>button_area_active_3</code> the third map; the <code>_inactive_</code> ones are the locked pictures), a sprite from a sprite file
 of the mod (list it in rules.json <code>"sprites"</code>, the game's <code>.cfg</code> format: <code>sprite name { texture = "file" tc_x = 0 tc_y =
-0 tc_width = 90 tc_height = 100 }</code>, textures are <code>.tga</code>), or a <code>.tga</code> file name (the whole texture becomes the picture:
-90 x 100 pixels, like every cell picture of the game).</p>
+0 tc_width = 90 tc_height = 100 }</code>, textures are <code>.tga</code>), or a <code>.tga</code> file name (the whole picture fills the cell: 180 x 200
+pixels like the game's own cell pictures, or 90 x 100).</p>
 <h2 id="species-contentspeciesjson">Species (<code>content/species/*.json</code>)</h2>
 <table>
 <thead>
@@ -711,11 +712,11 @@ pages of the four places (small arrows above them page through), with their own 
 <p>Other effects are a script's: <code>content.equipped("night_goggles")</code> tells whether an item is on in the hunt being played
 (<code>hunt_start</code>), <code>content.equipment()</code> lists them, <code>content.define("equipment", {...})</code> adds one at run time.</p>
 <h2 id="the-hunt-menu">The hunt menu</h2>
-<p>The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells (Ice Age: 5 maps, 15 animals, 7
-weapons). Added entries go on extra pages of the same grid: small hexagon arrows (<code>&lt;</code> <code>&gt;</code>, with the page number) appear
-left of the dinosaur grid and above the map / weapon grids. Selections stay across pages. Hidden built-ins leave an
-empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same way. Scripts add their
-own buttons, pages and checks to the menus with the <a href="menus.html">menu API</a>.</p>
+<p>The game's hexagon grid has 7 map cells, 18 dinosaur cells and 7 weapon cells (Ice Age: 5 maps, 15 animals, 7 weapons).
+Added entries go on extra pages of the same grid: two small hexagon buttons with arrows appear left of the dinosaur grid
+and above the map / weapon grids, with a lamp per page under them (red: the page shown). Selections stay across pages.
+Hidden built-ins leave an empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same
+way. Scripts add their own buttons, pages and checks to the menus with the <a href="menus.html">menu API</a>.</p>
 <h2 id="saves">Saves</h2>
 <p>The game's save (<code>carnivores.st</code>) keeps licences of the built-ins and a trophy's character type. For added content a side
 file <strong><code>carnivores.content.json</code></strong> next to it keeps the licences (by id), the id of each trophy of an added species and
@@ -750,7 +751,7 @@ a hunt). <code>print(content.report())</code> in the console lists every entry a
   (outside a hunt), as does <code>content.reload()</code>; buttons of entries that went away are then hidden.</li>
 <li>Survive mode keeps the game's own species and weapons.</li>
 </ul></article>
-<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age PC &mdash; modding reference. The games and their data belong to Tatem Games;
-this reference documents the PC port's mod support.</footer></main>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</footer></main>
 <script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
 </body></html>

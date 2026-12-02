@@ -1,11 +1,12 @@
 # Example mods
 
-Eighteen complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part of
-the modding API. Every one is tested in the game, and all but the Hunting Lodge (Ice Age only) run in both games.
+Twenty-one complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part
+of the modding API. Every one is tested in the game, and all but four run in both games: the Hunting Lodge is for Ice
+Age, the Swiftclaw, Extra Dinos and Extra Guns are for Dinosaur Hunter.
 
 **To try one:** copy its folder from [`mods/`](mods) into the game's `mods` folder (on Android: **MODS** → **Installed**
 → **Import mod**, with the folder zipped), switch it on in **MODS**, and start a hunt. Then open its files and change
-them. The [documentation](https://dinohunter213.github.io/Carnivores-PC/guides/examples.html) explains each example line by line.
+them. The [documentation](https://dinohunter213.github.io/Carnivores-Modding-API/guides/examples.html) explains each example line by line.
 
 On a phone, every key below also has an on-screen button (its name in brackets).
 
@@ -151,6 +152,34 @@ shared and per-game files.
 
 Half prices, better trophies, more animals and ten species per hunt, with each game's own changes. **Shows:**
 `rules.json`, prices and balance values.
+
+### [Swiftclaw](mods/blender_dino)
+
+<img src="screenshots/blender_dino.jpg" alt="Two Swiftclaws, a dinosaur made in Blender, in a Dinosaur Hunter forest" width="640">
+
+A new hunt species made entirely in Blender: the Swiftclaw's model, skeleton, texture and eight animations are one
+glTF file the game loads as it is, with its `.blend` source to open and change. Dinosaur Hunter: it hunts with the
+Velociraptor's AI and has its own hunt-menu picture. **Shows:** glTF models from Blender, a content-pack species with
+its own `file`, `icon` and `card` (API 4).
+
+### [Extra Dinos](mods/extra_dinos)
+
+<img src="screenshots/extra_dinos.jpg" alt="A Giganotosaurus, a Concavenator, a Diplodocus, a Baryonyx, a Therizinosaurus and three Compsognathus on open ground" width="640">
+
+Six new dinosaurs to hunt in Dinosaur Hunter, made in Blender, each with its own sounds and its own behaviour in Lua:
+a Compsognathus pack that shadows you and nips when you stand still, a territorial Therizinosaurus, Diplodocus herds
+with a whip tail, a Giganotosaurus that stalks you by scent, a Baryonyx that lurks in the shallows and a Concavenator
+that tracks your trail. **Shows:** glTF models, content-pack species, Lua brains (`c.brain`, `c:stockAI`,
+`c:senses`) built on one shared brain module (API 4).
+
+### [Extra Guns](mods/extra_guns)
+
+<img src="screenshots/extra_guns.jpg" alt="The Harpoon Gun in the hunter's hands: he slides a new harpoon into the barrel, a Concavenator on the ridge ahead" width="640">
+
+Four new weapons for Dinosaur Hunter, made in Blender with the hunter's hands: an Auto Shotgun, a Lever-Action
+Rifle, a Harpoon Gun and a .577 Express Rifle, each with its own animations, sounds and stats, in the slot of one of
+the game's weapons, so you can take all four on a hunt. **Shows:** glTF weapon models, content-pack weapons, no script
+(API 4).
 
 ### [Hunting Lodge](mods/ice-age-lodge)
 

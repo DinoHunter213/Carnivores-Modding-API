@@ -1,7 +1,7 @@
 {
   "name": "Storm Chaser",
   "version": "1.0",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "The hunt's weather changes by itself: clouds gather, a thunderstorm with rain and lightning rolls in over a minute and clears again, then fog (Ice Age: snow and a blizzard). F3 (phone: WEATHER) switches the weather, F4 (STRIKE) calls lightning ahead of you, F5 (AUTO) stops and restarts the changes. The map's own weather comes back when the mod is switched off.",
   "games": ["dinohunter", "iceage"],
   "api": 4

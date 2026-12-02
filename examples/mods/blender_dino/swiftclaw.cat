@@ -1,0 +1,49 @@
+carnivores_character
+
+[general]
+title = Swiftclaw
+model = swiftclaw.3dn
+
+[animations]
+count = 8
+animation_id 0
+    file = swiftclaw_run
+    sound_index = 2
+animation_id 1
+    file = swiftclaw_walk
+    sound_index = 3
+animation_id 2
+    file = swiftclaw_slide
+    sound_index = 4
+animation_id 3
+    file = swiftclaw_swim
+    sound_index = 4
+animation_id 4
+    file = swiftclaw_jump
+    sound_index = 1
+animation_id 5
+    file = swiftclaw_die
+    sound_index = 0
+animation_id 6
+    file = swiftclaw_eat
+    sound_index = 6
+animation_id 7
+    file = swiftclaw_sleep
+    sound_index = 5
+
+[sounds]
+count = 7
+sound_id 0
+    file = velo2_sound_0
+sound_id 1
+    file = velo2_sound_1
+sound_id 2
+    file = velo2_sound_2
+sound_id 3
+    file = velo2_sound_3
+sound_id 4
+    file = velo2_sound_4
+sound_id 5
+    file = velo2_sound_5
+sound_id 6
+    file = velo2_sound_6

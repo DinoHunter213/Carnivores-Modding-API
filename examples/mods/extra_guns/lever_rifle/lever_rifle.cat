@@ -1,0 +1,33 @@
+carnivores_character
+
+[general]
+title = "LeverRifle"
+model = "lever_rifle.3dn"
+
+[animations]
+count = 4
+
+animation_id 0
+	file = "lever_rifle_take"
+	sound_index = 0
+animation_id 1
+	file = "lever_rifle_fire"
+	sound_index = 1
+animation_id 2
+	file = "lever_rifle_put_away"
+	sound_index = 2
+animation_id 3
+	file = "lever_rifle_reload"
+	sound_index = 3
+
+[sounds]
+count = 4
+
+sound_id 0
+	file = "lever_rifle_sound_0"
+sound_id 1
+	file = "lever_rifle_sound_1"
+sound_id 2
+	file = "lever_rifle_sound_2"
+sound_id 3
+	file = "lever_rifle_sound_3"

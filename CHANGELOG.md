@@ -1,5 +1,53 @@
 # Changelog
 
+Windows, Linux and Android share one version number: every release has all three builds. Up to 2.3.0 the Android app
+had a repository of its own (Carnivores-Android); its changes are listed here under **Android**.
+
+## 2.4.0 — models from Blender
+
+### One home for PC and Android
+
+- The Windows, Linux and Android builds are released together, from this repository (formerly Carnivores-PC), with one
+  README, one changelog and one documentation website, now at dinohunter213.github.io/Carnivores-Modding-API. The
+  Carnivores-Android repository keeps the older Android releases and points here.
+
+### glTF models
+
+- **The game loads glTF models** (`.glb`, or `.gltf` with its files), the format Blender and most 3D tools export: a
+  creature, weapon or map object made in Blender goes into a mod as it is, with its skeleton, shape keys, animations
+  and texture. A `.cat` names its parts like any model. Guide: Models from Blender (glTF).
+- **Tools** (`tools/gltf/`): a game creature into Blender and out as glTF, a glTF inspector, and a cleaner that
+  removes your home folder from a `.blend` before you share it.
+
+### Examples
+
+- New: **Extra Dinos**, six new dinosaurs for Dinosaur Hunter, each with its own model, animations, sounds, card,
+  hunt-menu picture and Lua brain, all built on one shared brain module: packs of Compsognathus (2.5 m long) that
+  shadow the hunter and nip when he stands still, a Therizinosaurus that guards its range with threat displays and
+  bluff charges, Diplodocus herds with a whip tail, a Giganotosaurus that stalks the hunter by scent, a Baryonyx that
+  lurks in the shallows, and a Concavenator that patrols, tracks the hunter's trail and searches where it lost him.
+  They are on the hunt menu's second dinosaur page.
+- New: **Extra Guns**, four new weapons for Dinosaur Hunter, each with its own model (with the hunter's hands),
+  animations, sounds, stats, card and hunt-menu picture: an Auto Shotgun, a Lever-Action Rifle, a Harpoon Gun and a
+  .577 Express Rifle. Each takes the slot of one of the game's weapons (the shotgun, the rifle, the crossbow, the
+  double-barrelled shotgun), so all four can go on one hunt.
+- New: **Swiftclaw**, a dinosaur made entirely in Blender (model, skeleton, texture, eight animations), with its
+  `.blend` to open and change, as a hunt species with its own menu picture.
+
+### Fixes
+
+- The hunt menu's page arrows look like the game's own buttons: carved stone arrows on the hexagon cells and a lamp per
+  page (red: the page shown) instead of "<", ">" and "1/2"; the equipment pager too.
+- A mod's `.tga` hunt-menu picture fills its cell (it was drawn at half size in a corner); 180 x 200 pictures are as
+  sharp as the game's own.
+- `sound.play` / `sound.playAt` in a script's first frames (before the game's sound starts) return false instead of
+  ending the game.
+- The results screen names an animal that has no line of its own (an added species, or an ambient animal a script
+  made dangerous): "YOU'VE BEEN KILLED BY MOSCHOPS!" instead of the poison fog's "melted in lava".
+- An added species or weapon that uses one of the game's own models (a huntable Moschops made from `mosh.cat`) no
+  longer breaks that model when the hunt ends: the map's own Moschops, Gallimimus and the other ambient animals look
+  right in the next hunt instead of turning into a heap of polygons.
+
 ## 2.3.0 — shaders and weather
 
 Mods can now change how the game looks and what the sky does: colour, style and shape of the world, effects over the
@@ -111,8 +159,8 @@ it with `"api": 3` in mod.json.
   `draw.sprite` and the game's fonts in scripts.
 - **One mod for both games**: `content/dinohunter/` and `content/iceage/` hold what differs between the games and are
   merged into the shared files by name.
-- **For phones**: mods can add on-screen buttons for their keys (`touch.*`), for
-  [Carnivores (Modded) for Android](https://github.com/DinoHunter213/Carnivores-Android), which runs the same mods.
+- **For phones**: mods can add on-screen buttons for their keys (`touch.*`), for the Android app (below), which runs
+  the same mods.
 
 ### Examples
 
@@ -142,6 +190,29 @@ it with `"api": 3` in mod.json.
   mode, invisibility, a frozen world, creature fights, a possession and the follow camera are switched off when the
   scripts reload or a mod is switched off.
 - The Mods screen no longer reports every script mod's `main.lua` as a file another mod replaces.
+
+### Android: the first release
+
+- **Carnivores (Modded) for Android**: Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age in one app, with the same
+  game code and mod system as the PC builds. Each game has its own data, saves and settings.
+- **One-tap setup**: when version 2.0.1 of either game is installed on the phone, the setup copies its data from
+  there; otherwise it takes the 2.0.1 APK you choose (`.apk`, or an `.xapk` / `.apks` bundle). Each file is checked by
+  its contents; one game is enough.
+- **More → Switch to Ice Age / Switch to Dinosaur Hunter** restarts the app in the other game; a game that is not set
+  up yet opens the setup first. Long-press the app icon to start either game directly, or add it to the home screen.
+- **No store, no ads**: no in-app purchases, ads, video unlocks, "Pro" upgrade, accounts or cloud saves; credits come
+  from hunting.
+- **On the phone**: the games' own touch controls and phone layout (lefty mode, firing method), landscape, clear of the
+  camera cutout. Back closes popups, opens the in-hunt menu and asks before quitting, as in the original. The app
+  pauses and saves when it goes to the background or a call comes in. The games follow the phone's language (English,
+  German, French, Spanish), or the one chosen for the app in the system settings.
+- **The same mods as on the PC**: file mods, content packs and Lua script mods, one `mods` folder for both games.
+  **Import mod (.zip)** in the Mods screen, **Open with** for a downloaded mod zip, or **Use a folder…** of your choice
+  that is read again at every start and on **Reload scripts**.
+- **Mods by touch**: the main menu's **MODS** screen has the installed mods, the **mod menu**, the **Lua console**
+  (with the phone's keyboard) and **Reload scripts**; the in-hunt menu has a **MODS** cell while a script mod runs; a
+  three-finger tap opens the mod menu anywhere. Everything a mod draws comes out at the same physical size as on a PC
+  monitor, and `game.platform()` returns `"android"`.
 
 ## 2.1.0 — Carnivores: Ice Age
 

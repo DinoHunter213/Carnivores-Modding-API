@@ -1,7 +1,7 @@
 {
   "name": "Elephant Gun",
   "version": "2.0",
-  "author": "Carnivores PC port examples",
+  "author": "Carnivores Mod API examples",
   "description": "A weapon variant for both games: a heavy two-shot rifle. It takes the rifle's slot in a hunt; its own .cat puts the double-barrel shotgun's blast on each game's own rifle model. Dinosaur Hunter sells a licence; in Ice Age its price counts against the credits when it is chosen for a hunt.",
   "games": ["dinohunter", "iceage"],
   "api": 3

@@ -1,7 +1,7 @@
 {
   "name": "Boss Rex",
   "version": "2.0",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "Press B in a hunt (on a phone: tap BOSS): a giant armoured T-Rex boss (Ice Age: a mammoth) with a health bar. The sky darkens while it lives; its bite hurts at first, but below half health it is enraged: faster, roaring, with helpers, and its bite kills.",
   "games": [
     "dinohunter",

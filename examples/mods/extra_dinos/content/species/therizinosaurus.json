@@ -1,0 +1,42 @@
+{
+  // Therizinosaurus: a new hunt species with the Gigantoraptor's AI slots (therizinosaurus.cat lists its animations
+  // in that order, then the display of its Lua brain, therizinosaurus/brain.lua, which main.lua gives every
+  // Therizinosaurus: a solitary, territorial plant eater that warns a hunter in its home range with a threat display
+  // and charges him when he keeps coming or shoots). The model, animations and texture come from therizinosaurus.glb
+  // (made by tools/gltf/make_therizinosaurus.py).
+  "id": "therizinosaurus",
+  "ai": "gigantoraptor",
+  "file": "therizinosaurus",
+  "name": "Therizinosaurus",
+  "card": {
+    "length": {"en": "30 ft (9 m)", "de": "9 m", "fr": "9 m", "es": "9 m"},
+    "weight": {"en": "5.5 tons (5 t)", "de": "5 t", "fr": "5 t", "es": "5 t"},
+    "diet": {"en": "Leaves, shoots, fruit", "de": "Blätter, Triebe, Früchte", "fr": "Feuilles, pousses, fruits",
+             "es": "Hojas, brotes, frutos"},
+    "danger": {
+      "en": "A shy plant eater that guards its range.\nIt rears up and spreads its scythe claws\nto warn; come closer and it charges.",
+      "de": "Scheuer Pflanzenfresser, hütet sein Revier.\nEr bäumt sich auf und spreizt die Krallen;\nwer näher kommt, wird angegriffen.",
+      "fr": "Herbivore farouche qui défend son territoire.\nIl se dresse et déploie ses griffes en faux ;\napprochez encore et il charge.",
+      "es": "Herbívoro tímido que defiende su territorio.\nSe yergue y abre sus garras de guadaña;\nsi te acercas más, embiste."
+    }
+  },
+  "price": 700,
+  "score": 40,
+  "health": 16,
+  "mass": 5,
+  "size": 9,
+  "radius": 300,              // the hunter keeps 2.3 m from its middle: the belly and the claws
+  "sight": 0.55,
+  "smell": 0.75,
+  "hearing": 0.7,
+  "carryHeight": 128,         // the drop ship hovers higher over the tall body
+  "scale": [0.82, 0.94],      // the game multiplies by 64/55: 0.95 - 1.09 in a hunt, 4.8 - 5.5 m tall
+  "huntable": true,
+  "dangerous": true,
+  "group": [1, 1],            // solitary
+  "trophyPriority": 13,
+  "order": 4,
+  "icon": "therizinosaurus_icon.tga",
+  "iconLocked": "therizinosaurus_icon_locked.tga",
+  "calls": ["therizinosaurus_call_a", "therizinosaurus_call_b", "therizinosaurus_call_c"]
+}

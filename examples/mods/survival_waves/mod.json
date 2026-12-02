@@ -1,7 +1,7 @@
 {
   "name": "Survival Waves",
   "version": "1.1",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "Waves of predators (raptors; wolves in Ice Age) that grow every round and hunt you as packs. Three lives, a results page, your best wave is saved.",
   "games": [
     "dinohunter",

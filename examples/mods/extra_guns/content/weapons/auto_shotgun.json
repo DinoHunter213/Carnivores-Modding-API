@@ -1,0 +1,29 @@
+{
+  // The Auto Shotgun: a semi-automatic 12-gauge in the shotgun's slot (its slot and behaviour: buckshot, recoil,
+  // reload, aim zoom). The bolt cycles itself after every shot, so it fires more than twice as fast as the pump
+  // gun; eight shells, then a reload through the loading port. auto_shotgun.cat names the model and animations
+  // (auto_shotgun.glb, made by tools/gltf/make_auto_shotgun.py) and the sounds (auto_shotgun/sounds/, made by
+  // tools/sfx/).
+  "id": "auto_shotgun",
+  "base": "shotgun",
+  "file": "auto_shotgun",
+  "name": {"en": "Auto Shotgun", "de": "Selbstladeflinte", "fr": "Fusil semi-automatique", "es": "Escopeta semiautomática"},
+  "info": {
+    "en": "A semi-automatic 12-gauge for hunters who need\n a fast second shot. Each shot loads the next\n shell: eight shots as fast as you can aim,\n then a reload through the loading port. Its\n buckshot spreads like the shotgun's, louder.\n\nPower: ==={ Precision: {^^^\nLoudness: ==={ Firing Rate: =={^",
+    "de": "Eine Selbstladeflinte im Kaliber 12 für\nschnelle Folgeschüsse. Jeder Schuss lädt die\nnächste Patrone nach: acht Schuss, so schnell\nihr zielen könnt, dann wird durch die\nLadeöffnung nachgeladen. Lauter als die\nSchrotflinte.\n\nFeuerkraft: ==={ Genauigkeit: {^^^\nLautstärke: ==={ Feuerrate: =={^",
+    "fr": "Un fusil semi-automatique de calibre 12 pour\nenchaîner les tirs. Chaque coup recharge le\nsuivant : huit cartouches aussi vite que vous\nvisez, puis on recharge par la fenêtre de\nchargement. Plus bruyant que le fusil de\nchasse.\n\nPuissance: ==={ Précision: {^^^\nBruit: ==={ Cadence de tir: =={^",
+    "es": "Una escopeta semiautomática del calibre 12\npara disparos rápidos. Cada disparo carga el\nsiguiente cartucho: ocho tiros tan rápido como\napuntes y después se recarga por la ventana\nde carga. Más ruidosa que la escopeta.\n\nPotencia: ==={ Precisión: {^^^\nRuido: ==={ Tasa de disparo: =={^"
+  },
+  "pellets": 6,
+  "power": 1.2,
+  "precision": 0.35,
+  "loudness": 1.6,
+  "rate": 2.6,
+  "ammo": 32,
+  "magazine": 8,
+  "price": 700,
+  "ammoPrice": 30,
+  "icon": "auto_shotgun_icon.tga",
+  "iconLocked": "auto_shotgun_icon_locked.tga",
+  "order": 1
+}

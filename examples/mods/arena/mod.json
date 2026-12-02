@@ -1,7 +1,7 @@
 {
   "name": "Dino Arena",
   "version": "1.1",
-  "author": "Carnivores PC examples",
+  "author": "Carnivores Mod API examples",
   "description": "Team fights between dinosaurs (Ice Age: its animals): pens, countdown, team colours, one-on-one pairings, a shrinking ring, hazard strikes, kill cam, betting with your credits, auto tournaments, a results page and a species statistics table. Pure Lua: open it in the mod menu (F1) or press F7 in a hunt (phone: ARENA).",
   "games": [
     "dinohunter",

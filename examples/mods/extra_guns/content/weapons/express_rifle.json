@@ -1,0 +1,33 @@
+{
+  // The .577 Express Rifle: a big-game bolt-action with open express sights in the double-barrelled shotgun's slot
+  // (its slot, recoil and reload behaviour: the model is drawn, the reload animation plays). One bullet per shot,
+  // four in the magazine.
+  // express_rifle.cat names the model and animations (express_rifle.glb, made by tools/gltf/make_express_rifle.py)
+  // and the sounds (express_rifle/sounds/, made by tools/sfx/). aimFov: the view while the gun is out (the game
+  // zooms to aimFov / its field of view whenever a weapon is ready, the gold bead in the rear sight's V at the
+  // centre): a little narrower than the rifle's 60; aimTime: how long that zoom takes (the drawn guns' 1.1).
+  "id": "express_rifle",
+  "base": "dbshotgun",
+  "file": "express_rifle",
+  "name": {"en": ".577 Express Rifle", "de": ".577 Expressbüchse", "fr": "Carabine Express .577", "es": "Rifle Express .577"},
+  "info": {
+    "en": "A heavy bolt-action rifle for dangerous game,\n chambered for the .577 Express and fitted with\n open express sights. Its four rounds hit hard\n enough to stop a charging carnivore, but the\n bolt is slow and the blast carries for miles.\n\nPower: ==== Precision: ====\nLoudness: ==== Firing Rate: =^^^",
+    "de": "Eine schwere Repetierbüchse für gefährliches\nWild im Kaliber .577 Express, mit offener\nVisierung (Klappkimme, Goldperlkorn). Ihre vier\nPatronen halten einen angreifenden\nFleischfresser auf, doch der Verschluss ist\nlangsam und der Knall weit zu hören.\n\nFeuerkraft: ==== Genauigkeit: ====\nLautstärke: ==== Feuerrate: =^^^",
+    "fr": "Une lourde carabine à verrou pour le gros\ngibier dangereux, en calibre .577 Express,\nmunie d'une hausse express à feuillets.\nSes quatre cartouches arrêtent un carnivore\nqui charge, mais le verrou est lent et la\ndétonation s'entend de très loin.\n\nPuissance: ==== Précision: ====\nBruit: ==== Cadence de tir: =^^^",
+    "es": "Un pesado rifle de cerrojo para caza mayor\npeligrosa, del calibre .577 Express y con\nmiras abiertas de tipo express. Sus cuatro\ncartuchos detienen a un carnívoro que embiste,\npero el cerrojo es lento y el disparo se oye\ndesde muy lejos.\n\nPotencia: ==== Precisión: ====\nRuido: ==== Tasa de disparo: =^^^"
+  },
+  "power": 12,
+  "precision": 2.0,
+  "pellets": 1,
+  "loudness": 2.2,
+  "rate": 0.7,
+  "ammo": 12,
+  "magazine": 4,
+  "aimFov": 50,
+  "aimTime": 1.1,
+  "price": 2400,
+  "ammoPrice": 90,
+  "icon": "express_rifle_icon.tga",
+  "iconLocked": "express_rifle_icon_locked.tga",
+  "order": 4
+}

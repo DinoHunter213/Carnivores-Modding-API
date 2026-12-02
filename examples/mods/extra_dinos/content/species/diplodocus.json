@@ -1,0 +1,42 @@
+{
+  // Diplodocus: a new hunt species with the Amargasaurus' AI slots (diplodocus.cat lists its animations in that order,
+  // then the extras of its Lua brain, diplodocus/brain.lua, which main.lua gives every Diplodocus: a slow herd that
+  // browses, lashes its tail at a hunter close to its flanks and lumbers away when hurt). The model, animations and
+  // texture come from diplodocus.glb (made by tools/gltf/make_diplodocus.py).
+  "id": "diplodocus",
+  "ai": "amargasaurus",
+  "file": "diplodocus",
+  "name": "Diplodocus",
+  "card": {
+    "length": {"en": "80 ft (24 m)", "de": "24 m", "fr": "24 m", "es": "24 m"},
+    "weight": {"en": "16 tons (15 t)", "de": "15 t", "fr": "15 t", "es": "15 t"},
+    "diet": {"en": "Ferns, horsetails, conifers", "de": "Farne, Schachtelhalme, Nadelbäume",
+             "fr": "Fougères, prêles, conifères", "es": "Helechos, colas de caballo, coníferas"},
+    "danger": {
+      "en": "A gentle giant in small herds.\nKeep away from its flanks:\nthe whip tail breaks bones.",
+      "de": "Sanfter Riese in kleinen Herden.\nHalte Abstand von seinen Flanken:\nder Peitschenschwanz bricht Knochen.",
+      "fr": "Géant paisible en petits troupeaux.\nÉvitez ses flancs :\nsa queue-fouet brise les os.",
+      "es": "Gigante tranquilo en pequeñas manadas.\nNo te acerques a sus flancos:\nsu cola de látigo rompe huesos."
+    }
+  },
+  "price": 600,
+  "score": 35,
+  "health": 30,
+  "mass": 15,
+  "size": 24,
+  "radius": 560,              // the hunter cannot walk under its belly (4.4 m around the middle of the trunk)
+  "sight": 0.45,
+  "smell": 0.55,
+  "hearing": 0.6,
+  "carryHeight": 256,         // the drop ship hovers higher over the big body
+  "scale": [0.78, 0.94],      // the game multiplies by 64/55: 0.91 - 1.09 in a hunt, 22.5 - 27 m long
+  "huntable": true,
+  "dangerous": false,         // a plant eater: placed and treated as one (its whip is its brain's, brain.lua)
+  "group": [2, 3],
+  "groupChance": 0.5,
+  "trophyPriority": 12,
+  "order": 3,
+  "icon": "diplodocus_icon.tga",
+  "iconLocked": "diplodocus_icon_locked.tga",
+  "calls": ["diplodocus_call_a", "diplodocus_call_b", "diplodocus_call_c"]
+}

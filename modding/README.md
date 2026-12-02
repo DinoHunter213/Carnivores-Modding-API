@@ -1,12 +1,12 @@
 # Modding Carnivores: Dinosaur Hunter HD and Ice Age (PC)
 
-The PC port of Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age loads **mods**: folders or zip files in the
-`mods` folder, one folder for both games (a mod's mod.json says which games it is for: [Games](mods.md#games)).
+Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age load **mods**, on Windows, Linux and Android alike: folders or
+zip files in the `mods` folder, one folder for both games (a mod's mod.json says which games it is for: [Games](mods.md#games)).
 A mod can do any mix of three things:
 
 | | What it is | What it can do |
 |---|---|---|
-| **File mod** | game files with the same names as the originals | new textures, models, sounds, maps, menu art, texts |
+| **File mod** | game files with the same names as the originals, or glTF models from Blender ([glTF](gltf.md)) | new textures, models, sounds, maps, menu art, texts |
 | **Content pack** | JSON files in `content/` | new dinosaurs, weapons and maps in the hunt menu; every price, reward and hunt rule |
 | **Script mod** | Lua code (`main.lua`) | anything at run time: spawn and control creatures, game modes, HUDs, menus, shops, events, multiplayer |
 
@@ -39,6 +39,7 @@ This is the Markdown edition of the documentation; the same, with search, is on 
 - [Menus and pages in the game's style](menus.md)
 - [Game data: every field from Lua](data.md)
 - [Shaders: the picture from Lua](shaders.md)
+- [Models from Blender: glTF](gltf.md)
 - [Multiplayer and networking](network.md)
 - [Zones, populations, herds and packs](world.md)
 - [Weather: rain, storms, snow and fog](weather.md)

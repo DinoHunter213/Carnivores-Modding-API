@@ -1,9 +1,10 @@
 # Examples
 
-Eighteen complete mods, each showing a different part of the API. They are in the download's `examples/mods/` folder
-(the repository's `examples/` folder also has a gallery with a screenshot of each): copy one into your `mods` folder to
-try it, then change it. Every one of them is tested in the game, and all but the Ice Age-only Hunting Lodge run in both
-games (`"games": ["dinohunter", "iceage"]` in their mod.json). The script mods pick their creatures with `game.id()`
+Twenty-one complete mods, each showing a different part of the API. They are in the download's `examples/mods/`
+folder (the repository's `examples/` folder also has a gallery with a screenshot of each): copy one into your `mods`
+folder to try it, then change it. Every one of them is tested in the game, and all but four run in both games
+(`"games": ["dinohunter", "iceage"]` in their mod.json): the Hunting Lodge is for Ice Age, the Swiftclaw, Extra Dinos
+and Extra Guns are for Dinosaur Hunter. The script mods pick their creatures with `game.id()`
 (Ice Age: wolves, a boss mammoth, a pet wolf, its animals in the arena); the content packs ([Content packs](content.md))
 keep what differs between the games in `content/dinohunter/` and `content/iceage/`
 ([below](#content-packs-for-both-games)).
@@ -20,6 +21,9 @@ keep what differs between the games in `content/dinohunter/` and `content/iceage
 | [Dino Arena](#dino-arena) | F7, F1 (phone: ARENA) | a whole game mode: pairings with `c:attack`, pens, ring and hazards as zones, the `damage` / `death` events for handicaps, kill cam and statistics, bets, tournaments, a results page (API 3) |
 | [Clean HUD](#clean-hud) | H, Esc (phone: HUD) | the game's own HUD: `hud.hide`, `hud.offset`, `hud.scale`, `player.ammo`, the `back` event; a cell in the hunt's menu and a counter in the game's font (the `gui` event, API 3) |
 | [Shader Lab](#shader-lab) | F8, F1 (phone: LAB) | the shader API (API 4): world and screen effects, the shader groups, live GLSL (`shader.setSource`), the `draw` event for a camcorder overlay, `mod.exports` for other mods |
+| [Swiftclaw](#swiftclaw) | | a dinosaur made in Blender: one glTF file with its model, skeleton, texture and animations ([glTF](gltf.md)), a content-pack species with its own model, card and menu picture (API 4) |
+| [Extra Dinos](#extra-dinos) | | six new hunt species made in Blender, each with its own Lua brain (`c.brain`) built on one shared brain module: the game's senses, its walk, chase and kill (`c:stockAI`, `c:walkTo`, `c:runTo`, `c:senses`), states with time limits; their own sounds, cards and menu pictures (API 4) |
+| [Extra Guns](#extra-guns) | | four new weapons made in Blender, with the hunter's hands, each in the slot of one of the game's weapons, with its own stats, sounds, card and menu picture; a content pack without a script (API 4) |
 | [Hunting Lodge](#hunting-lodge) | | Ice Age: a content pack (a new animal, new equipment) and a page in the game's style: `menu.page`, `menu.list`, `draw.sprite` |
 | [Living Herds](world.md#example-living-herds) | | populations (`populations.json`): herds near water that flee together, a raptor pack (a wolf pack) with a territory that hunts as a group; Ice Age's mammoth herds in a wedge (API 3) |
 | [Storm Chaser](weather.md#example-storm-chaser) | F3, F4, F5 (phone: WEATHER, STRIKE, AUTO) | the weather (API 4): presets that fade in and out (`weather.set`), lightning strikes (`weather.strike`), the `lightning` event; the map's own weather back when the mod is off |
@@ -1670,6 +1674,222 @@ mod.exports = {
 }
 ```
 
+## Swiftclaw
+
+A new species for Dinosaur Hunter whose model comes from Blender ([Models from Blender: glTF](gltf.md)).
+`swiftclaw.glb` holds the mesh, the skeleton, the 512 x 512 texture and eight actions; `swiftclaw.blend` is the source
+to open and change. `swiftclaw.cat` lists the actions in the order of the Velociraptor's animation slots (run, walk,
+slide, swim, jump, die, eat, sleep) with the Velociraptor's own sounds, and the content pack below makes it a hunt
+species: a copy of the Velociraptor with this `file`, its name, card, price and the menu pictures
+`swiftclaw_icon.tga` / `swiftclaw_icon_locked.tga`. No script. Needs API 4.
+
+```json
+{
+  // A new species: a copy of the Velociraptor (its AI, senses, sounds) with a model of its own. "file" names the
+  // character file swiftclaw.cat, whose model and animations come from swiftclaw.glb (the game makes swiftclaw.3dn,
+  // swiftclaw_run.ani ... and swiftclaw.tga from the glTF when it loads them).
+  "id": "swiftclaw",
+  "copy": "velociraptor",
+  "file": "swiftclaw",
+  "name": "Swiftclaw",
+  "card": {
+    "length": "13 ft (4 m)",
+    "weight": "330 lbs (150 kg)",
+    "diet": "Small animals, carrion",
+    "danger": "Fast and curious.\nIt hunts the hunter\nwhen it catches his scent."
+  },
+  "price": 150,
+  "score": 18,
+  "icon": "swiftclaw_icon.tga",
+  "iconLocked": "swiftclaw_icon_locked.tga"
+}
+```
+
+## Extra Dinos
+
+Six new hunt species for Dinosaur Hunter, made the Swiftclaw's way and taken further: each has its own glTF model
+(`<id>/<id>.glb`, with its `.blend`), sounds, card, menu pictures and a behaviour of its own in Lua. A content pack
+defines them (`content/species/<id>.json`: the AI whose animation slots each one uses, its size, senses, price and
+group); the `.cat` lists the animations in that AI's order, then the extra ones its brain plays (a display, a sniff, a
+tail lash). They are on the hunt menu's second dinosaur page.
+
+- **Compsognathus** (2.5 m, in packs): shadows the hunter, freezes when he looks, darts in to nip when he stands still,
+  scatters at a shot and regroups.
+- **Therizinosaurus**: guards a home range with threat displays and bluff charges, charges a hunter who keeps coming.
+- **Diplodocus** (24 m, in herds): grazes and moves on with its herd, lashes its whip tail at a hunter beside its
+  flanks, stampedes when hurt.
+- **Giganotosaurus**: stalks the hunter by scent from far off, freezing when he looks its way, then roars and charges.
+- **Baryonyx**: lurks in the shallows and bursts out of the water when the hunter comes near or looks away.
+- **Concavenator**: patrols a beat, follows the hunter's scent on the wind and his trail on the ground, displays its
+  hump, charges and searches where it lost him.
+
+Each brain (`<id>/brain.lua`, [Creature behaviour](behaviour.md#brains)) runs in place of the species' AI and hands
+the game's AI the frames it does best: its walk with the way round trees and rocks, its chase, its kill with the death
+camera (`c:stockAI`); `c:walkTo` / `c:runTo` and the game's sight and smell test (`c:senses`) do the rest. All six are
+built on `brains/common.lua`, which turns the game's noticing, shots, hits, calls and deaths into handlers and keeps
+each creature in a state with a time limit and a watchdog. Its header documents it, and the pack's README has a small
+brain to start your own from. `main.lua` gives the brains:
+
+```lua
+-- Extra Dinos: six new hunt species. Each lives in its own folder (model, animations, sounds, menu pictures) with
+-- its behaviour in <id>/brain.lua; this file gives every creature of those species its brain: when it spawns, and to
+-- the creatures already in the world when the scripts are (re)loaded in a hunt (F9, the Mods screen's Apply).
+--
+-- A brain module returns a table:
+--   brain = function(c, dt)    runs every frame in place of the species' AI (see docs: Creature behaviour and AI)
+--   spawn = function(c)        optional: once when a creature of the species appears (scale, senses, data)
+-- and may listen to events itself with on(...). The brains built on brains/common.lua (the pack's shared brain
+-- module: senses, events, states with time limits and a watchdog) return what its B.define makes.
+
+local DINOS = {"compsognathus", "concavenator", "diplodocus", "therizinosaurus", "baryonyx", "giganotosaurus"}
+
+local brains = {}
+for _, id in ipairs(DINOS) do
+  local ok, module = pcall(require, id .. ".brain")
+  if ok and type(module) == "table" then
+    brains[id] = module
+  else
+    print("Extra Dinos: no brain for " .. id .. " (" .. tostring(module) .. "): it keeps its base AI")
+  end
+end
+
+local function give(c, module)
+  if module.spawn then module.spawn(c) end
+  if module.brain then c.brain = module.brain end
+end
+
+-- room for big bodies: the game places a group's members 1.25-2.5 m apart (right for its own dinosaurs), so a herd of
+-- 24 m Diplodocus would appear inside each other. One that spawns closer than ROOM to another of its kind moves out
+-- beside that one, 1 - 1.3 x ROOM away, onto ground its kind may stand on (the game's own test); its herd brain keeps
+-- them together from there. (Only at spawn: a reload leaves the living where they are.)
+local ROOM = {diplodocus = 32 * 128}
+
+local function crowding(c, x, z, room)
+  for _, other in ipairs(world.creatures({species = c.species})) do
+    if other ~= c and other.alive and (other.x - x) ^ 2 + (other.z - z) ^ 2 < room * room then return other end
+  end
+end
+
+local function makeRoom(c, room)
+  local near = crowding(c, c.x, c.z, room)
+  if not near then return end
+  local a0 = math.random() * 2 * math.pi
+  for k = 0, 11 do
+    local a, r = a0 + k * math.pi / 6, room * (1 + 0.3 * math.random())
+    local x, z = near.x + math.cos(a) * r, near.z + math.sin(a) * r
+    if ai.goodPlace(x, z, c.type) and not crowding(c, x, z, room) then
+      c.x, c.z, c.y = x, z, world.ground(x, z)
+      return
+    end
+  end
+end
+
+on("spawn", function(e)
+  local c = e.creature
+  if ROOM[c.species] then makeRoom(c, ROOM[c.species]) end
+  local module = brains[c.species]
+  if module then give(c, module) end
+end)
+
+-- the scripts were (re)loaded during a hunt: a reload drops every creature's brain, so the living ones get theirs
+-- again (a module that does this itself has already given it: those are left alone)
+if game.inHunt() then
+  for id, module in pairs(brains) do
+    for _, c in ipairs(world.creatures({species = id})) do
+      if c.alive and c.brain == nil then give(c, module) end
+    end
+  end
+end
+```
+
+```json
+{
+  // Giganotosaurus: a new hunt species with the T-Rex's AI slots and rules (its kill with the death camera, its
+  // reactions to shots and noise). giganotosaurus.cat lists the T-Rex's ten animations in that order, then the sniff
+  // of its Lua brain, giganotosaurus/brain.lua, which main.lua gives every Giganotosaurus: it stalks the hunter from a
+  // distance, sniffing the air, and charges when it sees him close or is shot. Unlike the T-Rex (health 1024: only an
+  // eye shot kills it) it dies from body shots; a shot into an eye still kills at once. The model, animations and
+  // texture come from giganotosaurus.glb (made by tools/gltf/make_giganotosaurus.py).
+  "id": "giganotosaurus",
+  "ai": "trex",
+  "file": "giganotosaurus",
+  "name": "Giganotosaurus",
+  "card": {
+    "length": {"en": "40-48 ft (12-15 m)", "de": "12-15 m", "fr": "12-15 m", "es": "12-15 m"},
+    "weight": {"en": "up to 9 tons", "de": "bis zu 9 Tonnen", "fr": "jusqu'à 9 tonnes", "es": "hasta 9 toneladas"},
+    "diet": {"en": "Giant plant eaters", "de": "Riesige Pflanzenfresser", "fr": "Herbivores géants",
+             "es": "Herbívoros gigantes"},
+    "danger": {
+      "en": "Extremely dangerous.\nIt stalks the hunter by scent\nand charges when it sees him.",
+      "de": "Äußerst gefährlich.\nEs folgt der Witterung des Jägers\nund greift an, wenn es ihn sieht.",
+      "fr": "Extrêmement dangereux.\nIl traque le chasseur à l'odeur\net charge quand il le voit.",
+      "es": "Extremadamente peligroso.\nAcecha al cazador por su olor\ny embiste cuando lo ve."
+    }
+  },
+  "price": 1400,
+  "score": 65,
+  "health": 40,
+  "mass": 7.6,               // x scale²: about 8 t
+  "size": 13.0,              // x scale: the trophy's length
+  "radius": 400,
+  "sight": 0.75,
+  "smell": 0.95,
+  "hearing": 0.85,
+  "scale": [0.80, 0.96],     // the game multiplies by 64/55: 0.93 - 1.12 in a hunt, 12 - 15 m long, 4 m at the hips
+  "huntable": true,
+  "dangerous": true,
+  "group": [1, 1],
+  "groupChance": 0,
+  "skipChance": 0.5,
+  "trophyPriority": 18,
+  "order": 6,
+  "icon": "giganotosaurus_icon.tga",
+  "iconLocked": "giganotosaurus_icon_locked.tga",
+  "calls": ["giganotosaurus_call_a", "giganotosaurus_call_b", "giganotosaurus_call_c"]
+}
+```
+
+## Extra Guns
+
+Four new weapons for Dinosaur Hunter, each a glTF model of the gun with the hunter's hands and arms on one skeleton
+(the take, fire, put-away and reload animations), with its own sounds, stats, card and menu pictures: an **Auto
+Shotgun**, a **Lever-Action Rifle**, a **Harpoon Gun** and a **.577 Express Rifle**. A content pack without a script:
+each `content/weapons/<id>.json` names the game's weapon whose slot it takes (`base`: the shotgun, the rifle, the
+crossbow, the double-barrelled shotgun), so it reloads, kicks and flies like that one, and its `.cat` lists the
+animations in that weapon's order. Picked in the hunt menu (its second weapon page), a gun takes the place of the
+slot's own weapon; all four can go on one hunt. A weapon model is seen from the eye ([glTF](gltf.md#in-blender)).
+
+```json
+{
+  // The Harpoon Gun: a heavy pneumatic launcher in the crossbow's slot (its slot and behaviour: the harpoon flies
+  // like the crossbow's bolts and drops with distance; no reload animation, the fire animation loads the next
+  // harpoon). One harpoon per shot: after each the hunter slides a new one into the barrel and pumps the air tank
+  // up again, so it fires slowly. harpoon_gun.cat names the model and animations (harpoon_gun.glb, made by
+  // tools/gltf/make_harpoon_gun.py) and the sounds (harpoon_gun/sounds/, made by tools/sfx/).
+  "id": "harpoon_gun",
+  "base": "xbow",
+  "file": "harpoon_gun",
+  "name": {"en": "Harpoon Gun", "de": "Harpunengewehr", "fr": "Fusil-harpon", "es": "Fusil arpón"},
+  "info": {
+    "en": "A heavy pneumatic launcher for big game. Its\n barbed harpoon hits harder than any bullet,\n and the shot is quieter than a crossbow's.\n But each harpoon must be slid into the barrel\n by hand and the air tank pumped up again.\n\nPower: ==== Precision: ===^\nLoudness: {^^^ Firing Rate: {^^^",
+    "de": "Ein schwerer Druckluftwerfer für Großwild.\nSeine Widerhakenharpune trifft härter als\njede Kugel, und der Schuss ist leiser als\nder eines Kreuzbogens. Doch jede Harpune\nmuss von Hand in den Lauf geschoben und\nder Lufttank neu aufgepumpt werden.\n\nFeuerkraft: ==== Genauigkeit: ===^\nLautstärke: {^^^ Feuerrate: {^^^",
+    "fr": "Un lourd lance-harpon pneumatique pour le\ngros gibier. Son harpon barbelé frappe plus\nfort que toute balle, et le tir est plus\ndiscret que celui d'une arbalète. Mais chaque\nharpon doit être glissé à la main dans le\ncanon et le réservoir d'air regonflé.\n\nPuissance: ==== Précision: ===^\nBruit: {^^^ Cadence de tir: {^^^",
+    "es": "Un pesado lanzaarpones neumático para caza\nmayor. Su arpón con lengüetas golpea más\nfuerte que cualquier bala y el disparo es más\nsilencioso que el de una ballesta. Pero cada\narpón se mete a mano en el cañón y hay que\nbombear de nuevo el depósito de aire.\n\nPotencia: ==== Precisión: ===^\nRuido: {^^^ Tasa de disparo: {^^^"
+  },
+  "power": 12,
+  "precision": 1.4,
+  "loudness": 0.25,
+  "rate": 0.45,
+  "ammo": 10,
+  "magazine": 1,
+  "price": 1100,
+  "ammoPrice": 45,
+  "icon": "harpoon_gun_icon.tga",
+  "iconLocked": "harpoon_gun_icon_locked.tga",
+  "order": 3
+}
+```
+
 ## Hunting Lodge
 
 Ice Age only. Its content pack adds the Dire Wolf (the wolf's own model and AI, bigger, with its own card, price and a
@@ -1931,8 +2151,8 @@ running game's own files (models, sounds, menu pictures), so nothing of the game
 in Ice Age, each with its own name, card, price, score and a reddish menu cell. The species are each game's own, so
 both files sit in the game folders. A small script, the same for both games, gives the alpha what JSON cannot:
 armour against body shots (`c.armor`), a roar when a shot wounds it (`c:roar`) and a warning when it starts hunting
-you. When it gets you, the results screen shows the T-Rex's (the sabertooth's) line: an added species has the one of
-its AI species.
+you. When it gets you, the results screen names it ("YOU'VE BEEN KILLED BY ALPHA T-REX!"): an added species is named by
+its own name.
 
 ```json
 {
