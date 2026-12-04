@@ -17,7 +17,7 @@ Custom events work the same way: `events.emit("mymod:boss_spawned", {creature = 
 | [`stage`](#stage) | The game screen changed (main menu, hunt menu, loading, hunt ...). |  |
 | [`new_hunt`](#new_hunt) | A hunt is being set up, before the game places its creatures. |  |
 | [`hunt_start`](#hunt_start) | The first frame of a hunt (the hunter is on the map). |  |
-| [`hunt_end`](#hunt_end) | The hunt is over (back to the menus). |  |
+| [`hunt_end`](#hunt_end) | The hunt is over (back to the menus, or **Again**: then before `new_hunt`). |  |
 | [`spawn`](#spawn) | A creature was added: by the game's hunt setup, a mod, or the world API. |  |
 | [`shot`](#shot) | The hunter fired. |  |
 | [`hit`](#hit) | A shot of the hunter hit a creature. | yes |
@@ -155,7 +155,7 @@ on("hunt_start", function(e) ... end)
 
 **When:** The first frame of a hunt (the hunter is on the map).
 
-World setup goes here: spawn creatures, change rules, open your HUD.
+World setup goes here: spawn creatures, change rules, open your HUD. A hunt begun with **Again** after the last one also starts here (since 2.5.0; older games send only `new_hunt` for it: a mod for them can start its hunt on the first `frame` after `new_hunt` when no `hunt_start` came).
 
 ```lua
 on("hunt_start", function()
@@ -169,7 +169,7 @@ end)
 on("hunt_end", function(e) ... end)
 ```
 
-**When:** The hunt is over (back to the menus).
+**When:** The hunt is over (back to the menus, or **Again**: then before `new_hunt`).
 
 ## spawn
 

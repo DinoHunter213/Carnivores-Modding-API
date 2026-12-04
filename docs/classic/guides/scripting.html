@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripting basics</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html" class="current">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="scripting-basics">Scripting basics</h1>
+<p>Script mods are written in <strong>Lua 5.4</strong>, a small language that is quick to learn. If you have never used it, the
+first chapters of <em>Programming in Lua</em> (lua.org/pil) cover all you need; this page covers how Lua meets the game.</p>
+<h2 id="how-a-script-mod-runs">How a script mod runs</h2>
+<ol>
+<li>At start (and on every reload) the game runs each enabled mod's <code>main.lua</code> once, in load order.</li>
+<li>That first run <strong>sets things up</strong>: it registers event handlers (<code>on(...)</code>), key binds, timers, mod menu panels,
+   settings. It should not wait or loop; there is nothing to wait for yet.</li>
+<li>After every mod has loaded, the <code>mods_loaded</code> event fires.</li>
+<li>From then on the game calls your handlers when things happen: every frame, when a hunt starts, when a dinosaur is
+   shot, when a key is pressed, when the screen is drawn.</li>
+</ol>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- main.lua runs once: register what you need</span>
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>() <span class="a">print</span>(<span class="s">&quot;hunt!&quot;</span>) <span class="k">end</span>)
+<span class="a">timer</span>.every(<span class="n">30</span>, <span class="k">function</span>() <span class="a">print</span>(<span class="s">&quot;half a minute passed&quot;</span>) <span class="k">end</span>)
+<span class="a">keys</span>.bind(<span class="s">&quot;F5&quot;</span>, <span class="k">function</span>() <span class="a">world</span>.killAll() <span class="k">end</span>)
+</code></pre>
+<h2 id="events">Events</h2>
+<p><code>on(name, handler)</code> calls <code>handler(e)</code> whenever the event happens. <code>e</code> is a table describing it:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="a">print</span>(e.creature.name, <span class="s">&quot;took&quot;</span>, e.damage, <span class="s">&quot;damage from weapon&quot;</span>, e.weapon)
+<span class="k">end</span>)
+</code></pre>
+<p>Some fields are <strong>writable</strong>: the game reads them back after the handlers ran. Some events are <strong>cancellable</strong>:
+<code>e.cancelled = true</code> stops what they announce.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  e.damage = e.damage * <span class="n">2</span>           <span class="c">-- double damage</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;player_death&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.cause == <span class="s">&quot;environment&quot;</span> <span class="k">then</span>
+    e.cancelled = <span class="k">true</span>              <span class="c">-- no drowning</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p>Every event, with its fields, is on the <a href="../events.html">Events</a> page. Mods can invent their own events with
+<code>events.emit</code> and listen with the same <code>on</code>, which is the way mods talk to each other.</p>
+<h2 id="creatures">Creatures</h2>
+<p>Every creature in a hunt is a <strong>Creature</strong> handle: <code>e.creature</code> in events, the result of <code>world.spawn</code>,
+<code>world.nearest</code>, <code>world.creatures</code>. Read and write its fields like a table:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> rex = <span class="a">world</span>.nearest(<span class="s">&quot;trex&quot;</span>)
+<span class="k">if</span> rex <span class="k">then</span>
+  <span class="a">print</span>(rex.name, rex.health, rex.x, rex.z)
+  rex.scale = <span class="n">2</span>          <span class="c">-- twice as big</span>
+  rex.health = <span class="n">3000</span>      <span class="c">-- and much tougher</span>
+  rex.team = <span class="n">1</span>           <span class="c">-- for creature fights</span>
+<span class="k">end</span>
+</code></pre>
+<p>A handle stays the same object for the same creature, so it works as a table key, and <code>c.data</code> is a table for your
+own notes about it. When a creature is removed, or a new hunt begins, its handle goes stale: <code>c.valid</code> becomes false
+and using it raises an error. Keep creatures you track in a table and check <code>valid</code>:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> tracked = {}
+<span class="a">on</span>(<span class="s">&quot;spawn&quot;</span>, <span class="k">function</span>(e) tracked[#tracked + <span class="n">1</span>] = e.creature <span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>()
+  <span class="k">for</span> i = #tracked, <span class="n">1</span>, -<span class="n">1</span> <span class="k">do</span>
+    <span class="k">if</span> <span class="k">not</span> tracked[i].valid <span class="k">then</span> table.remove(tracked, i) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p><code>c.id</code> is a number that identifies the creature for as long as it exists; <code>world.byId(id)</code> finds it again. Use it to
+save references or send them over the network.</p>
+<h3 id="taking-over-a-creatures-ai">Taking over a creature's AI</h3>
+<p>The <a href="behaviour.html">Creature behaviour</a> page goes much further: brains (<code>c.brain</code>) that replace a species' AI while the
+game keeps everything around it, the game's own walking, senses and attacks as creature methods, and Ice Age's AI
+toolkit. The simplest takeover is this one:</p>
+<p>Set <code>c.ai = false</code> and the game's AI stops running for it; your script moves (<code>c:move</code>, <code>c.x</code>, <code>c.yaw</code>) and animates
+it (<code>c.anim</code>, <code>c:animate</code>). For a frame-by-frame decision use the <code>creature_ai</code> event and cancel it for the creatures
+you drive.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a T-Rex that slowly walks to the hunter, whatever happens</span>
+<span class="k">local</span> rex = <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>, <span class="n">4000</span>)
+rex.<span class="a">ai</span> = <span class="k">false</span>
+rex.anim = rex:findAnim(<span class="s">&quot;walk&quot;</span>) <span class="k">or</span> <span class="n">0</span>
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> rex.valid <span class="k">or</span> <span class="k">not</span> rex.alive <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  rex.yaw = math.yaw(rex.x, rex.z, x, z)
+  <span class="k">if</span> rex:distanceTo(x, z) &gt; <span class="n">600</span> <span class="k">then</span> rex:move(<span class="n">400</span> * e.dt) <span class="k">end</span>
+  rex:animate(e.dt)
+<span class="k">end</span>)
+</code></pre>
+<h2 id="coordinates-distances-angles">Coordinates, distances, angles</h2>
+<ul>
+<li><strong>x</strong> and <strong>z</strong> are the ground plane, <strong>y</strong> is height. <code>world.ground(x, z)</code> is the terrain height at a point.</li>
+<li>Distances are in game units: <strong>128 units = 1 metre</strong> (the game divides by 128 for every distance it shows, such as
+  the range of a kill). <code>world.spawnNear("trex", 1500)</code> is about 12 m away. A map is 262144 units (2048 m) on each
+  side: x from 0 to 262144, z from 0 to -262144; the terrain has a cell every 256 units.</li>
+<li><strong>Yaw</strong> is a heading in degrees: 0 looks along -z, 90 along +x, 180 along +z, 270 along -x (on the game's own map:
+  east, south, west, north). The hunter (<code>player.yaw</code>) and creatures (<code>c.yaw</code>) use the same convention. <code>math.yaw(x1, z1, x2, z2)</code> is the yaw from one point
+  to another; <code>math.forward(yaw)</code> the direction of a yaw.</li>
+<li>Screen positions (for <code>draw.*</code>, <code>ui.window</code>) are UI units from the top-left corner; <code>game.project(x, y, z)</code> and
+  <code>c:screen()</code> turn a world position into a screen position.</li>
+</ul>
+<h2 id="time">Time</h2>
+<ul>
+<li><code>frame</code> handlers get <code>e.dt</code>: real seconds since the last frame. Multiply speeds by it.</li>
+<li><code>timer.after</code> / <code>timer.every</code> count real seconds and keep running while paused; check <code>game.paused()</code> if needed.</li>
+<li><code>game.dt()</code> is the game's own time step (0 while paused).</li>
+</ul>
+<h2 id="menus-and-huds">Menus and HUDs</h2>
+<p><code>draw.*</code> paints text and shapes over the game; <code>ui.*</code> makes windows with buttons, sliders, tables and tabs (Dear
+ImGui). Both work inside the <code>draw</code> event; <code>ui.panel</code> adds a tab to the mod menu (F1), the best place for a mod's
+options. <code>mod.setting</code> makes a setting with an automatic widget in the mod menu's <em>Settings</em> tab and saves it.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">mod</span>.setting(<span class="s">&quot;labels&quot;</span>, <span class="k">true</span>, {label = <span class="s">&quot;Show creature labels&quot;</span>})
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> (<span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">mod</span>.settings.labels) <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">world</span>.creatures({radius = <span class="n">6000</span>})) <span class="k">do</span>
+    <span class="k">local</span> sx, sy = c:screen()
+    <span class="k">if</span> sx <span class="k">then</span>
+      <span class="a">draw</span>.text(sx, sy - <span class="n">22</span>, c.name, <span class="s">&quot;white&quot;</span>, <span class="n">18</span>, <span class="s">&quot;center&quot;</span>)
+      <span class="a">draw</span>.bar(sx - <span class="n">35</span>, sy - <span class="n">4</span>, <span class="n">70</span>, <span class="n">6</span>, c.health / c.maxHealth, <span class="s">&quot;red&quot;</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h3 id="the-games-own-hud">The game's own HUD</h3>
+<p>The game's HUD — the MENU tab, the health bar, the ammo count, the compass, the trophy window and the rest — is yours
+to change too. <a href="../api/hud.html"><code>hud</code></a> hides, moves and resizes its parts, so a mod can replace one with its own drawing, and Esc
+comes to the mods first as the <a href="../events.html#ev-back"><code>back</code></a> event:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- no MENU tab (Esc opens the menu, and closes it again) and an ammo counter of our own</span>
+<span class="a">hud</span>.hide(<span class="s">&quot;menu&quot;</span>, <span class="s">&quot;ammo&quot;</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">local</span> total, loaded = <span class="a">player</span>.ammo()
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">and</span> total <span class="k">then</span>
+    <span class="a">draw</span>.text(e.width - <span class="n">30</span>, e.height - <span class="n">50</span>, loaded .. <span class="s">&quot; / &quot;</span> .. total, <span class="s">&quot;#ffd040&quot;</span>, <span class="n">26</span>, <span class="s">&quot;right&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- a bigger compass, a little higher</span>
+<span class="a">hud</span>.scale(<span class="s">&quot;compass&quot;</span>, <span class="n">1.6</span>)
+<span class="a">hud</span>.offset(<span class="s">&quot;compass&quot;</span>, <span class="n">0</span>, -<span class="n">40</span>)
+</code></pre>
+<p>Hidden parts come back with <code>hud.show</code>, <code>hud.reset</code> or a reload (F9). <a href="examples.html#clean-hud">Clean HUD</a> is a complete example.</p>
+<h3 id="the-games-menus">The game's menus</h3>
+<p>The menus are open to mods as well, in the game's own style: <a href="../api/menu.html"><code>menu</code></a> adds buttons of the game's kind
+to the main menu, MORE, the hunt menu's pages and the hunt's menu, hides or moves the game's buttons, and opens whole
+pages drawn with the game's backgrounds, fonts and buttons; <code>menu_action</code> hears a menu button before the game does, and
+the <code>gui</code> event draws with the game's sprites and fonts (<code>draw.sprite</code>). <a href="menus.html">Menus and pages</a> is the guide:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> page = <span class="a">menu</span>.page(<span class="s">&quot;mymod:about&quot;</span>, {title = <span class="s">&quot;My mod&quot;</span>})
+page:text(<span class="s">&quot;Made for the hunters of the PC port.&quot;</span>, {width = <span class="n">300</span>})
+<span class="a">menu</span>.button(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;MY MOD&quot;</span>, <span class="k">function</span>() page:open() <span class="k">end</span>)
+</code></pre>
+<h2 id="phones-touch-buttons">Phones: touch buttons</h2>
+<p>The Android edition plays with the original touch controls: no keyboard, so a key your mod binds cannot be pressed
+there. Give it an on-screen button: <code>keys.bind</code>'s <code>touch</code> option makes one that presses the key, or <code>touch.button</code> makes
+one with a key, a function, or both. On the PC nothing changes (the buttons never show there, the key works as before).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">keys</span>.bind(<span class="s">&quot;B&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">then</span> spawnBoss() <span class="k">end</span>
+<span class="k">end</span>, {<span class="a">touch</span> = {label = <span class="s">&quot;BOSS&quot;</span>}})                      <span class="c">-- B on a PC, a BOSS button on a phone</span>
+
+<span class="a">touch</span>.button({label = <span class="s">&quot;FLARE&quot;</span>, x = -<span class="n">100</span>, y = -<span class="n">260</span>, size = <span class="n">80</span>, onTap = fireFlare})   <span class="c">-- a phone only</span>
+</code></pre>
+<p>Buttons are placed in mod pixels (<code>x</code> / <code>y</code> below 0: from the right / bottom edge) and show in a hunt while nothing
+covers the 3D view (<code>when = "menus"</code> or <code>"always"</code> for elsewhere). The finger on a button never reaches the game. Other
+phone notes: Back is the game's back key (the <code>back</code> event), the mod menu and the console are tabs of the MODS screen,
+and <code>game.platform()</code> is <code>"android"</code>. <code>touch.available()</code> tells whether buttons show.</p>
+<h2 id="sharing-between-mods">Sharing between mods</h2>
+<ul>
+<li><strong>Exports:</strong> put functions in <code>mod.exports</code>; other mods call <code>mods.get("yourid")</code> (in or after <code>mods_loaded</code>).</li>
+<li><strong>Events:</strong> <code>events.emit("yourid:something", data)</code>; others <code>on("yourid:something", ...)</code>.</li>
+<li><strong>Library mods:</strong> <code>require("@libid/module")</code> loads a Lua file from another mod's folder into your mod.</li>
+</ul>
+<h2 id="the-sandbox">The sandbox</h2>
+<p>Each mod has its own globals; the API tables are copies. Mods cannot touch the computer outside the game: no <code>io</code>,
+no <code>os.execute</code>, no loading of binary code. Files come from your own mod folder (<code>mod.read</code>), data goes to your save
+file (<code>mod.save</code>). Endless loops are stopped after 3 seconds with an error instead of freezing the game.</p>
+<h2 id="performance">Performance</h2>
+<ul>
+<li><code>frame</code>, <code>draw</code>, <code>creature_ai</code> and <code>creature_after_ai</code> run very often. <code>creature_ai</code> runs once per creature per
+  frame: hundreds of times per frame on a full map. Return early for creatures you do not care about.</li>
+<li><code>world.creatures()</code> builds a list every call; call it once per frame at most, with a <code>radius</code> when you can.</li>
+<li>Use <code>timer.every</code> for anything that does not need to happen every frame.</li>
+<li>Unused events cost nothing: the game only builds an event table when some mod listens.</li>
+</ul>
+<h2 id="both-games">Both games</h2>
+<p>The PC port runs Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each its own copy of the game; a script mod
+runs in the games its mod.json lists in <code>"games"</code> (<a href="mods.html#games">Games</a>). The API is the same in both: every
+function, event and field. What differs is the game's content, and a mod made for both games picks it with
+<code>game.id()</code> (<code>"dinohunter"</code> or <code>"iceage"</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Per game</th>
+<th>Dinosaur Hunter</th>
+<th>Ice Age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>species ids and type numbers (<code>world.spawn</code>, <code>c.species</code>, content packs)</td>
+<td>dinosaurs: <code>trex</code> 24, <code>velociraptor</code> 21 ...</td>
+<td>animals: <code>mammoth</code> 123, <code>wolf</code> 118 ...</td>
+</tr>
+<tr>
+<td>animation numbers (<code>c.anim</code>, <code>c:findAnim</code> finds nothing by name in either game's files)</td>
+<td>per species</td>
+<td>walk 0, run 1, then idles, attack, lunge</td>
+</tr>
+<tr>
+<td>maps (<code>game.area()</code>)</td>
+<td>0-6</td>
+<td>0-4</td>
+</tr>
+<tr>
+<td>texts (<code>game.text</code>, <code>game.setText</code>)</td>
+<td><code>strings.csv</code> keys</td>
+<td><code>strings_ia.csv</code> first, then <code>strings.csv</code></td>
+</tr>
+<tr>
+<td>content registry built-ins, menu entries of content packs</td>
+<td>yes</td>
+<td>yes (each game's own built-ins; <a href="content.html#both-games">Content packs</a>)</td>
+</tr>
+<tr>
+<td>save folder (mod data, settings)</td>
+<td><code>carnivores</code></td>
+<td><code>carnivores-iceage</code></td>
+</tr>
+</tbody>
+</table>
+<p>The species tables with their animations are on the <a href="../api/world.html#species">world page</a>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- one mod, both games</span>
+<span class="k">local</span> PREY = { dinohunter = <span class="s">&quot;parasaurolophus&quot;</span>, iceage = <span class="s">&quot;deer&quot;</span> }
+<span class="a">keys</span>.bind(<span class="s">&quot;F6&quot;</span>, <span class="k">function</span>() <span class="a">world</span>.spawnNear(PREY[<span class="a">game</span>.id()], <span class="n">3000</span>) <span class="k">end</span>)
+</code></pre>
+<h2 id="api-versions">API versions</h2>
+<p>The modding API grows over time; nothing is ever removed or changed in a way that breaks a working mod. Every release
+that adds to it raises <code>game.apiVersion()</code> by one, and the reference marks what came later with <em>since API N</em>. A mod
+that needs newer functions puts <code>"api": N</code> into its mod.json: older games then show it as failed with the reason
+("needs API version N") instead of running into missing functions. Inside a mod you can also check at run time:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">game</span>.apiVersion() &gt;= <span class="n">2</span> <span class="k">then</span>
+  <span class="c">-- use something newer</span>
+<span class="k">end</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Release</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2.0.1</td>
+<td>the first API</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.1.0</td>
+<td><code>game.id()</code>, the <code>games</code> field of <code>mods.list()</code> entries</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2.2.0 (PC and the Android edition)</td>
+<td>every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer (<a href="data.html">Game data</a>); creature behaviour: brains, the game's creature functions, <code>ai.*</code>, the behaviour events (<a href="behaviour.html">Creature behaviour</a>); zones, populations, herds and packs (<code>zone.*</code>, <code>population.*</code>, <code>group.*</code>, <a href="world.html">World</a>); <code>menu.*</code>, <code>draw.sprite</code>, the <code>gui</code> event and the menu events (<a href="menus.html">Menus and pages</a>); equipment and Ice Age hunt-menu entries in content packs, per-game content folders (<a href="content.html">Content packs</a>); <code>touch.*</code> (on-screen buttons on a phone), <code>keys.bind</code>'s options table (<code>touch</code>, <code>priority</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.3.0</td>
+<td>the picture: <code>shader.world</code>, <code>shader.screen</code>, <code>shader.targets</code>, <code>shader.post</code>, <code>shader.setSource</code> (<a href="shaders.html">Shaders</a>); weather: <code>weather.*</code> (rain, thunderstorms, snow, cover, presets that fade), the <code>lightning</code> event, <code>world.weather.snow</code> in Dinosaur Hunter (<a href="weather.html">Weather</a>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2.5.0</td>
+<td><code>sound.ambience</code>: the map's own ambient sounds louder, quieter or off; a map's <code>loadout</code> in content packs (its hunt starts from the map page with fixed weapons and equipment, <a href="content.html#maps-contentmapsjson">Content packs</a>), <code>loadout</code> in <code>content.maps()</code> entries; touch buttons drawn like the game's (<code>touch.button</code>'s <code>icon</code> and <code>replace</code>, <code>touch.icon</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>A mod that uses something newer but should still run on older games checks for it instead of asking for the newer
+API in its <code>mod.json</code>: <code>if sound.ambience then sound.ambience(0) end</code> does nothing on a game before API 5.</p>
+<h2 id="reloading">Reloading</h2>
+<p><strong>F9</strong> (or <em>Reload scripts</em> in the mod menu, or <code>reload()</code> in the console) unloads every script mod and runs them
+again: handlers, timers, windows and panels are dropped, <code>unload</code> fires first so mods can save. The game world stays
+as it is; creatures your mod spawned are still there (find them again with <code>world.creatures</code>). What the scripts
+switched on goes back to the game's own: API 3's definition changes (the journal), and the world switches
+<code>world.god</code>, <code>world.invisible</code>, <code>world.frozen</code>, <code>world.fights</code>, a possession and <code>camera.follow</code> (the hunter stays where
+the follow camera took him). The same happens when a mod is switched off in the Mods screen and when the game quits.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

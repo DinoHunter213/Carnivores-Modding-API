@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>net - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html" class="current">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>net</h1>
+<p class="lead">Multiplayer: host, join, messages, the automatic sync, other players.</p>
+<div class="intro"><p>Read <a href="../guides/network.html">Multiplayer and networking</a> first. Functions that connect or send need the player's
+permission for your mod (<code>net.request</code>); without it they return <code>nil, "network use is not allowed ..."</code>.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#net.defaultPort"><code>net.defaultPort</code></a></li>
+<li><a href="#net.allowed"><code>net.allowed</code></a></li>
+<li><a href="#net.request"><code>net.request</code></a></li>
+<li><a href="#net.host"><code>net.host</code></a></li>
+<li><a href="#net.join"><code>net.join</code></a></li>
+<li><a href="#net.leave"><code>net.leave</code></a></li>
+<li><a href="#net.kick"><code>net.kick</code></a></li>
+<li><a href="#net.active"><code>net.active</code></a></li>
+<li><a href="#net.connected"><code>net.connected</code></a></li>
+<li><a href="#net.isHost"><code>net.isHost</code></a></li>
+<li><a href="#net.self"><code>net.self</code></a></li>
+<li><a href="#net.name"><code>net.name</code></a></li>
+<li><a href="#net.port"><code>net.port</code></a></li>
+<li><a href="#net.error"><code>net.error</code></a></li>
+<li><a href="#net.peers"><code>net.peers</code></a></li>
+<li><a href="#net.stats"><code>net.stats</code></a></li>
+<li><a href="#net.send"><code>net.send</code></a></li>
+<li><a href="#net.on"><code>net.on</code></a></li>
+<li><a href="#net.discover"><code>net.discover</code></a></li>
+<li><a href="#net.lanGames"><code>net.lanGames</code></a></li>
+<li><a href="#net.sync"><code>net.sync</code></a></li>
+<li><a href="#net.syncSettings"><code>net.syncSettings</code></a></li>
+<li><a href="#net.huntRemotes"><code>net.huntRemotes</code></a></li>
+<li><a href="#net.mirroring"><code>net.mirroring</code></a></li>
+<li><a href="#net.standIn"><code>net.standIn</code></a></li>
+<li><a href="#net.standInPeer"><code>net.standInPeer</code></a></li>
+<li><a href="#net.remoteHunter"><code>net.remoteHunter</code></a></li>
+<li><a href="#net.hostIndex"><code>net.hostIndex</code></a></li>
+<li><a href="#net.creature"><code>net.creature</code></a></li>
+<li><a href="#net.lastHitBy"><code>net.lastHitBy</code></a></li>
+<li><a href="#net.packCreatures"><code>net.packCreatures</code></a></li>
+<li><a href="#net.applyCreatures"><code>net.applyCreatures</code></a></li>
+<li><a href="#net.packHunter"><code>net.packHunter</code></a></li>
+<li><a href="#net.applyHunter"><code>net.applyHunter</code></a></li>
+<li><a href="#net.packHit"><code>net.packHit</code></a></li>
+<li><a href="#net.applyHit"><code>net.applyHit</code></a></li>
+</ul></div>
+<h2>Fields</h2><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="net.defaultPort"><td><code>net.defaultPort</code></td><td class="type">integer</td><td>read</td><td>27015</td></tr>
+</table>
+<h2>Functions</h2>
+<section class="entry" id="net.allowed">
+<h3><a class="hash" href="#net.allowed">#</a> <code><span class="fn">net.allowed</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the player allowed your mod to use the network.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.request">
+<h3><a class="hash" href="#net.request">#</a> <code><span class="fn">net.request</span>(<span class="p opt">reason?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Asks the player for permission (once; the answer is remembered and changeable in F1 → Network). <code>net_consent</code> tells the answer.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>reason</code> <span class="optional">optional</span></td><td class="type">string</td><td>shown to the player</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when already allowed</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="k">not</span> <span class="a">net</span>.request(<span class="s">&quot;for co-op hunts&quot;</span>) <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;waiting for the player&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="net.host">
+<h3><a class="hash" href="#net.host">#</a> <code><span class="fn">net.host</span>(<span class="p opt">port?</span>, <span class="p opt">name?</span>, <span class="p opt">maxPlayers?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Hosts a session.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>port</code> <span class="optional">optional</span></td><td class="type">integer</td><td>UDP port (default 27015)</td></tr>
+<tr><td><code>name</code> <span class="optional">optional</span></td><td class="type">string</td><td>your player name (default: the Network tab's)</td></tr>
+<tr><td><code>maxPlayers</code> <span class="optional">optional</span></td><td class="type">integer</td><td>default 8</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td>true, or nil and an error</td></tr>
+</table>
+</section>
+<section class="entry" id="net.join">
+<h3><a class="hash" href="#net.join">#</a> <code><span class="fn">net.join</span>(<span class="p">address</span>, <span class="p opt">port?</span>, <span class="p opt">name?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Joins a session. Asynchronous: <code>net_joined</code> for peer 0 means you are in; <code>net_left</code> for peer 0 carries the reason it failed.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>address</code></td><td class="type">string</td><td>IPv4 address or host name</td></tr>
+<tr><td><code>port</code> <span class="optional">optional</span></td><td class="type">integer</td><td>default 27015</td></tr>
+<tr><td><code>name</code> <span class="optional">optional</span></td><td class="type">string</td><td>your player name</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td>true when the attempt started, or nil and an error</td></tr>
+</table>
+</section>
+<section class="entry" id="net.leave">
+<h3><a class="hash" href="#net.leave">#</a> <code><span class="fn">net.leave</span>()</code></h3>
+<div class="desc"><p>Leaves the session (the host ends it for everyone).</p></div>
+</section>
+<section class="entry" id="net.kick">
+<h3><a class="hash" href="#net.kick">#</a> <code><span class="fn">net.kick</span>(<span class="p">peer</span>, <span class="p opt">reason?</span>)</code></h3>
+<div class="desc"><p>The host removes a player.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>reason</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.active">
+<h3><a class="hash" href="#net.active">#</a> <code><span class="fn">net.active</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Hosting, joining or joined.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.connected">
+<h3><a class="hash" href="#net.connected">#</a> <code><span class="fn">net.connected</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Hosting, or accepted by the host.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.isHost">
+<h3><a class="hash" href="#net.isHost">#</a> <code><span class="fn">net.isHost</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether this game hosts.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.self">
+<h3><a class="hash" href="#net.self">#</a> <code><span class="fn">net.self</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Your player id.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>your id (0 = host), -1 outside a session</td></tr>
+</table>
+</section>
+<section class="entry" id="net.name">
+<h3><a class="hash" href="#net.name">#</a> <code><span class="fn">net.name</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>Your player name.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.port">
+<h3><a class="hash" href="#net.port">#</a> <code><span class="fn">net.port</span>() <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>The UDP port in use.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.error">
+<h3><a class="hash" href="#net.error">#</a> <code><span class="fn">net.error</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>The last error.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.peers">
+<h3><a class="hash" href="#net.peers">#</a> <code><span class="fn">net.peers</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Everyone in the session, you included.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of {id, name, ping, host, self}</td></tr>
+</table>
+</section>
+<section class="entry" id="net.stats">
+<h3><a class="hash" href="#net.stats">#</a> <code><span class="fn">net.stats</span>(<span class="p opt">peer?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Traffic statistics.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code> <span class="optional">optional</span></td><td class="type">integer</td><td>one player (default: all traffic)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{ping, bytesSent, bytesReceived, packetsSent, packetsReceived, resends, sendRate, receiveRate}</td></tr>
+</table>
+</section>
+<section class="entry" id="net.send">
+<h3><a class="hash" href="#net.send">#</a> <code><span class="fn">net.send</span>(<span class="p">to</span>, <span class="p">topic</span>, <span class="p">data</span>, <span class="p opt">reliable?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Sends a message.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>to</code></td><td class="type">integer|nil</td><td>a player id, nil = everyone else</td></tr>
+<tr><td><code>topic</code></td><td class="type">string</td><td>your message name, e.g. "mymod:score"</td></tr>
+<tr><td><code>data</code></td><td class="type">any</td><td>string, number, boolean or table (as JSON)</td></tr>
+<tr><td><code>reliable</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>default true; false for small, frequent state</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td>true, or nil and an error</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">net</span>.send(<span class="k">nil</span>, <span class="s">&quot;arena:score&quot;</span>, {red = <span class="n">3</span>, blue = <span class="n">1</span>})</code></pre>
+</section>
+<section class="entry" id="net.on">
+<h3><a class="hash" href="#net.on">#</a> <code><span class="fn">net.on</span>(<span class="p">topic</span>, <span class="p">fn</span>, <span class="p opt">priority?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Listens for messages of one topic.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>topic</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>fn(e): e.from, e.topic, e.data, e.reliable</td></tr>
+<tr><td><code>priority</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>listener id (events.off)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">net</span>.<span class="a">on</span>(<span class="s">&quot;arena:score&quot;</span>, <span class="k">function</span>(e) score = e.data <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="net.discover">
+<h3><a class="hash" href="#net.discover">#</a> <code><span class="fn">net.discover</span>(<span class="p opt">port?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean|nil</span></code></h3>
+<div class="desc"><p>Asks the local network for games (answers in net.lanGames a moment later).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>port</code> <span class="optional">optional</span></td><td class="type">integer</td><td>default 27015</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.lanGames">
+<h3><a class="hash" href="#net.lanGames">#</a> <code><span class="fn">net.lanGames</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Games found on the local network.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of {address, port, name, players, maxPlayers}</td></tr>
+</table>
+</section>
+<section class="entry" id="net.sync">
+<h3><a class="hash" href="#net.sync">#</a> <code><span class="fn">net.sync</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>The automatic sync of creatures, players and hits (switch it on in every game).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether the automatic sync is on</td></tr>
+</table>
+</section>
+<section class="entry" id="net.syncSettings">
+<h3><a class="hash" href="#net.syncSettings">#</a> <code><span class="fn">net.syncSettings</span>(<span class="p opt">settings?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Tunes the automatic sync.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>settings</code> <span class="optional">optional</span></td><td class="type">table</td><td>{rate, nearRadius, sweepSeconds, hits, hunters}</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the current settings</td></tr>
+</table>
+</section>
+<section class="entry" id="net.huntRemotes">
+<h3><a class="hash" href="#net.huntRemotes">#</a> <code><span class="fn">net.huntRemotes</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether creatures notice and attack the other players too (default on).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.mirroring">
+<h3><a class="hash" href="#net.mirroring">#</a> <code><span class="fn">net.mirroring</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether this game shows the host's creatures.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.standIn">
+<h3><a class="hash" href="#net.standIn">#</a> <code><span class="fn">net.standIn</span>(<span class="p">peer</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>The figure of another player in your game.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.standInPeer">
+<h3><a class="hash" href="#net.standInPeer">#</a> <code><span class="fn">net.standInPeer</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">integer|nil</span></code></h3>
+<div class="desc"><p>The player a figure stands for (nil: a normal creature).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.remoteHunter">
+<h3><a class="hash" href="#net.remoteHunter">#</a> <code><span class="fn">net.remoteHunter</span>(<span class="p">peer</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<div class="desc"><p>Another player's latest state.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{x, y, z, yaw, pitch, weapon, health, inHunt, hidden}</td></tr>
+</table>
+</section>
+<section class="entry" id="net.hostIndex">
+<h3><a class="hash" href="#net.hostIndex">#</a> <code><span class="fn">net.hostIndex</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">integer|nil</span></code></h3>
+<div class="desc"><p>The creature's index in the host's game: the same number in every game.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.creature">
+<h3><a class="hash" href="#net.creature">#</a> <code><span class="fn">net.creature</span>(<span class="p">hostIndex</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>This game's handle for the host's creature.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>hostIndex</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.lastHitBy">
+<h3><a class="hash" href="#net.lastHitBy">#</a> <code><span class="fn">net.lastHitBy</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">integer|nil</span></code></h3>
+<div class="desc"><p>Host: the player whose shot last hurt it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.packCreatures">
+<h3><a class="hash" href="#net.packCreatures">#</a> <code><span class="fn">net.packCreatures</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Your own sync: the creatures' state.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type">table</td><td>{huntableOnly, aliveOnly, radius}</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>chunks (strings) to send</td></tr>
+</table>
+</section>
+<section class="entry" id="net.applyCreatures">
+<h3><a class="hash" href="#net.applyCreatures">#</a> <code><span class="fn">net.applyCreatures</span>(<span class="p">chunk</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Your own sync: follow the host's creatures.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>chunk</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>creatures in it, -1 = not applicable</td></tr>
+</table>
+</section>
+<section class="entry" id="net.packHunter">
+<h3><a class="hash" href="#net.packHunter">#</a> <code><span class="fn">net.packHunter</span>() <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>Your own sync: your hunter's state.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.applyHunter">
+<h3><a class="hash" href="#net.applyHunter">#</a> <code><span class="fn">net.applyHunter</span>(<span class="p">peer</span>, <span class="p">data</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Your own sync: show a player's figure.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>data</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.packHit">
+<h3><a class="hash" href="#net.packHit">#</a> <code><span class="fn">net.packHit</span>(<span class="p">c</span>, <span class="p">damage</span>, <span class="p">kill</span>) <span class="arrow">&rarr;</span> <span class="ret">string</span></code></h3>
+<div class="desc"><p>Your own sync: a hit for the host.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>damage</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>kill</code></td><td class="type">boolean</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="net.applyHit">
+<h3><a class="hash" href="#net.applyHit">#</a> <code><span class="fn">net.applyHit</span>(<span class="p">peer</span>, <span class="p">data</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Host: apply a player's hit.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>peer</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>data</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

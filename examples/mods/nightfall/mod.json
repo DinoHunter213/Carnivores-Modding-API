@@ -1,0 +1,8 @@
+{
+  "name": "Nightfall",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "A horror hunt: the Nightfall map is Manya Jungle at night, and something out there answers your calls. Survive till dawn.",
+  "games": ["dinohunter"],
+  "api": 4
+}

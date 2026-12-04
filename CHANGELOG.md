@@ -3,6 +3,75 @@
 Windows, Linux and Android share one version number: every release has all three builds. Up to 2.3.0 the Android app
 had a repository of its own (Carnivores-Android); its changes are listed here under **Android**.
 
+## 2.5.0
+
+### Community mods in the game
+
+- **The Mods screen has a Community mods tab**: the mods submitted to the community site that run in your game and its
+  version (Ice Age mods in Ice Age, nothing that needs a newer game), with their pictures, descriptions and versions.
+  **Install** with one tap: the mod is downloaded, checked against the site's checksum and switched on at once, with
+  the mods it requires. **Update** when the site has a newer version, **Remove** to delete it. Windows, Linux (with the
+  system's libcurl) and Android. The game contacts the site only once you open the tab.
+- The Mods screen opens on that tab while no mods are installed. Mods shared anywhere else still go into the mods folder
+  by hand (the Installed tab).
+- Mods can use JPEG images too (`draw.image`, `ui.image`, glTF textures), not only PNG.
+
+### The game's own look for the mod screens
+
+- **The Mods screen, the mod menu, the console, the key bindings and your mods' windows look like the game now**:
+  Dinosaur Hunter draws them with its hazard-striped popup frame, its stone buttons and its red lamps for check boxes;
+  Ice Age with its icy stone. Buttons, tabs and titles are in the game's own lettering, text in the font of its hunt
+  menu. It all comes from the game's files, so a mod that changes the menus' art changes these screens too. Text a
+  mod draws on the HUD is in the game's font as well.
+- **A new Installed tab**: every mod on a card with its picture, version and description, and the mod you pick in full
+  beside the list: switch it on or off, **Remove** it, **Update** it when the community site has a newer version, open
+  its page. Switching mods on and off and changing their order apply at once: there is no Apply any more.
+- On the PC a mod's windows (`ui.window`) are bigger by as much as the new lettering is (the size the mod asks for,
+  about 1.5 times), so what fitted before still fits, and a window that would reach past the screen's edge moves in.
+- **On a phone** the mod screens scroll with a finger (drag and flick, as any list on the phone), their buttons are
+  bigger and the buttons of a row that does not fit go on to the next line.
+
+### Modding API 5
+
+- **`sound.ambience(volume)`**: the map's own ambient sounds (the zone's background loop and the random birds, insects
+  and frogs around the hunter) louder, quieter or off, for the hunt; your mod's sounds are not touched. Undone when
+  the mod unloads. A mod for older games too checks first: `if sound.ambience then ... end`.
+- **A map's `loadout`** in content packs: `"loadout": {"weapons": ["pistol"], "equipment": []}` makes a new map start
+  its hunt from the map page: NEXT goes straight into the hunt, for the map's first `huntable` species, with only these
+  weapons and this equipment, whatever licences the player owns and without paying for them. Older games ignore the
+  field and show the species and weapon pages as usual. `content.maps()` entries have it too.
+- **Touch buttons that look like the game's**: `touch.button{icon = "hud/light.png"}` draws the game's yellow disc with
+  your picture cut out of it, like the game's own buttons (`touch.icon` changes it), and `replace = "binoculars"` (or
+  `"call"`, `"weapon"`, `"fire"`, `"resupply"`) puts your button in the place of one of the game's: the game's makes
+  way while yours is there. Older games ignore both: give the button a label too.
+
+### Examples
+
+- **Nightfall**: a horror hunt for Dinosaur Hunter, made only with the Mod API. On the map Nightfall (Manya Jungle at
+  night) you are dropped off alone in a storm: switch on four radio beacons before the pickup at dawn, read the survey
+  team's notes, keep your flashlight charged, and stay away from what answers your calls. On a phone its flashlight
+  button takes the binoculars' place, and USE shows only when there is something to use. It is on the community site
+  too: **MODS** → **Community mods** → **Install**.
+- **Flashlight & Weather**: Nightfall's flashlight in every hunt (F, or its button on a phone), and the hunt's weather
+  from the mod menu's **Weather** tab: presets that fade in, Nightfall's black rainy night among them, then the rain,
+  the clouds, the lightning, the snow, how far you see and how dark it is.
+
+### Documentation
+
+- **A new look for the documentation website**: the API search in the header, the contents beside every page (a
+  menu on a phone), every function on a card of its own. Prefer the old look? **Switch to the classic style** at the
+  bottom of any page: the website remembers the choice, and the same link brings the new look back.
+- The website links to the community mods site in its header.
+
+### Fixes
+
+- **Again** on a hunt's results (after dying, say) starts the new hunt for mods too: they get `hunt_end` and then
+  `hunt_start`, as when a hunt begins from the menus. Mods that set up their hunt there (flocks, creatures they add or
+  send away) were not set up for a hunt begun with Again.
+- On a phone, `game.screen()`, `ui.screen()` and `draw.screen()` give the screen in the units mods draw and place
+  windows in, as on PC and as the `draw` event's `e.width` / `e.height` (they gave its pixels, some 3 times more: a HUD
+  placed from them was off the screen).
+
 ## 2.4.0 — models from Blender
 
 ### One home for PC and Android

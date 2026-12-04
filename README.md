@@ -8,14 +8,14 @@
 **Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age in one program, on Windows, Linux and Android — and mods for
 everything.**
 
-[**Download**](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) &nbsp;·&nbsp; [**Documentation**](https://dinohunter213.github.io/Carnivores-Modding-API/) &nbsp;·&nbsp; [Modding guide](modding/README.md) &nbsp;·&nbsp; [Example mods](examples) &nbsp;·&nbsp; [Changelog](CHANGELOG.md)
+[**Download**](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) &nbsp;·&nbsp; [**Documentation**](https://dinohunter213.github.io/Carnivores-Modding-API/) &nbsp;·&nbsp; [Modding guide](modding/README.md) &nbsp;·&nbsp; [Example mods](examples) &nbsp;·&nbsp; [Community mods](https://dinohunter213.github.io/Carnivores-Community-Mods/) &nbsp;·&nbsp; [Changelog](CHANGELOG.md)
 
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2b6cb0)
 ![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-c08a1e)
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
 ![Dinosaur Hunter HD + Ice Age](https://img.shields.io/badge/games-Dinosaur%20Hunter%20HD%20%2B%20Ice%20Age-2f7f8f)
 ![Lua 5.4 mods](https://img.shields.io/badge/mods-Lua%205.4-4a4aa8)
-![Version](https://img.shields.io/badge/version-2.4.0-a33a2a)
+![Version](https://img.shields.io/badge/version-2.5.0-a33a2a)
 ![Docs and examples: MIT](https://img.shields.io/badge/docs%20%26%20examples-MIT-555)
 
 </div>
@@ -40,9 +40,9 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 | System | File |
 |---|---|
-| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.4.0-windows-x64.zip` |
-| **Linux** x86-64 | `carnivores-pc-2.4.0-linux-x64.tar.gz` |
-| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.4.0.apk` |
+| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.5.0-windows-x64.zip` |
+| **Linux** x86-64 | `carnivores-pc-2.5.0-linux-x64.tar.gz` |
+| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.5.0.apk` |
 
 ## Features
 
@@ -55,6 +55,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 | 🖱️ **On the PC** | Mouse look, every key and mouse button rebindable, fullscreen or any window size, two-column main menus with Quit. Native Windows and Linux builds. |
 | 👆 **On the phone** | The games' own touch controls and phone layout, lefty mode and firing options, landscape clear of the camera cutout. One-tap setup from the installed game; long-press the app icon to start either game. |
 | 🚫 **No store, no ads** | No in-app purchases, ads, video unlocks, accounts or "Pro" upgrade in either game. Credits come from hunting, as in the original full games. |
+| 🧩 **Community mods** | **MODS → Community mods** lists the mods shared on the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) that run in your game: install, update or remove one with a tap. Share your own there too. |
 | 📁 **File mods** | Replace textures, models, sounds, maps and texts by dropping files with the game's names into a mod folder. |
 | 🧊 **Models from Blender** | Creatures, weapons and objects made in Blender go into a mod as glTF (`.glb`), with their skeleton, animations and texture. |
 | 📦 **Content packs** | New animals, weapons, maps and equipment in both games' hunt menus, every price and hunt rule, and where animals live — in herds or packs — in plain JSON. |
@@ -76,7 +77,7 @@ Every release has all three builds — the [latest release](https://github.com/D
   </tr>
   <tr>
     <td><img src="docs/assets/arena.jpg" alt="Dino Arena"><br><sub><b>Dino Arena</b> — a whole game mode in one Lua file</sub></td>
-    <td><img src="docs/assets/android-mods-screen.jpg" alt="The Mods screen on a phone"><br><sub><b>The Mods screen</b> — installed mods, the mod menu, the Lua console</sub></td>
+    <td><img src="docs/assets/android-mods-screen.jpg" alt="The Mods screen on a phone"><br><sub><b>The Mods screen</b> — installed mods, community mods, the mod menu, the Lua console</sub></td>
   </tr>
   <tr>
     <td><img src="docs/assets/mod-menu.jpg" alt="The mod menu"><br><sub><b>The mod menu (F1)</b> — a mod's own admin panel</sub></td>
@@ -88,7 +89,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Windows and Linux
 
-1. **Download** `carnivores-pc-2.4.0-windows-x64.zip` or `carnivores-pc-2.4.0-linux-x64.tar.gz` from the
+1. **Download** `carnivores-pc-2.5.0-windows-x64.zip` or `carnivores-pc-2.5.0-linux-x64.tar.gz` from the
    [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest).
 2. **Unpack** it anywhere and start `carnivores.exe` (Windows) or `./carnivores` (Linux).
 3. **Drop the 2.0.1 APK** of Carnivores: Dinosaur Hunter HD or of Carnivores: Ice Age onto the setup window (an
@@ -98,7 +99,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Android
 
-1. **Download** `carnivores-android-2.4.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
+1. **Download** `carnivores-android-2.5.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
 2. **Open it.** Android asks once to allow installing apps from your browser or file manager.
 3. **Start Carnivores (Modded).** If the original game (2.0.1) is installed, tap **Use the installed …**; otherwise
    choose the 2.0.1 APK of Carnivores: Dinosaur Hunter HD or Carnivores: Ice Age (an `.apk`, or an `.xapk` / `.apks`
@@ -186,8 +187,9 @@ on("draw", function(e)
 end)
 ```
 
-**In the game on the PC:** **MODS** on the main menu switches mods on and off and sets their order, **F1** opens the
-mod menu, **`** opens the Lua console, and **F9** reloads every script — mid-hunt, too.
+**In the game on the PC:** **MODS** on the main menu switches mods on and off and sets their order (and its
+**Community mods** tab installs mods from the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/)), **F1** opens the mod menu, **`** opens the Lua
+console, and **F9** reloads every script — mid-hunt, too.
 
 **On the phone:** the **MODS** screen has the same switches, the mod menu, the Lua console (with the phone's keyboard)
 and **Reload scripts**; in a hunt, the menu's **MODS** cell or a three-finger tap opens the mod menu. Getting mods onto
@@ -195,6 +197,7 @@ the phone:
 
 | | How |
 |---|---|
+| **Community mods** | **MODS** → **Community mods**, and tap **Install** on a mod from the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) |
 | **Import mod** | **MODS** → **Installed** → **Import mod (.zip)**, and pick the zip |
 | **Open with** | tap a downloaded mod zip in the browser or in Files and choose **Carnivores (Modded)** |
 | **Use a folder** | **MODS** → **Installed** → **Use a folder…**: a folder of your choice (e.g. `Documents/Carnivores Mods`), read again at every start and on **Reload scripts** — edit Lua on the phone and reload |
@@ -231,7 +234,7 @@ from, a glTF inspector, and a cleaner that removes your home folder from a `.ble
 
 ### Example mods
 
-Twenty-one complete mods in [`examples/mods`](examples/mods), with a [gallery and screenshots](examples) — copy one into
+Twenty-three complete mods in [`examples/mods`](examples/mods), with a [gallery and screenshots](examples) — copy one into
 your `mods` folder to try it. Most run in both games.
 
 | Mod | Kind | What it does |
@@ -246,7 +249,9 @@ your `mods` folder to try it. Most run in both games.
 | [**Dino Arena**](examples/mods/arena) | script | team fights between dinosaurs (Ice Age: its animals): pens, a shrinking ring, hazards, bets, tournaments, a results page |
 | [**Survival Waves**](examples/mods/survival_waves) | script | waves of packs that hunt you; three lives; your best wave is saved |
 | [**Shader Lab**](examples/mods/shader_lab) | script | every shader effect in one window: presets, a VHS camcorder, every value as a slider, an editor for the game's shaders |
+| [**Nightfall**](examples/mods/nightfall) | content + script + model | a horror hunt: Manya Jungle at night in a storm, radio beacons to switch on before dawn, a flashlight on a battery, and something out there that answers your calls |
 | [**Storm Chaser**](examples/mods/storm-chaser) | script | a hunt whose weather changes by itself: a thunderstorm rolls in and clears, then fog; in Ice Age snow and a blizzard |
+| [**Flashlight & Weather**](examples/mods/flashlight_weather) | script | Nightfall's flashlight in every hunt (F), and the weather from the mod menu: presets that fade in, then rain, clouds, lightning, snow and darkness on sliders |
 | [**Sandbox Panel**](examples/mods/sandbox_panel) | script | change creatures, species, your weapon, your movement and the weather live (F6); all undone when switched off |
 | [**Admin Menu**](examples/mods/admin_menu) | script | spawning, world switches, every creature's brain and mood, species, weapons, weather and the hunter (F1) |
 | [**Perk Shop**](examples/mods/perk_shop) | script | earn points for kills, buy perks in a shop page in the game's style: speed, jumps, health, heavy rounds, a second life |

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html" class="current">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>ai</h1>
+<p class="lead">The AI toolkit: brains, Ice Age's AI helpers for any creature, species brains.</p>
+<div class="intro"><p>Creature AI for scripts, in three levels (the guide <a href="../guides/behaviour.html">Creature behaviour</a> has complete
+examples):</p>
+<ol>
+<li><strong>Brains.</strong> <code>c.brain</code> runs something else in place of a creature's AI: another species' AI (when the animations line
+   up: <code>ai.compatible</code>), one of the Ice Age-style brains <code>"prey"</code>, <code>"predator"</code>, <code>"defender"</code> (for any species of both
+   games), or your own <code>function(c, dt)</code>. <code>ai.setSpeciesBrain</code> does it for a whole species.</li>
+<li><strong>The game's creature functions</strong> on the creature: <code>c:walkTo</code>, <code>c:runTo</code>, <code>c:idle</code>, <code>c:sees</code>, <code>c:attackHunter</code>,
+   <code>c:attack</code>, <code>c:jump</code>, <code>c:roar</code> ... (world: Creature methods).</li>
+<li><strong>Ice Age's AI helpers</strong> (<code>AIGen_*</code>, the building blocks of every Ice Age animal), here for every creature of both
+   games. They work on one creature's AI frame: <code>ai.begin(c)</code> first, then the helpers in the order an Ice Age AI calls
+   them (animate, pick the animation, phaseChanging, rotate, thinkSpeed). Speeds are the game's own: units per
+   millisecond, times the creature's scale (the Wolf walks at 0.32 and runs at 2.048).</li>
+</ol>
+<p><code>ai.anims(c)</code> gives a species' walk, run, idle, attack (<code>kill</code>), jump and roar animations and its idles, as in the species
+tables on the world page.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#ai.brains"><code>ai.brains</code></a></li>
+<li><a href="#ai.compatible"><code>ai.compatible</code></a></li>
+<li><a href="#ai.setBrain"><code>ai.setBrain</code></a></li>
+<li><a href="#ai.setSpeciesBrain"><code>ai.setSpeciesBrain</code></a></li>
+<li><a href="#ai.run"><code>ai.run</code></a></li>
+<li><a href="#ai.anims"><code>ai.anims</code></a></li>
+<li><a href="#ai.setIdles"><code>ai.setIdles</code></a></li>
+<li><a href="#ai.state"><code>ai.state</code></a></li>
+<li><a href="#ai.begin"><code>ai.begin</code></a></li>
+<li><a href="#ai.animate"><code>ai.animate</code></a></li>
+<li><a href="#ai.phaseChanging"><code>ai.phaseChanging</code></a></li>
+<li><a href="#ai.rotate"><code>ai.rotate</code></a></li>
+<li><a href="#ai.thinkSpeed"><code>ai.thinkSpeed</code></a></li>
+<li><a href="#ai.selectWay"><code>ai.selectWay</code></a></li>
+<li><a href="#ai.exploreArea"><code>ai.exploreArea</code></a></li>
+<li><a href="#ai.eat"><code>ai.eat</code></a></li>
+<li><a href="#ai.lookForAWay"><code>ai.lookForAWay</code></a></li>
+<li><a href="#ai.moveCharacter"><code>ai.moveCharacter</code></a></li>
+<li><a href="#ai.tilt"><code>ai.tilt</code></a></li>
+<li><a href="#ai.goodPlace"><code>ai.goodPlace</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="ai.brains">
+<h3><a class="hash" href="#ai.brains">#</a> <code><span class="fn">ai.brains</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>What <code>c.brain</code> takes besides a function.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the brain names: "prey", "predator", "defender" and every species id of this game</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.compatible">
+<h3><a class="hash" href="#ai.compatible">#</a> <code><span class="fn">ai.compatible</span>(<span class="p">c</span>, <span class="p">brain</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether the creature can run that species' AI: its model needs at least as many animations (the species is loaded when the hunt did not), and flyers and walkers do not mix. The generic brains fit every creature.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>brain</code></td><td class="type"><a href="../types.html#Species">Species</a>|string</td><td>a species or a brain name</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+<tr><td class="type">string?</td><td>why not</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.setBrain">
+<h3><a class="hash" href="#ai.setBrain">#</a> <code><span class="fn">ai.setBrain</span>(<span class="p">c</span>, <span class="p">brain</span>, <span class="p opt">force?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p><code>c.brain = brain</code>, with a way past the compatibility check.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>brain</code></td><td class="type">any</td><td>as c.brain</td></tr>
+<tr><td><code>force</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>skip the animation check (at your own risk)</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.setSpeciesBrain">
+<h3><a class="hash" href="#ai.setSpeciesBrain">#</a> <code><span class="fn">ai.setSpeciesBrain</span>(<span class="p">species</span>, <span class="p">brain</span>, <span class="p opt">force?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every creature of the species runs this brain (a creature's own <code>c.brain</code> comes first).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type"><a href="../types.html#Species">Species</a></td><td></td></tr>
+<tr><td><code>brain</code></td><td class="type">any</td><td>as c.brain; nil = the species' own again</td></tr>
+<tr><td><code>force</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>skip the animation check</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- T-Rexes graze and flee like deer</span>
+<span class="a">ai</span>.setSpeciesBrain(<span class="s">&quot;trex&quot;</span>, <span class="s">&quot;prey&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="ai.run">
+<h3><a class="hash" href="#ai.run">#</a> <code><span class="fn">ai.run</span>(<span class="p">c</span>, <span class="p">brain</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One frame of a brain, from inside your own: mix behaviours.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>brain</code></td><td class="type"><a href="../types.html#Species">Species</a>|string</td><td>a species, "prey", "predator" or "defender"</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.anims">
+<h3><a class="hash" href="#ai.anims">#</a> <code><span class="fn">ai.anims</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">table?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A species' animations and speeds as its AI uses them.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|<a href="../types.html#Species">Species</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table?</td><td>{walk, run, idle, roar, kill, jump (missing = none), walkSpeed, runSpeed (units per second, x scale), idles (a list), predator, attacks, flyer}</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.setIdles">
+<h3><a class="hash" href="#ai.setIdles">#</a> <code><span class="fn">ai.setIdles</span>(<span class="p">species</span>, <span class="p">anims</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The calm idles <code>c:idle</code> plays for this species (and <code>ai.anims(...).idles</code>, the possession's standing) instead of its AI's list. Species whose AI never stands (Dinosaur Hunter's raptors, the Allosaurus) have none; their models often have spare animations. A content pack's species uses its AI species' list unless it has its own. Undone when the scripts unload (listed in <code>game.changes()</code>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type"><a href="../types.html#Species">Species</a></td><td></td></tr>
+<tr><td><code>anims</code></td><td class="type">table|nil</td><td>animation numbers; nil = its AI's own list again</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the Velociraptor stands with its spare animations 2, 3 and 7 instead of holding a step</span>
+<span class="a">ai</span>.setIdles(<span class="s">&quot;velociraptor&quot;</span>, {<span class="n">2</span>, <span class="n">3</span>, <span class="n">7</span>})</code></pre>
+</section>
+<section class="entry" id="ai.state">
+<h3><a class="hash" href="#ai.state">#</a> <code><span class="fn">ai.state</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">string, integer, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Its AI's raw state (<code>c.mood</code> is the readable one).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>"calm", "alarmed", "noticed" or "looking"</td></tr>
+<tr><td class="type">integer</td><td>the raw state</td></tr>
+<tr><td class="type">number</td><td>fear seconds</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.begin">
+<h3><a class="hash" href="#ai.begin">#</a> <code><span class="fn">ai.begin</span>(<span class="p">c</span>, <span class="p opt">front?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Starts an AI frame: remembers its animation and time (for phaseChanging) and the distances the helpers read. Call it once per frame before the other helpers.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>front</code> <span class="optional">optional</span></td><td class="type">number</td><td>where the hunter is measured from, ahead of its feet</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>distance to its walk target</td></tr>
+<tr><td class="type">number</td><td>distance to the hunter</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.animate">
+<h3><a class="hash" href="#ai.animate">#</a> <code><span class="fn">ai.animate</span>(<span class="p">c</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The blend and the clock of its current animation (the AIs' loop flag).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>the animation looped (time to pick the next one)</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.phaseChanging">
+<h3><a class="hash" href="#ai.phaseChanging">#</a> <code><span class="fn">ai.phaseChanging</span>(<span class="p">c</span>, <span class="p opt">phase?</span>, <span class="p opt">blend?</span>, <span class="p opt">soundChance?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_PhaseChanging: switches to the animation with the game's blend and plays its sound.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>phase</code> <span class="optional">optional</span></td><td class="type">integer</td><td>the animation to play from now</td></tr>
+<tr><td><code>blend</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>carry the step over (walk &lt;-&gt; run)</td></tr>
+<tr><td><code>soundChance</code> <span class="optional">optional</span></td><td class="type">number</td><td>-1 = its sound every time</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.rotate">
+<h3><a class="hash" href="#ai.rotate">#</a> <code><span class="fn">ai.rotate</span>(<span class="p">c</span>, <span class="p opt">rotate?</span>, <span class="p opt">slowPhase?</span>, <span class="p opt">minSpeed?</span>, <span class="p opt">k?</span>, <span class="p opt">afraidK?</span>, <span class="p opt">mode?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_RotationToTargetAlpha: turns it toward its target heading (selectWay sets it).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>rotate</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>default true</td></tr>
+<tr><td><code>slowPhase</code> <span class="optional">optional</span></td><td class="type">integer</td><td>it turns slower in this animation</td></tr>
+<tr><td><code>minSpeed</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 0.4</td></tr>
+<tr><td><code>k</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 1.5</td></tr>
+<tr><td><code>afraidK</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 1.5</td></tr>
+<tr><td><code>mode</code> <span class="optional">optional</span></td><td class="type">integer</td><td>0-3: how quickly it gets into the turn</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>degrees still to turn</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.thinkSpeed">
+<h3><a class="hash" href="#ai.thinkSpeed">#</a> <code><span class="fn">ai.thinkSpeed</span>(<span class="p">c</span>, <span class="p">speed</span>, <span class="p opt">phase?</span>, <span class="p opt">gammaK?</span>, <span class="p opt">gammaK2?</span>, <span class="p opt">glim?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_ThinkSpeed: speeds up or slows down to <code>speed</code>, moves it along its heading with the terrain collision and tilts it to the ground.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>speed</code></td><td class="type">number</td><td>units per ms (x scale): the Wolf walks 0.32, runs 2.048</td></tr>
+<tr><td><code>phase</code> <span class="optional">optional</span></td><td class="type">integer</td><td>its walk animation (it leans in turns)</td></tr>
+<tr><td><code>gammaK</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>gammaK2</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>glim</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ai.selectWay">
+<h3><a class="hash" href="#ai.selectWay">#</a> <code><span class="fn">ai.selectWay</span>(<span class="p">c</span>, <span class="p opt">playerR?</span>, <span class="p opt">wobble?</span>, <span class="p opt">wobbleFreq?</span>, <span class="p opt">wobbleAmp?</span>, <span class="p opt">water?</span>, <span class="p opt">maxTries?</span>, <span class="p opt">waitBase?</span>, <span class="p opt">waitRnd?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_SelectWay: its heading toward its walk target, around obstacles and water.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>playerR</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 2048</td></tr>
+<tr><td><code>wobble</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+<tr><td><code>wobbleFreq</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>wobbleAmp</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>water</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>avoid water (default true)</td></tr>
+<tr><td><code>maxTries</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>waitBase</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>waitRnd</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ai.exploreArea">
+<h3><a class="hash" href="#ai.exploreArea">#</a> <code><span class="fn">ai.exploreArea</span>(<span class="p">c</span>, <span class="p opt">radius?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_ExploreArea: wandering.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>radius</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 8048</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it reached its target and picked a new one</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.eat">
+<h3><a class="hash" href="#ai.eat">#</a> <code><span class="fn">ai.eat</span>(<span class="p">c</span>, <span class="p opt">stop?</span>, <span class="p opt">state?</span>, <span class="p opt">phase?</span>, <span class="p opt">deadPhase?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>AIGen_Eat: kills the hunter when he is within reach of its mouth (AddDeadBody).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>stop</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+<tr><td><code>state</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>phase</code> <span class="optional">optional</span></td><td class="type">integer</td><td>its attack animation</td></tr>
+<tr><td><code>deadPhase</code> <span class="optional">optional</span></td><td class="type">integer</td><td>the hunter's death animation</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.lookForAWay">
+<h3><a class="hash" href="#ai.lookForAWay">#</a> <code><span class="fn">ai.lookForAWay</span>(<span class="p">c</span>, <span class="p opt">water?</span>, <span class="p opt">objects?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>LookForAWay: turns its target heading away from obstacles.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>water</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>avoid water</td></tr>
+<tr><td><code>objects</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>avoid trees and rocks</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the free heading it found (yaw)</td></tr>
+</table>
+</section>
+<section class="entry" id="ai.moveCharacter">
+<h3><a class="hash" href="#ai.moveCharacter">#</a> <code><span class="fn">ai.moveCharacter</span>(<span class="p">c</span>, <span class="p">dx</span>, <span class="p">dz</span>, <span class="p opt">water?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>MoveCharacter: a step with the terrain collision (it slides along steep slopes).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>dx</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>dz</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>water</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ai.tilt">
+<h3><a class="hash" href="#ai.tilt">#</a> <code><span class="fn">ai.tilt</span>(<span class="p">c</span>, <span class="p opt">blook?</span>, <span class="p opt">glook?</span>, <span class="p opt">blim?</span>, <span class="p opt">glim?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>ThinkY_Beta_Gamma: its height on the ground and its tilt along the slope.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>c</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td></td></tr>
+<tr><td><code>blook</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>glook</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>blim</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>glim</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ai.goodPlace">
+<h3><a class="hash" href="#ai.goodPlace">#</a> <code><span class="fn">ai.goodPlace</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">species?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>IsGoodPlaceForCharacter: a place its AI would walk to (no steep slope, water or trees).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>species</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

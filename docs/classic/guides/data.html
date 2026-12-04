@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game data: every field from Lua</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html" class="current">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="game-data-every-field-from-lua">Game data: every field from Lua</h1>
+<p>Since API 3 a script mod can read, and where it is safe change, every value of the game's objects: creatures, species,
+weapons and the hunter's weapon slots, the hunter himself, his equipment, the weather, the wind, the time of day, the
+hunt and the profile. That is close to editing the game's code, without touching it.</p>
+<p>Two layers:</p>
+<ul>
+<li><strong>Friendly names</strong> for everything a mod usually wants: <code>c.velocity</code>, <code>world.species("trex").mass</code>,
+  <code>player.slot().ammo</code>, <code>world.weather.fogEnd</code>, <code>hunt.rules.relocateDelay</code>.</li>
+<li><strong>The raw layer</strong> for everything else: each object has <code>fields()</code>, <code>get(name)</code> and <code>set(name, value)</code>, which reach
+  every member of the game's own struct by its C++ name (<code>m_unk94</code>) or its alias (<code>velocity</code>).</li>
+</ul>
+<p>Add <code>"api": 3</code> to your mod.json when you use them (<a href="scripting.html#api-versions">API versions</a>).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> rex = <span class="a">world</span>.species(<span class="s">&quot;trex&quot;</span>)
+rex.mass = <span class="n">12</span>                <span class="c">-- heavier trophies, at once</span>
+rex.health = <span class="n">3000</span>            <span class="c">-- the T-Rexes spawned from now on</span>
+rex:applyToLiving()          <span class="c">-- and the ones already walking around</span>
+
+<span class="a">player</span>.speed(<span class="n">1.5</span>)            <span class="c">-- the hunter walks and swims 50% faster</span>
+<span class="a">world</span>.<span class="a">weather</span>.fogEnd = <span class="n">9000</span>  <span class="c">-- thicker fog on this map</span>
+<span class="a">weapons</span>.get(<span class="s">&quot;rifle&quot;</span>).power = <span class="n">300</span>
+</code></pre>
+<h2 id="what-lasts-how-long">What lasts how long</h2>
+<table>
+<thead>
+<tr>
+<th>What you change</th>
+<th>Examples</th>
+<th>Lasts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Definitions</strong></td>
+<td>species, weapon definitions, weather, the wind lock, the next hunt's time of day, <code>hunt.rules</code>, <code>hunt.balance</code>, the hunter's overrides (<code>player.speed</code> ...), <code>weapons.spreadScale</code> ...</td>
+<td>until your mod unloads (F9, <em>Reload scripts</em>, the Mods screen, quitting): then the game's values come back</td>
+</tr>
+<tr>
+<td><strong>Instances</strong></td>
+<td>a creature's fields, the hunter's own state (health, position, binoculars), slot ammunition, <code>hunt.credits</code>, cooldowns, equipment switches</td>
+<td>the hunt: the next hunt starts as the game sets it up</td>
+</tr>
+<tr>
+<td><strong>The profile</strong></td>
+<td><code>profile.credits</code>, <code>profile.relocations</code>, <code>profile.resupplies</code></td>
+<td>saved with the game, like a purchase; every write is logged</td>
+</tr>
+</tbody>
+</table>
+<p>Definitions are <strong>journaled</strong>: the first time any mod changes one, the game's value is kept, with the list of mods that
+changed it; when the scripts unload, every one goes back. <code>game.changes()</code> lists them:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">game</span>.changes()) <span class="k">do</span>
+  <span class="a">print</span>(c.what, <span class="s">&quot;was&quot;</span>, c.original, <span class="s">&quot;changed by&quot;</span>, table.concat(c.<span class="a">mods</span>, <span class="s">&quot;, &quot;</span>))
+<span class="k">end</span>
+<span class="c">-- species trex mass was 6 changed by heavy_rex</span>
+<span class="c">-- player speed was 1 changed by sprint</span>
+</code></pre>
+<p>A species or weapon changed by a script stays changed through everything the game does to it: each spawn (the content
+registry writes its values again), a content pack defined at run time, a model loaded again. If the registry itself
+changes a value under yours (another mod's <code>content.define</code>), that becomes the value your change goes back to.</p>
+<p>Weather belongs to the map: a new hunt loads its map's own weather, and your changes on the old map are gone with it.</p>
+<h2 id="creatures">Creatures</h2>
+<p>Every creature handle has new fields (the <a href="../api/world.html#creature">world page</a> lists them all):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>visible</code>, <code>swimming</code></td>
+<td>read</td>
+<td>drawn this frame; swimming in deep water</td>
+</tr>
+<tr>
+<td><code>pitch</code>, <code>roll</code>, <code>targetYaw</code></td>
+<td>read</td>
+<td>body angles and the heading its AI turns to (degrees)</td>
+</tr>
+<tr>
+<td><code>velocity</code>, <code>turnRate</code></td>
+<td>read</td>
+<td>units per second, degrees per second</td>
+</tr>
+<tr>
+<td><code>stuck</code>, <code>cameraDistance</code>, <code>blend</code></td>
+<td>read</td>
+<td>path counter, distance to the camera, the animation blend</td>
+</tr>
+<tr>
+<td><code>huntable</code>, <code>dangerous</code>, <code>flyer</code>, <code>locked</code></td>
+<td>read</td>
+<td>its species' flags; a locked trophy (trophy room)</td>
+</tr>
+<tr>
+<td><code>bleeding</code>, <code>targetTime</code>, <code>skid</code></td>
+<td>read / write</td>
+<td>seconds of bleeding left; seconds on its walk target; the skid <code>{time, x, z}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Values the game recomputes every frame are read-only: writing them would do nothing. <code>c:fields()</code> shows every member
+with what overwrites it; <code>c:get</code> / <code>c:set</code> reach them:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> c = <span class="a">world</span>.nearest(<span class="s">&quot;velociraptor&quot;</span>)
+<span class="k">for</span> _, d <span class="k">in</span> ipairs(c:fields()) <span class="k">do</span>
+  <span class="a">print</span>(d.name, d.alias <span class="k">or</span> <span class="s">&quot;&quot;</span>, d.access, d.recomputed <span class="k">or</span> <span class="s">&quot;&quot;</span>, c:get(d.name))
+<span class="k">end</span>
+c:set(<span class="s">&quot;noFind&quot;</span>, <span class="n">0</span>)          <span class="c">-- aim at its target again now</span>
+c:set(<span class="s">&quot;velocity&quot;</span>, <span class="n">0.003</span>)    <span class="c">-- &quot;rw!&quot;: a push; its AI eases it back to its animation&#x27;s speed</span>
+c:set(<span class="s">&quot;anim&quot;</span>, <span class="n">99</span>)           <span class="c">-- error: not an animation of its species (0-11)</span>
+</code></pre>
+<p><code>access</code> is <code>r</code> (read-only), <code>rw</code>, or <code>rw!</code> (it takes the value, but the game eases or recomputes it: an impulse).
+Every write is checked (type, range, and the field's own rule: an animation of its species, a time inside that
+animation ...). A bad value raises an error and changes nothing. Health is only written through <code>c.health</code>.</p>
+<h2 id="species">Species</h2>
+<p><code>world.species(id)</code> returns the species itself (<code>world.species()</code> without an argument is still the list):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Acts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mass</code>, <code>size</code>, <code>radius</code>, <code>score</code>, <code>smell</code>, <code>sight</code>, <code>flags</code> (<code>huntable</code>, <code>dangerous</code>, <code>flyer</code>)</td>
+<td>at once</td>
+</tr>
+<tr>
+<td><code>carryHeight</code></td>
+<td>the drop ship's next pickup</td>
+</tr>
+<tr>
+<td><code>health</code>, <code>scaleMin</code>, <code>scaleRange</code></td>
+<td>creatures spawned from now on; <code>s:applyToLiving()</code> for the living ones</td>
+</tr>
+<tr>
+<td><code>callVariants</code></td>
+<td>the next call (1-3)</td>
+</tr>
+</tbody>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> raptor = <span class="a">world</span>.species(<span class="s">&quot;velociraptor&quot;</span>)
+raptor.sight = <span class="n">2</span>                       <span class="c">-- sees the hunter from twice as far</span>
+raptor:animFps(<span class="n">1</span>, raptor:animFps(<span class="n">1</span>) * <span class="n">2</span>)  <span class="c">-- its run animation twice as fast</span>
+raptor:animSound(<span class="n">0</span>, -<span class="n">1</span>)                <span class="c">-- its walk is silent</span>
+<span class="a">print</span>(<span class="a">inspect</span>(raptor:anims()))         <span class="c">-- {index, name, fps, frames, length, sound} each</span>
+raptor:reset()                         <span class="c">-- the game&#x27;s values again</span>
+</code></pre>
+<p><code>s:animFps</code> changes an animation's speed; its length follows, and the creatures playing it stay inside it. The AIs'
+walking speeds are their own numbers: a faster walk animation looks like sliding less or more.</p>
+<h2 id="weapons">Weapons</h2>
+<p><code>weapons.get(id)</code> is a weapon's definition: <code>power</code>, <code>precision</code>, <code>pellets</code>, <code>loudness</code>, <code>rate</code>, <code>ammo</code> (per hunt),
+<code>magazine</code>, <code>aimFov</code>, <code>aimTime</code>. The hunter's own slots are <code>player.slot(n)</code> (0-7; no argument: the weapon in hand) and
+<code>player.weapons()</code> (the slots he carries); <code>player.weapon()</code> stays the number of the slot in hand.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> s = <span class="a">player</span>.slot()
+s.ammo = s.ammo + <span class="n">20</span>          <span class="c">-- more rounds</span>
+s.cooldown = <span class="n">0</span>                <span class="c">-- fire again at once</span>
+<span class="a">player</span>.slot(<span class="n">4</span>).available = <span class="k">true</span>   <span class="c">-- give him the rifle now (its model loads)</span>
+<span class="a">player</span>.setWeapon(<span class="n">4</span>)               <span class="c">-- and take it out (the game&#x27;s own change: weapon_change fires)</span>
+<span class="k">if</span> <span class="a">player</span>.slot(<span class="n">4</span>):fire() <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;bang&quot;</span>) <span class="k">end</span>   <span class="c">-- through the game&#x27;s Weapon_Fire</span>
+<span class="a">weapons</span>.spreadScale(<span class="n">0</span>)        <span class="c">-- every shot dead accurate</span>
+<span class="a">weapons</span>.recoilScale(<span class="n">0.5</span>)      <span class="c">-- half the kick</span>
+</code></pre>
+<p>A scripted shot goes along the view as it is at that moment: <code>player.setYaw</code> / <code>player.setPitch</code> followed by
+<code>slot:fire()</code> in the same frame shoot where they point. What makes such a
+shot miss at a distance is the weapon's spread and the kick of the shot before: set <code>weapons.spreadScale(0)</code> and
+<code>weapons.recoilScale(0)</code> while a script aims.</p>
+<h2 id="the-hunter">The hunter</h2>
+<p>Read-outs: <code>player.velocity()</code>, <code>player.swimming()</code>, <code>player.underwater()</code>, <code>player.inWater()</code>, <code>player.breath()</code>,
+<code>player.scoped()</code>, <code>player.scanned()</code> (the creature in the binoculars), <code>player.killer()</code>, <code>player.evacuating()</code>,
+<code>player.relocating()</code>. Impulses: <code>player.kick(amount)</code> (a recoil kick of the camera), <code>player.jump([speed])</code>.</p>
+<p>Overrides (each kept until your mod unloads; <code>nil</code> puts the game's value back):</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>The game's value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>player.speed(k)</code></td>
+<td>factor 1 on walking and swimming</td>
+</tr>
+<tr>
+<td><code>player.runScale(k)</code></td>
+<td>factor 1 on the forward speed factor</td>
+</tr>
+<tr>
+<td><code>player.jumpPower(k)</code></td>
+<td>factor 1 on jumps (800 + forward speed x 800)</td>
+</tr>
+<tr>
+<td><code>player.gravity(g)</code></td>
+<td>3000 units/s²</td>
+</tr>
+<tr>
+<td><code>player.eyeHeight(h)</code></td>
+<td>256 (180 or lower is a crouch: creatures see him worse, by the game's own rule)</td>
+</tr>
+<tr>
+<td><code>player.regenRate(r)</code>, <code>player.drownRate(r)</code>, <code>player.fogRate(r)</code></td>
+<td>4, 12, 64 health per second</td>
+</tr>
+<tr>
+<td><code>player.maxHealth(h)</code></td>
+<td>128 (each hunt starts with it)</td>
+</tr>
+</tbody>
+</table>
+<p>The game's own ways out, with their costs and counts: <code>player.evacuate()</code>, <code>player.relocate(x, z)</code> (the cooldown and,
+in Dinosaur Hunter, a relocation of the profile), <code>player.resupply()</code> (one of the hunt's resupplies). Each returns
+<code>true</code>, or <code>false</code> and the reason, and fires the <code>request</code> event like the game's buttons (<a href="behaviour.html">Creature behaviour</a>),
+so a mod can refuse it there.</p>
+<h2 id="equipment">Equipment</h2>
+<p><code>equipment.camouflage</code>, <code>scent</code>, <code>radar</code>, <code>tranquilizer</code>, <code>binoculars</code> switch the items on and off for this hunt
+(<code>f()</code> reads, <code>f(true)</code> switches); <code>equipment.observer()</code> and <code>equipment.doubleScore()</code> are read only. An item switched
+mid-hunt changes the score bonus of the trophies taken after it.</p>
+<h2 id="the-world">The world</h2>
+<p><code>world.weather</code>: <code>fogStart</code>, <code>fogEnd</code>, <code>skyColor</code>, <code>sunColor</code>, <code>shadowColor</code>, <code>skyPlaneColor</code> (the creatures' and the
+hunter's light follows the sun and shadow colours), <code>cloudsSpeed</code>, <code>snow</code> (Ice Age; since API 4 Dinosaur Hunter too:
+<a href="weather.html">Weather</a>), the map's fog volumes
+(<code>weather:fog(i)</code>, <code>weather:setFog(i, altitude, poisonous)</code>) and waters (<code>weather:water(i)</code>, <code>weather:setWater(i,
+color, opacity)</code>), and <code>viewDistance</code> (it can only be lowered: set <code>fogEnd</code> below it to hide the edge).
+<code>world.weather:reset()</code> puts the map's own weather back while your mod keeps running (every script's weather changes on
+this map are undone, as when the scripts unload).</p>
+<p>Rain, thunderstorms, snow, fog and presets that fade all of these fields in and out are the <code>weather</code> namespace
+(API 4): <a href="weather.html">Weather</a>.</p>
+<p><code>world.wind</code>: <code>yaw</code> (where it blows to), <code>speed</code>, and <code>locked</code>: the game's wind stops changing.</p>
+<p><code>world.time()</code> is the loaded map's time of day. It is chosen when a map loads (the sky, shadows and sounds come from
+it), so a mod sets it for the hunts loaded from now on: <code>world.nextTime("night")</code>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> w = <span class="a">world</span>.<span class="a">weather</span>
+  w.fogStart, w.fogEnd = <span class="n">2000</span>, <span class="n">6000</span>
+  w.skyColor = <span class="s">&quot;#8a9aa8&quot;</span>
+  <span class="a">world</span>.wind.locked = <span class="k">true</span>
+  <span class="a">world</span>.wind.speed = <span class="n">18</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="the-hunt">The hunt</h2>
+<p><code>hunt.credits</code>, <code>relocateCooldown</code>, <code>resupplies</code>, <code>relocations</code>, <code>call</code> (the decoy's species), <code>callCooldown</code> are
+counters of this hunt; <code>hunt.trophies()</code>, <code>stats()</code>, <code>licensed()</code>, <code>ship()</code>, <code>supply()</code> and <code>survive()</code> read its state.
+<code>hunt.rules</code> holds session versions of the rules: <code>relocateDelay</code>, <code>evacuateDelay</code>, <code>resupplyThreshold</code>,
+<code>resupplyInWater</code>, the score rules (<code>scoreMultiplier</code>, <code>unlicensedScore</code>, <code>comboBonus</code>, <code>flyerCredits</code>) and the
+equipment bonuses (<code>bonusCamouflage</code> ...). <code>hunt.balance(key, value)</code> is a session version of any balance value.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">hunt</span>.rules.relocateDelay = <span class="n">10</span>     <span class="c">-- relocate every 10 seconds</span>
+<span class="a">hunt</span>.rules.scoreMultiplier = <span class="n">2</span>    <span class="c">-- double credits while this mod runs</span>
+</code></pre>
+<h2 id="the-profile">The profile</h2>
+<p><code>profile.credits</code>, <code>profile.relocations</code>, <code>profile.resupplies</code> read and write the saved profile (every write is
+logged); <code>profile.trophies()</code> and <code>profile.stats()</code> read it. Licences stay <code>content.unlocked</code> / <code>content.unlock</code>.</p>
+<h2 id="multiplayer">Multiplayer</h2>
+<p>On a client, the host drives the creatures: their position, angles, health, size and animation come from the host
+every frame, so a client's writes to those are overwritten. Definitions, the weather and the time of day are each
+player's own; a mod that wants them the same everywhere sends them with <code>net</code>.</p>
+<h2 id="without-mods">Without mods</h2>
+<p>Nothing of this changes the game unless a script writes: every override starts as the game's own value, and the
+points where the game reads them hand back exactly the original numbers.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

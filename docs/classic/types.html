@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="style.css"></head>
+<body><aside id="side"><div class="brand"><a href="index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="guides/getting-started.html">Getting started</a></li>
+<li><a href="guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="guides/scripting.html">Scripting basics</a></li>
+<li><a href="guides/examples.html">Examples</a></li>
+<li><a href="guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="guides/network.html">Multiplayer and networking</a></li>
+<li><a href="guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="guides/formats.html">Data file formats</a></li>
+<li><a href="guides/files.html">The game&#x27;s files</a></li>
+<li><a href="guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="events.html">Events</a></li>
+<li><a href="api/globals.html">Globals and the sandbox</a></li>
+<li><a href="api/events.html">events (on, emit)</a></li>
+<li><a href="api/game.html">game</a></li>
+<li><a href="api/player.html">player</a></li>
+<li><a href="api/world.html">world</a></li>
+<li><a href="api/camera.html">camera</a></li>
+<li><a href="api/ui.html">ui</a></li>
+<li><a href="api/draw.html">draw</a></li>
+<li><a href="api/hud.html">hud</a></li>
+<li><a href="api/sound.html">sound</a></li>
+<li><a href="api/keys.html">keys</a></li>
+<li><a href="api/touch.html">touch</a></li>
+<li><a href="api/timer.html">timer</a></li>
+<li><a href="api/mod.html">mod</a></li>
+<li><a href="api/mods.html">mods</a></li>
+<li><a href="api/net.html">net</a></li>
+<li><a href="api/content.html">content</a></li>
+<li><a href="api/json.html">json</a></li>
+<li><a href="api/extras.html">math, string, table extras</a></li>
+<li><a href="api/weapons.html">weapons</a></li>
+<li><a href="api/equipment.html">equipment</a></li>
+<li><a href="api/hunt.html">hunt</a></li>
+<li><a href="api/profile.html">profile</a></li>
+<li><a href="api/ai.html">ai</a></li>
+<li><a href="api/menu.html">menu</a></li>
+<li><a href="api/zone.html">zone</a></li>
+<li><a href="api/group.html">group</a></li>
+<li><a href="api/population.html">population</a></li>
+<li><a href="api/shader.html">shader</a></li>
+<li><a href="api/weather.html">weather</a></li>
+<li><a href="types.html" class="current">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>Types</h1>
+<p class="lead">The value types the API uses besides Lua's own.</p>
+<section class="entry" id="Creature"><h3><a class="hash" href="#Creature">#</a> Creature</h3><p>A handle to one creature of the hunt. See <strong>world</strong> for its fields and methods. Handles compare equal (<code>==</code>) when they are the same creature and can be table keys. A handle goes stale (<code>c.valid == false</code>) when the creature is removed or a new hunt begins; using a stale handle raises an error.</p></section>
+<section class="entry" id="Color"><h3><a class="hash" href="#Color">#</a> Color</h3><p>A colour: <code>"#rgb"</code>, <code>"#rrggbb"</code>, <code>"#rrggbbaa"</code> (hex), a name (<code>white black red green blue yellow orange gray cyan magenta transparent</code>), or a table <code>{r = 1, g = 0.5, b = 0, a = 1}</code> / <code>{1, 0.5, 0, 1}</code> with values 0-1.</p></section>
+<section class="entry" id="Species"><h3><a class="hash" href="#Species">#</a> Species</h3><p>A species: its id (<code>"trex"</code>, Ice Age <code>"mammoth"</code>), its type number (<code>24</code>) or, since API 3, its handle (<code>world.species("trex")</code>). Each game has its own built-in species: the tables on the world page (<code>game.id()</code> tells which game a mod runs in); content packs add their own.</p></section>
+<section class="entry" id="Filter"><h3><a class="hash" href="#Filter">#</a> Filter</h3><p>Which creatures <code>world.creatures</code>, <code>world.nearest</code> and <code>world.count</code> look at: a species, or a table <code>{species = "trex", radius = 5000, x = ..., z = ..., team = 1, dead = false, all = false}</code> (every field optional).</p></section>
+<section class="entry" id="SpeciesHandle"><h3><a class="hash" href="#SpeciesHandle">#</a> SpeciesHandle</h3><p>A species of the game (<code>world.species(id)</code>, since API 3): its definition, live. Writes act on every creature of the species (or the ones spawned next, as noted), survive spawns and the content registry's refreshes, and are undone when your mod unloads.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>read</td>
+<td>its id ("trex")</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its type number</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>read</td>
+<td>its name in the game's language</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>its model is loaded</td>
+</tr>
+<tr>
+<td><code>predator</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>a predator (World's table)</td>
+</tr>
+<tr>
+<td><code>animCount</code></td>
+<td>integer</td>
+<td>read</td>
+<td>animations of its model</td>
+</tr>
+<tr>
+<td><code>soundCount</code></td>
+<td>integer</td>
+<td>read</td>
+<td>sounds of its model</td>
+</tr>
+<tr>
+<td><code>health</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>starting health: creatures spawned from now on (<code>:applyToLiving()</code> for the others)</td>
+</tr>
+<tr>
+<td><code>mass</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>tons: trophy and binocular weight (x scale²), fight damage (live)</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>metres: trophy length (x scale) (live)</td>
+</tr>
+<tr>
+<td><code>radius</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>body radius for the hunter's collision (live)</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>trophy points = credits (live, at trophy time)</td>
+</tr>
+<tr>
+<td><code>smell</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>how well it smells the hunter (0.01 or more; live)</td>
+</tr>
+<tr>
+<td><code>sight</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>how well it sees the hunter (0.01 or more; live)</td>
+</tr>
+<tr>
+<td><code>hearing</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>never read by the game (kept for content packs; c.hearing is the creature's factor)</td>
+</tr>
+<tr>
+<td><code>carryHeight</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>the drop ship's hover height over its body (the next pickup)</td>
+</tr>
+<tr>
+<td><code>scaleMin</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>smallest size of new ones (scale = (scaleMin + random x scaleRange) x 64 / 55)</td>
+</tr>
+<tr>
+<td><code>scaleRange</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>size spread of new ones</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>1 huntable, 2 dangerous, 4 flyer (0-7; live: later kills follow it)</td>
+</tr>
+<tr>
+<td><code>huntable</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>flag 1</td>
+</tr>
+<tr>
+<td><code>dangerous</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>flag 2</td>
+</tr>
+<tr>
+<td><code>flyer</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>flag 4</td>
+</tr>
+<tr>
+<td><code>callVariants</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>call sound variants a / b / c (1-3)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s:anims()</code></td>
+<td>table</td>
+<td>Its animations (index 0 first).</td>
+</tr>
+<tr>
+<td><code>s:animFps(i, fps?)</code></td>
+<td>integer</td>
+<td>Reads or sets an animation's speed; its length follows and the creatures playing it stay inside it. The AIs' walking speeds are their own: a faster walk animation slides less or more.</td>
+</tr>
+<tr>
+<td><code>s:animSound(i, sound?)</code></td>
+<td>integer</td>
+<td>Reads or sets the sound an animation plays.</td>
+</tr>
+<tr>
+<td><code>s:applyToLiving()</code></td>
+<td>integer</td>
+<td>The living creatures of the species take its current health and size: each keeps its share of full health and its size relative to the species' average.</td>
+</tr>
+<tr>
+<td><code>s:reset()</code></td>
+<td></td>
+<td>The game's values again for everything scripts changed on this species.</td>
+</tr>
+<tr>
+<td><code>s:fields()</code></td>
+<td>table</td>
+<td>The members of its CharacterInfo (the raw layer).</td>
+</tr>
+<tr>
+<td><code>s:get(name)</code></td>
+<td>any</td>
+<td>One member.</td>
+</tr>
+<tr>
+<td><code>s:set(name, value)</code></td>
+<td></td>
+<td>One member (through the overlay, journaled).</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="Weapon"><h3><a class="hash" href="#Weapon">#</a> Weapon</h3><p>A weapon definition (<code>weapons.get(id)</code>, since API 3). Writes act at once unless noted and are undone when your mod unloads.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>read</td>
+<td>its id ("rifle")</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its type</td>
+</tr>
+<tr>
+<td><code>slot</code></td>
+<td>integer</td>
+<td>read</td>
+<td>the hunter's slot it takes</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>read</td>
+<td>its name</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>its model is loaded</td>
+</tr>
+<tr>
+<td><code>power</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>damage per pellet hit (x3 in Survive; live)</td>
+</tr>
+<tr>
+<td><code>precision</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>spread x (2 - precision) (up to 2; live)</td>
+</tr>
+<tr>
+<td><code>pellets</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>traces per shot (1-64; live)</td>
+</tr>
+<tr>
+<td><code>loudness</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>noise radius / 14592 (live)</td>
+</tr>
+<tr>
+<td><code>rate</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>shots per second (the next shot)</td>
+</tr>
+<tr>
+<td><code>ammo</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>rounds per hunt (the next hunt, a resupply, a weapon given at run time)</td>
+</tr>
+<tr>
+<td><code>magazine</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>rounds per reload (the next reload)</td>
+</tr>
+<tr>
+<td><code>aimFov</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>field of view while aiming, degrees (live)</td>
+</tr>
+<tr>
+<td><code>aimTime</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>seconds of the aim zoom (live)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>w:reset()</code></td>
+<td></td>
+<td>The game's values again.</td>
+</tr>
+<tr>
+<td><code>w:fields()</code></td>
+<td>table</td>
+<td>The members (the raw layer).</td>
+</tr>
+<tr>
+<td><code>w:get(name)</code></td>
+<td>any</td>
+<td>One member.</td>
+</tr>
+<tr>
+<td><code>w:set(name, value)</code></td>
+<td></td>
+<td>One member (overlay, journaled).</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="WeaponSlot"><h3><a class="hash" href="#WeaponSlot">#</a> WeaponSlot</h3><p>One of the hunter's 8 weapon slots in this hunt (<code>player.slot(n)</code>, <code>player.weapons()</code>, since API 3). Its values belong to the hunt (the next hunt starts fresh).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slot</code></td>
+<td>integer</td>
+<td>read</td>
+<td>0-7</td>
+</tr>
+<tr>
+<td><code>weapon</code></td>
+<td>Weapon</td>
+<td>read</td>
+<td>its weapon definition</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>read</td>
+<td>its weapon's id</td>
+</tr>
+<tr>
+<td><code>current</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>the weapon in hand</td>
+</tr>
+<tr>
+<td><code>available</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>the hunter carries it this hunt; true gives it (its model loads, full ammunition), false takes it away</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>string</td>
+<td>read</td>
+<td>"hidden", "ready", "firing", "reloading", "taking", "hiding"</td>
+</tr>
+<tr>
+<td><code>ammo</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>rounds left (the loaded ones included)</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>rounds loaded (0 to the magazine; 0 with rounds left reloads)</td>
+</tr>
+<tr>
+<td><code>magazine</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its definition's magazine</td>
+</tr>
+<tr>
+<td><code>cooldown</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>seconds before it can fire again</td>
+</tr>
+<tr>
+<td><code>sway</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>aim sway (0-4; it grows while the weapon is held)</td>
+</tr>
+<tr>
+<td><code>aimYaw</code></td>
+<td>number</td>
+<td>read</td>
+<td>the sway added to a shot (radians)</td>
+</tr>
+<tr>
+<td><code>aimPitch</code></td>
+<td>number</td>
+<td>read</td>
+<td>the same, up / down</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slot:take()</code></td>
+<td></td>
+<td>Takes it out (another weapon in hand is put away first: the game's own change, with its <code>weapon_change</code> event).</td>
+</tr>
+<tr>
+<td><code>slot:hide()</code></td>
+<td></td>
+<td>Puts it away (the weapon in hand only).</td>
+</tr>
+<tr>
+<td><code>slot:reload()</code></td>
+<td>boolean</td>
+<td>Reloads the weapon in hand now (the game's reload, with its animation).</td>
+</tr>
+<tr>
+<td><code>slot:fire()</code></td>
+<td>boolean</td>
+<td>Fires the weapon in hand through the game's Weapon_Fire: its rate, ammunition, recoil and <code>shot</code> event. The shot goes from the hunter's eyes along <code>player.yaw()</code> / <code>player.pitch()</code> as they are now, so <code>player.setYaw</code> / <code>setPitch</code> just before it in the same frame count; it spreads as the weapon does, and the kick of the shot before lifts it for a moment (<code>weapons.spreadScale(0)</code>, <code>weapons.recoilScale(0)</code> for exact scripted shots).</td>
+</tr>
+<tr>
+<td><code>slot:fields()</code></td>
+<td>table</td>
+<td>The members of its Weapon struct (the raw layer).</td>
+</tr>
+<tr>
+<td><code>slot:get(name)</code></td>
+<td>any</td>
+<td>One member.</td>
+</tr>
+<tr>
+<td><code>slot:set(name, value)</code></td>
+<td></td>
+<td>One member.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="Weather"><h3><a class="hash" href="#Weather">#</a> Weather</h3><p>The loaded map's weather (<code>world.weather</code>, since API 3). Writes are journaled for this map: a new map starts with its own weather, and your mod's changes are undone when it unloads. Outside a hunt it reads nil (viewDistance excepted).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fogStart</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>where the distance fog starts (units)</td>
+</tr>
+<tr>
+<td><code>fogEnd</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>where the fog is complete (units)</td>
+</tr>
+<tr>
+<td><code>skyColor</code></td>
+<td>Color</td>
+<td>read / write</td>
+<td>sky and clear colour, the fog colour of models; reads {r, g, b} (0-1)</td>
+</tr>
+<tr>
+<td><code>sunColor</code></td>
+<td>Color</td>
+<td>read / write</td>
+<td>sun light; the light of creatures and the hunter follows</td>
+</tr>
+<tr>
+<td><code>shadowColor</code></td>
+<td>Color</td>
+<td>read / write</td>
+<td>shadow light; the same</td>
+</tr>
+<tr>
+<td><code>skyPlaneColor</code></td>
+<td>Color</td>
+<td>read / write</td>
+<td>the sky plane's colour and opacity (maps with a sky sphere); reads {r, g, b, a}</td>
+</tr>
+<tr>
+<td><code>cloudsSpeed</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>clouds speed factor</td>
+</tr>
+<tr>
+<td><code>snow</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it)</td>
+</tr>
+<tr>
+<td><code>viewDistance</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>string</td>
+<td>read</td>
+<td>"dawn", "day" or "night" (chosen when the map loads: world.nextTime)</td>
+</tr>
+<tr>
+<td><code>fogCount</code></td>
+<td>integer</td>
+<td>read</td>
+<td>the map's fog volumes</td>
+</tr>
+<tr>
+<td><code>waterCount</code></td>
+<td>integer</td>
+<td>read</td>
+<td>the map's water types</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weather:fog(i)</code></td>
+<td>number, boolean</td>
+<td>A fog volume of the map (poisonous fog hurts the hunter inside it).</td>
+</tr>
+<tr>
+<td><code>weather:setFog(i, altitude, poisonous?)</code></td>
+<td></td>
+<td>Changes one.</td>
+</tr>
+<tr>
+<td><code>weather:water(i)</code></td>
+<td>table</td>
+<td>A water type.</td>
+</tr>
+<tr>
+<td><code>weather:setWater(i, color?, opacity?)</code></td>
+<td></td>
+<td>Its colour and opacity (the level stays: collision and the AIs use it).</td>
+</tr>
+<tr>
+<td><code>weather:reset()</code></td>
+<td></td>
+<td>The map's own weather again while your mod keeps running: every script change of the weather (fog, colours, fog volumes, waters, snow, viewDistance; your mod's and other mods') is undone, as when the scripts unload.</td>
+</tr>
+<tr>
+<td><code>weather:fields()</code></td>
+<td>table</td>
+<td>The members of Terrain and the snow (the raw layer).</td>
+</tr>
+<tr>
+<td><code>weather:get(name)</code></td>
+<td>any</td>
+<td>One member.</td>
+</tr>
+<tr>
+<td><code>weather:set(name, value)</code></td>
+<td></td>
+<td>One member (journaled for this map).</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="Wind"><h3><a class="hash" href="#Wind">#</a> Wind</h3><p>The wind (<code>world.wind</code>, since API 3): smell, the compass arrow, Ice Age's snow drift.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yaw</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>the direction it blows towards (degrees, the yaw convention)</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>its speed (the game keeps it in 4-18 unless locked; 0-100)</td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>the game's wind changes stop: yaw and speed stay as set (until your mod unloads)</td>
+</tr>
+<tr>
+<td><code>targetYaw</code></td>
+<td>number</td>
+<td>read</td>
+<td>where it turns to</td>
+</tr>
+<tr>
+<td><code>targetSpeed</code></td>
+<td>number</td>
+<td>read</td>
+<td>the speed it changes to</td>
+</tr>
+<tr>
+<td><code>dirX</code></td>
+<td>number</td>
+<td>read</td>
+<td>its direction (sin of the game's angle)</td>
+</tr>
+<tr>
+<td><code>dirZ</code></td>
+<td>number</td>
+<td>read</td>
+<td>the same, z</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wind:fields()</code></td>
+<td>table</td>
+<td>The members (the raw layer).</td>
+</tr>
+<tr>
+<td><code>wind:get(name)</code></td>
+<td>any</td>
+<td>One member.</td>
+</tr>
+<tr>
+<td><code>wind:set(name, value)</code></td>
+<td></td>
+<td>One member.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="HuntRules"><h3><a class="hash" href="#HuntRules">#</a> HuntRules</h3><p>Session versions of the hunt rules (<code>hunt.rules</code>, since API 3): set a field, <code>nil</code> puts the game's value back; all are undone when your mod unloads.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>relocateDelay</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>seconds between relocations (60)</td>
+</tr>
+<tr>
+<td><code>evacuateDelay</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>seconds before the evacuation ends the hunt (3.7)</td>
+</tr>
+<tr>
+<td><code>resupplyThreshold</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>the RESUPPLY button shows below this share of the hunt's ammunition (0.67)</td>
+</tr>
+<tr>
+<td><code>resupplyInWater</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>allow resupplies while the drop point is in water (false)</td>
+</tr>
+<tr>
+<td><code>scoreMultiplier</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>every trophy's points (the content rules' score.multiplier)</td>
+</tr>
+<tr>
+<td><code>unlicensedScore</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>points factor for a species without a licence this hunt</td>
+</tr>
+<tr>
+<td><code>comboBonus</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>+ per trophy already taken this hunt</td>
+</tr>
+<tr>
+<td><code>flyerCredits</code></td>
+<td>integer</td>
+<td>read / write</td>
+<td>credits per shot flyer</td>
+</tr>
+<tr>
+<td><code>bonusCamouflage</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>score bonus % with camouflage (balance SCORE_BONUS_CAMOUFLAGE)</td>
+</tr>
+<tr>
+<td><code>bonusScent</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>with cover scent (SCORE_BONUS_COVER_SCENT)</td>
+</tr>
+<tr>
+<td><code>bonusTranquilizer</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>with the tranquilizer (SCORE_BONUS_TRANQUILIZER)</td>
+</tr>
+<tr>
+<td><code>bonusNoRadar</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>without the radar (SCORE_BONUS_NO_RADAR)</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="FieldInfo"><h3><a class="hash" href="#FieldInfo">#</a> FieldInfo</h3><p>One entry of a <code>fields()</code> list (the raw layer, since API 3).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>read</td>
+<td>the C++ member (<code>m_unk94</code>, <code>pos.x</code>, <code>m_unk1644[2]</code>)</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>string?</td>
+<td>read</td>
+<td>the friendly name</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>read</td>
+<td>"integer", "number", "boolean" or "string"</td>
+</tr>
+<tr>
+<td><code>access</code></td>
+<td>string</td>
+<td>read</td>
+<td>"r", "rw" or "rw!" (writable, but the game recomputes or eases it)</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its offset in the struct</td>
+</tr>
+<tr>
+<td><code>min</code></td>
+<td>number?</td>
+<td>read</td>
+<td>smallest allowed value</td>
+</tr>
+<tr>
+<td><code>max</code></td>
+<td>number?</td>
+<td>read</td>
+<td>largest</td>
+</tr>
+<tr>
+<td><code>recomputed</code></td>
+<td>string?</td>
+<td>read</td>
+<td>what overwrites it</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>string?</td>
+<td>read</td>
+<td>what it does</td>
+</tr>
+<tr>
+<td><code>games</code></td>
+<td>string</td>
+<td>read</td>
+<td>"both", "dinohunter" or "iceage"</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="Zone"><h3><a class="hash" href="#Zone">#</a> Zone</h3><p>A handle to one zone: see <strong>zone</strong> for its fields and methods (<code>z.name</code>, <code>z:contains(x, z)</code> ...).</p></section>
+<section class="entry" id="Group"><h3><a class="hash" href="#Group">#</a> Group</h3><p>A handle to one herd, pack or group: see <strong>group</strong> for its fields and methods (<code>g.leader</code>, <code>g:add(c)</code> ...).</p></section>
+<section class="entry" id="ShaderWorld"><h3><a class="hash" href="#ShaderWorld">#</a> ShaderWorld</h3><p>The world effects (<code>shader.world</code>, since API 4): values the code inside every game shader uses. Set a field to change the picture at once; a value out of its range, an unknown name or a wrong type raises an error and changes nothing. Defaults in brackets: with all of them the picture is the game's own.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exposure</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>brightness in stops: +1 doubles the light</td>
+</tr>
+<tr>
+<td><code>brightness</code></td>
+<td>number</td>
+<td>-1 to 1 (0)</td>
+<td>added to every colour (the game's colours are dark: small steps)</td>
+</tr>
+<tr>
+<td><code>contrast</code></td>
+<td>number</td>
+<td>0 to 4 (1)</td>
+<td>around mid grey</td>
+</tr>
+<tr>
+<td><code>saturation</code></td>
+<td>number</td>
+<td>0 to 4 (1)</td>
+<td>0 = grey</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>number</td>
+<td>0.05 to 5 (1)</td>
+<td>above 1 brightens the dark parts</td>
+</tr>
+<tr>
+<td><code>hue</code></td>
+<td>number</td>
+<td>-360 to 360 (0)</td>
+<td>hue shift in degrees</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>number</td>
+<td>-1 to 1 (0)</td>
+<td>cold (blue) to warm (orange)</td>
+</tr>
+<tr>
+<td><code>tint</code></td>
+<td>Color</td>
+<td>(orange)</td>
+<td>the tint's colour</td>
+</tr>
+<tr>
+<td><code>tintAmount</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>how much of the tint</td>
+</tr>
+<tr>
+<td><code>pulse</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the light pulses by this much</td>
+</tr>
+<tr>
+<td><code>pulseSpeed</code></td>
+<td>number</td>
+<td>0 to 20 (1)</td>
+<td>pulses per second</td>
+</tr>
+<tr>
+<td><code>vision</code></td>
+<td>string</td>
+<td>"none"</td>
+<td>a vision mode: "none", "night", "thermal", "depth", "rainbow", "blueprint", "matrix"</td>
+</tr>
+<tr>
+<td><code>visionMix</code></td>
+<td>number</td>
+<td>0 to 1 (1)</td>
+<td>how much of the vision mode</td>
+</tr>
+<tr>
+<td><code>toon</code></td>
+<td>number</td>
+<td>0 to 16 (0)</td>
+<td>toon shading: this many light bands (0 = off)</td>
+</tr>
+<tr>
+<td><code>posterize</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>colour levels per channel (0 = off)</td>
+</tr>
+<tr>
+<td><code>dither</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>ordered dithering of the posterized levels</td>
+</tr>
+<tr>
+<td><code>sepia</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>old photo</td>
+</tr>
+<tr>
+<td><code>invert</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>negative</td>
+</tr>
+<tr>
+<td><code>fog</code></td>
+<td>Color</td>
+<td>(light grey)</td>
+<td>the colour of the API's fog (on top of the game's own fog)</td>
+</tr>
+<tr>
+<td><code>fogAmount</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>how thick at fogEnd</td>
+</tr>
+<tr>
+<td><code>fogStart</code></td>
+<td>number</td>
+<td>0 to 100000 (3000)</td>
+<td>where it starts, in game units from the camera (128 = 1 m)</td>
+</tr>
+<tr>
+<td><code>fogEnd</code></td>
+<td>number</td>
+<td>0 to 100000 (18000)</td>
+<td>where it is thickest</td>
+</tr>
+<tr>
+<td><code>sonar</code></td>
+<td>Color</td>
+<td>(green)</td>
+<td>the sonar ring's colour</td>
+</tr>
+<tr>
+<td><code>sonarStrength</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>a bright ring that runs out from the camera over the world</td>
+</tr>
+<tr>
+<td><code>sonarSpeed</code></td>
+<td>number</td>
+<td>0 to 50000 (5000)</td>
+<td>units per second</td>
+</tr>
+<tr>
+<td><code>sonarWidth</code></td>
+<td>number</td>
+<td>1 to 10000 (400)</td>
+<td>the ring's width in units</td>
+</tr>
+<tr>
+<td><code>depthRange</code></td>
+<td>number</td>
+<td>100 to 100000 (20000)</td>
+<td>the distance the depth vision and the sonar span</td>
+</tr>
+<tr>
+<td><code>wave</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the world waves up and down</td>
+</tr>
+<tr>
+<td><code>waveFrequency</code></td>
+<td>number</td>
+<td>0 to 100 (8)</td>
+<td>waves across the screen</td>
+</tr>
+<tr>
+<td><code>waveSpeed</code></td>
+<td>number</td>
+<td>0 to 50 (2)</td>
+<td>how fast they move</td>
+</tr>
+<tr>
+<td><code>curve</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>the world curves away (a tiny planet; negative: up like a bowl)</td>
+</tr>
+<tr>
+<td><code>wobble</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>the view rocks from side to side</td>
+</tr>
+<tr>
+<td><code>twist</code></td>
+<td>number</td>
+<td>-5 to 5 (0)</td>
+<td>the view turns more with distance</td>
+</tr>
+<tr>
+<td><code>melt</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>things drip down</td>
+</tr>
+<tr>
+<td><code>stretchX</code></td>
+<td>number</td>
+<td>0.1 to 5 (1)</td>
+<td>wider or narrower</td>
+</tr>
+<tr>
+<td><code>stretchY</code></td>
+<td>number</td>
+<td>0.1 to 5 (1)</td>
+<td>taller or flatter</td>
+</tr>
+<tr>
+<td><code>shake</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>the picture shakes</td>
+</tr>
+<tr>
+<td><code>snap</code></td>
+<td>number</td>
+<td>0 to 1000 (0)</td>
+<td>PS1 style vertex snapping: the grid (80 = strong, 0 = off)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="ShaderScreen"><h3><a class="hash" href="#ShaderScreen">#</a> ShaderScreen</h3><p>The screen effects (<code>shader.screen</code>, since API 4), drawn over the finished picture in this order: mirror, flip, kaleidoscope, barrel, haze, jitter, VHS, pixelate, halftone, chromatic, blur, zoom blur, ghost, sharpen, bloom, outlines, scanlines, CRT mask, grain, vignette, letterbox.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pixelate</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>pixel size in screen pixels (2 or more)</td>
+</tr>
+<tr>
+<td><code>blur</code></td>
+<td>number</td>
+<td>0 to 16 (0)</td>
+<td>blur radius in pixels</td>
+</tr>
+<tr>
+<td><code>sharpen</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>chromatic</code></td>
+<td>number</td>
+<td>0 to 32 (0)</td>
+<td>colour fringes towards the edges, in pixels</td>
+</tr>
+<tr>
+<td><code>bloom</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>glow around bright parts</td>
+</tr>
+<tr>
+<td><code>bloomThreshold</code></td>
+<td>number</td>
+<td>0 to 1 (0.65)</td>
+<td>what counts as bright</td>
+</tr>
+<tr>
+<td><code>outlines</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>edges drawn as lines</td>
+</tr>
+<tr>
+<td><code>outlineThreshold</code></td>
+<td>number</td>
+<td>0 to 2 (0.25)</td>
+<td>how strong an edge must be</td>
+</tr>
+<tr>
+<td><code>outlineColor</code></td>
+<td>Color</td>
+<td>(black)</td>
+<td>the lines' colour</td>
+</tr>
+<tr>
+<td><code>halftone</code></td>
+<td>number</td>
+<td>0 to 64 (0)</td>
+<td>newspaper dots of this size in pixels (2 or more)</td>
+</tr>
+<tr>
+<td><code>barrel</code></td>
+<td>number</td>
+<td>-2 to 3 (0)</td>
+<td>a curved CRT screen (positive) or a fisheye (negative)</td>
+</tr>
+<tr>
+<td><code>vignette</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>darker corners</td>
+</tr>
+<tr>
+<td><code>grain</code></td>
+<td>number</td>
+<td>0 to 2 (0)</td>
+<td>film grain</td>
+</tr>
+<tr>
+<td><code>scanlines</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>dark lines across</td>
+</tr>
+<tr>
+<td><code>crtMask</code></td>
+<td>number</td>
+<td>0 to 1 (0)</td>
+<td>the red, green and blue stripes of a CRT</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>lines shifted sideways</td>
+</tr>
+<tr>
+<td><code>haze</code></td>
+<td>number</td>
+<td>0 to 5 (0)</td>
+<td>heat haze</td>
+</tr>
+<tr>
+<td><code>ghost</code></td>
+<td>number</td>
+<td>0 to 100 (0)</td>
+<td>double vision: the second picture's offset in pixels</td>
+</tr>
+<tr>
+<td><code>zoomBlur</code></td>
+<td>number</td>
+<td>0 to 4 (0)</td>
+<td>blur out from the middle</td>
+</tr>
+<tr>
+<td><code>kaleidoscope</code></td>
+<td>number</td>
+<td>0 to 32 (0)</td>
+<td>mirrored segments (2 or more)</td>
+</tr>
+<tr>
+<td><code>letterbox</code></td>
+<td>number</td>
+<td>0 to 0.45 (0)</td>
+<td>black bars top and bottom (part of the height)</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>the left half mirrored to the right</td>
+</tr>
+<tr>
+<td><code>flip</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>upside down</td>
+</tr>
+<tr>
+<td><code>vhs</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>an old tape: wobble, smeared colour, a tracking band, noise, dropouts</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="ShaderTargets"><h3><a class="hash" href="#ShaderTargets">#</a> ShaderTargets</h3><p>Which groups of the game's shaders the world effects change (<code>shader.targets</code>, since API 4).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Range</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terrain</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>the ground</td>
+</tr>
+<tr>
+<td><code>water</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>dinosaurs, animals, objects, the hunter's weapon</td>
+</tr>
+<tr>
+<td><code>plants</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>grass, bushes and the other sprites</td>
+</tr>
+<tr>
+<td><code>sky</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>particles</code></td>
+<td>boolean</td>
+<td>(true)</td>
+<td>blood, splashes, snow</td>
+</tr>
+<tr>
+<td><code>shadows</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>shadows multiply what is under them: graded twice they get much darker</td>
+</tr>
+<tr>
+<td><code>interface</code></td>
+<td>boolean</td>
+<td>(false)</td>
+<td>the menus, the HUD and the compass</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t:get()</code></td>
+<td>table</td>
+<td>A plain table of the values.</td>
+</tr>
+<tr>
+<td><code>t:set(values)</code></td>
+<td></td>
+<td>Several fields at once (each checked).</td>
+</tr>
+<tr>
+<td><code>t:reset()</code></td>
+<td></td>
+<td>Every field back to its default.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="entry" id="PostShader"><h3><a class="hash" href="#PostShader">#</a> PostShader</h3><p>A post shader of your mod (<code>shader.post</code>, since API 4).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Access</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>drawn (true when made)</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>integer</td>
+<td>read</td>
+<td>its number</td>
+</tr>
+<tr>
+<td><code>alive</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>not removed</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fx:set(uniform, ...)</code></td>
+<td></td>
+<td>Sets a uniform (float, vec2, vec3 or vec4 by the count); it keeps its value until set again.</td>
+</tr>
+<tr>
+<td><code>fx:remove()</code></td>
+<td>boolean</td>
+<td>Removes the post shader.</td>
+</tr>
+</tbody>
+</table></section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "";</script><script src="search-index.js"></script><script src="site.js"></script>
+</body></html>

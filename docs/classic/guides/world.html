@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zones, populations, herds and packs</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html" class="current">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="zones-populations-herds-and-packs">Zones, populations, herds and packs</h1>
+<p>A new animal should feel like part of the world: it lives in certain places and at certain times, in herds that move
+and flee together or packs that hunt together, with a home it returns to and places it keeps away from. Three parts of
+the API (since API 3: <code>"api": 3</code> in mod.json) do this, from Lua or from plain JSON files:</p>
+<ul>
+<li><strong><a href="../api/zone.html">zone</a></strong>: named parts of the map, with <code>zone_enter</code> / <code>zone_leave</code> events.</li>
+<li><strong><a href="../api/population.html">population</a></strong>: where and when a species lives, how many, in which groups, respawning.</li>
+<li><strong><a href="../api/group.html">group</a></strong>: herds and packs that follow a leader, share alerts, flee and hunt together.</li>
+</ul>
+<p>Nothing of this runs unless a mod uses it: without such a mod both games place and move their animals exactly as the
+original does.</p>
+<h2 id="zones">Zones</h2>
+<p>A zone is a circle, a box, a polygon or the whole map, cut down by conditions. Coordinates are game units (128 = 1 m;
+x from 0 to 262144, z from 0 to -262144, <a href="scripting.html#coordinates-distances-angles">Scripting basics</a>).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="k">local</span> camp  = <span class="a">zone</span>.circle(<span class="s">&quot;camp&quot;</span>, x, z, <span class="n">3000</span>)                           <span class="c">-- 23 m around the hunter</span>
+<span class="k">local</span> field = <span class="a">zone</span>.box(<span class="s">&quot;field&quot;</span>, <span class="n">60000</span>, -<span class="n">90000</span>, <span class="n">90000</span>, -<span class="n">60000</span>)
+<span class="k">local</span> bay   = <span class="a">zone</span>.polygon(<span class="s">&quot;bay&quot;</span>, {{<span class="n">100000</span>, -<span class="n">50000</span>}, {<span class="n">120000</span>, -<span class="n">52000</span>}, {<span class="n">110000</span>, -<span class="n">70000</span>}})
+<span class="k">local</span> shore = <span class="a">zone</span>.terrain(<span class="s">&quot;shore&quot;</span>, {nearWater = <span class="n">2000</span>, land = <span class="k">true</span>})    <span class="c">-- every stretch of land near water</span>
+<span class="k">local</span> peaks = <span class="a">zone</span>.terrain(<span class="s">&quot;peaks&quot;</span>, {minHeight = <span class="n">9000</span>})                 <span class="c">-- the high ground</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field of the definition</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>its name; a zone with the name of an existing one replaces it (the old handle keeps working)</td>
+</tr>
+<tr>
+<td><code>circle = {x, z, radius}</code> / <code>x, z, radius</code></td>
+<td>a circle</td>
+</tr>
+<tr>
+<td><code>box = {x1, z1, x2, z2}</code> / <code>x1, z1, x2, z2</code></td>
+<td>a box (corners in any order)</td>
+</tr>
+<tr>
+<td><code>polygon = {{x, z}, ...}</code> / <code>points</code></td>
+<td>a polygon, at least 3 corners</td>
+</tr>
+<tr>
+<td><em>(no shape)</em></td>
+<td>the whole map: a <strong>terrain region</strong>, made by its conditions</td>
+</tr>
+<tr>
+<td><code>water = true</code> / <code>land = true</code></td>
+<td>only water / only land</td>
+</tr>
+<tr>
+<td><code>nearWater</code>, <code>awayFromWater</code></td>
+<td>within / at least this far from water</td>
+</tr>
+<tr>
+<td><code>minHeight</code>, <code>maxHeight</code></td>
+<td>the ground's height</td>
+</tr>
+<tr>
+<td><code>maxSlope</code></td>
+<td>how steep the ground may be (rise per unit: 0.5 = 1 in 2)</td>
+</tr>
+<tr>
+<td><code>minY</code>, <code>maxY</code></td>
+<td>a height range for what is tested: a creature's or the hunter's feet (<code>z:contains(x, z, y)</code>)</td>
+</tr>
+<tr>
+<td><code>areas = {0, 2}</code>, <code>maps = {"area3"}</code></td>
+<td>it exists only on these maps (<code>game.area()</code> numbers or content map ids)</td>
+</tr>
+<tr>
+<td><code>hunter = false</code></td>
+<td>no <code>zone_enter</code> / <code>zone_leave</code> for the hunter</td>
+</tr>
+<tr>
+<td><code>creatures = true</code> / <code>{species = {...}, team = n, group = id, predator = bool}</code></td>
+<td>creatures fire them too (all, or these)</td>
+</tr>
+<tr>
+<td><code>games = {"iceage"}</code></td>
+<td>JSON files only: the entry is for that game alone</td>
+</tr>
+</tbody>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> nest = <span class="a">zone</span>.circle(<span class="s">&quot;nest&quot;</span>, <span class="n">150000</span>, -<span class="n">120000</span>, <span class="n">5000</span>, {creatures = {species = {<span class="s">&quot;velociraptor&quot;</span>}}})
+<span class="a">on</span>(<span class="s">&quot;zone_enter&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">zone</span> == nest <span class="k">then</span>
+    <span class="k">if</span> e.hunter <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;You walked into a raptor nest&quot;</span>) <span class="k">else</span> <span class="a">print</span>(e.creature.name .. <span class="s">&quot; came home&quot;</span>) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p>A circle zone can move and change size: <code>z.x</code>, <code>z.z</code> and <code>z.radius</code> are writable (or <code>z:set{radius = 4000}</code>); who is
+inside is kept, and the next frame fires <code>zone_enter</code> / <code>zone_leave</code> for what the new circle takes in or leaves out.
+<code>z:remove()</code> returns false when the zone is gone already, as <code>zone.remove(z)</code> does.</p>
+<p><code>z:contains(x, z)</code>, <code>z:creatures()</code>, <code>z:count()</code>, <code>z:randomPoint()</code> and <code>zone.at(x, z)</code> answer the rest;
+<code>world.randomPoint{...}</code> finds a point of the map on land (never in water) that meets conditions such as
+<code>nearWater</code>, <code>maxSlope</code>, <code>minHunterDistance</code> and <code>species</code> (a place that species can stand on, the game's own test).</p>
+<p>A script's zones last until the scripts are reloaded, from hunt to hunt; make them in <code>main.lua</code> (or in <code>hunt_start</code>
+for zones that depend on where the hunter starts).</p>
+<h2 id="populations">Populations</h2>
+<p>A population rule places a species when a hunt begins and can keep it up during the hunt. Put rules into
+<code>populations.json</code> (or <code>spawns/*.json</code>, any number of files, and <code>zones.json</code> for zones alone) in your mod folder; a
+data mod without scripts can have them. The files are read again for every hunt.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{
+  &quot;zones&quot;: [
+    {&quot;name&quot;: &quot;shore&quot;, &quot;terrain&quot;: {&quot;nearWater&quot;: 2500, &quot;maxSlope&quot;: 0.5}, &quot;land&quot;: true}
+  ],
+  &quot;populations&quot;: [
+    {
+      &quot;id&quot;: &quot;lake_herds&quot;,
+      &quot;species&quot;: &quot;parasaurolophus&quot;,
+      &quot;time&quot;: &quot;dawn&quot;,
+      &quot;groups&quot;: [2, 3],
+      &quot;herd&quot;: {&quot;size&quot;: [4, 7], &quot;formation&quot;: &quot;loose&quot;, &quot;wary&quot;: 2500},
+      &quot;where&quot;: {&quot;zone&quot;: &quot;shore&quot;, &quot;minHunterDistance&quot;: 9000},
+      &quot;respawn&quot;: {&quot;delay&quot;: 180, &quot;minHunterDistance&quot;: 12000},
+      &quot;cap&quot;: 18
+    },
+    {&quot;species&quot;: &quot;velociraptor&quot;, &quot;pack&quot;: {&quot;size&quot;: 4, &quot;prey&quot;: [&quot;parasaurolophus&quot;]}, &quot;territory&quot;: &quot;nest&quot;},
+    {&quot;species&quot;: &quot;moschops&quot;, &quot;mode&quot;: &quot;replace&quot;, &quot;count&quot;: [5, 10], &quot;where&quot;: {&quot;maxHeight&quot;: 3000}}
+  ]
+}
+</code></pre>
+<p>The same table from Lua: <code>population.add{species = "parasaurolophus", herd = {size = {4, 7}}, ...}</code>. A rule added in
+<code>main.lua</code> takes part from the next hunt on; one added during a hunt places its creatures at once.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>a name for it (default: the mod, the species and a number); a rule with an existing id replaces it</td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td>a species id (<code>world.spawn</code>'s ids, content packs' too) or a type number</td>
+</tr>
+<tr>
+<td><code>areas</code>, <code>maps</code></td>
+<td>only on these maps (<code>game.area()</code> numbers, content map ids); default every map</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td><code>"dawn"</code> (or <code>"morning"</code>), <code>"day"</code>, <code>"night"</code>, or a list: the hunt's time of day; default all</td>
+</tr>
+<tr>
+<td><code>chance</code></td>
+<td>that the species lives on the map in this hunt (0-1, default 1)</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>how many groups: a number or <code>[min, max]</code> (default 1)</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>how many in each group: a number or <code>[min, max]</code> (default 1)</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>single animals: <code>count = [5, 10]</code> is <code>groups = [5, 10]</code> of size 1</td>
+</tr>
+<tr>
+<td><code>herd</code> / <code>pack</code></td>
+<td>its groups are herds / packs, with these options (<a href="#herds-and-packs">groups</a>); <code>size</code> and <code>groups</code> may go inside: <code>"herd": {"size": [3, 6], "formation": "loose"}</code></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>the same with <code>kind</code> inside, or <code>"herd"</code> / <code>"pack"</code>; <code>false</code>: placed together, no group. Groups of 2 or more are herds (packs for predators) unless it says otherwise</td>
+</tr>
+<tr>
+<td><code>territory</code>, <code>avoid</code></td>
+<td>its groups' home zone and the zones they keep out of (the home zone is also where they are placed when <code>where</code> names no zone)</td>
+</tr>
+<tr>
+<td><code>where.zone</code> / <code>where.zones</code></td>
+<td>placed in one of these zones</td>
+</tr>
+<tr>
+<td><code>where.water</code></td>
+<td><code>"land"</code> (default), <code>"water"</code>, <code>"any"</code></td>
+</tr>
+<tr>
+<td><code>where.nearWater</code>, <code>where.awayFromWater</code>, <code>where.minHeight</code>, <code>where.maxHeight</code>, <code>where.maxSlope</code></td>
+<td>conditions, as for zones</td>
+</tr>
+<tr>
+<td><code>where.minHunterDistance</code></td>
+<td>never closer to the hunter's start (default 8192, as the game keeps its hunt dinosaurs)</td>
+</tr>
+<tr>
+<td><code>where.maxHunterDistance</code></td>
+<td>never farther</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>"add"</code> (default): to the game's own placement; <code>"replace"</code>: the game (and content packs) place none of this species, only the rule</td>
+</tr>
+<tr>
+<td><code>respawn</code></td>
+<td><code>true</code>, a delay in seconds, or <code>{"delay": 120, "minHunterDistance": 10000, "max": 5}</code>: when its creatures die, new groups come (out of the hunter's sight) until the rule has as many as it placed</td>
+</tr>
+<tr>
+<td><code>cap</code></td>
+<td>the most living creatures of this rule at once</td>
+</tr>
+<tr>
+<td><code>speciesCap</code></td>
+<td>the most living creatures of the species on the map, from any source</td>
+</tr>
+<tr>
+<td><code>survive</code></td>
+<td>also in Survive mode (default: hunts only)</td>
+</tr>
+<tr>
+<td><code>games</code></td>
+<td>JSON files: <code>["dinohunter"]</code> or <code>["iceage"]</code> for a rule of one game in a mod for both</td>
+</tr>
+</tbody>
+</table>
+<p>Every placement fires <code>spawn_planned</code> first: change its <code>species</code>, <code>count</code>, <code>x</code> / <code>z</code> or cancel it. The game's own
+placement fires it too (<code>source == "game"</code>, without a position: set <code>x</code> and <code>z</code> to choose one). <code>population_changed</code>
+tells when a rule's creatures die, are removed or come back. <code>population.list()</code>, <code>population.members(id)</code> and
+<code>population.spawn(id)</code> look at and drive the rules from a script.</p>
+<h2 id="herds-and-packs">Herds and packs</h2>
+<p>A group has a leader that roams with its own AI (or walks to <code>g:moveTo</code>, or back to its territory); the others keep
+their place around it and move with it. Members that fell far behind run to catch up; a group that was split waits
+(<code>group_regroup</code>); a leader that cannot get anywhere hands over to the next member.</p>
+<ul>
+<li><strong>Shared alertness.</strong> When one member notices danger (the hunter by sight, smell or a shot, as the game's AIs do; a
+  creature hunting a member; a predator within <code>wary</code>; a member that died), the group reacts at once: <code>group_alert</code>.</li>
+<li><strong>A herd flees together</strong>: in one direction, away from the danger, turning aside from water, cliffs and the zones it
+  avoids, keeping its members together; when the danger is behind it, the herd calms down together and regroups. An
+  animal whose own AI defends itself when the hunter is close (Ice Age's plant eaters charge) still does.</li>
+<li><strong>A pack hunts together.</strong> It spreads around its target (<code>surround</code>), then attacks in turns: <code>attackers</code> members at a
+  time go in, chosen by who waited longest and is nearest, while the others circle (<code>group_attack</code> for each turn). A
+  pack hunts the hunter when one of them notices him (<code>huntHunter</code>), prey of its <code>prey</code> species that comes within
+  <code>huntRange</code> of its leader, or what <code>g:hunt(c)</code> names. Its bites on a creature play the species' own attack animation;
+  each takes a share of the victim's health, more from the side or behind and when others bite too; hunted prey runs
+  for its life, slower than its AI would run, so a pack can catch it. After a kill it stays at the carcass for
+  <code>feedTime</code>. Against the hunter the AIs' own attack is used (in the original game one bite kills him).</li>
+<li><strong>Territories.</strong> A group with a <code>territory</code> zone walks back when it is outside (beyond <code>leash</code>) and roams inside it
+  (<code>group_home</code>). Zones in <code>avoid</code> are kept out of: the group walks around them.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>"group"</code></td>
+<td><code>"herd"</code> (flees together), <code>"pack"</code> (hunts together), <code>"group"</code> (follows only)</td>
+</tr>
+<tr>
+<td><code>formation</code></td>
+<td><code>"loose"</code></td>
+<td><code>"loose"</code> (each roams around its own place near the leader), <code>"line"</code>, <code>"column"</code>, <code>"wedge"</code>, <code>"circle"</code>, <code>"free"</code> (only kept within <code>spread</code>)</td>
+</tr>
+<tr>
+<td><code>spacing</code></td>
+<td>by size</td>
+<td>between neighbours in a formation</td>
+</tr>
+<tr>
+<td><code>spread</code></td>
+<td>by size and count</td>
+<td>how far from the leader a loose group roams</td>
+</tr>
+<tr>
+<td><code>sharedAlert</code></td>
+<td>true</td>
+<td>one notices danger: all react</td>
+</tr>
+<tr>
+<td><code>flee</code></td>
+<td>herds <code>"together"</code></td>
+<td><code>"together"</code>, <code>"own"</code> (the alert is shared, each runs its own AI's way), <code>false</code></td>
+</tr>
+<tr>
+<td><code>wary</code></td>
+<td>0</td>
+<td>flee from any predator this close (0: only what the AIs notice)</td>
+</tr>
+<tr>
+<td><code>hunt</code></td>
+<td>packs</td>
+<td>hunt together</td>
+</tr>
+<tr>
+<td><code>huntHunter</code></td>
+<td>true</td>
+<td>a pack that notices the hunter hunts him together</td>
+</tr>
+<tr>
+<td><code>prey</code></td>
+<td>none</td>
+<td>species a pack hunts on its own</td>
+</tr>
+<tr>
+<td><code>huntRange</code></td>
+<td>8000</td>
+<td>prey this close to the leader is hunted</td>
+</tr>
+<tr>
+<td><code>huntCooldown</code></td>
+<td>60</td>
+<td>seconds before it hunts prey again</td>
+</tr>
+<tr>
+<td><code>surround</code></td>
+<td>true</td>
+<td>spread around the target before attacking</td>
+</tr>
+<tr>
+<td><code>attackers</code></td>
+<td>1</td>
+<td>members attacking at once, 0 = all</td>
+</tr>
+<tr>
+<td><code>turnTime</code></td>
+<td>5</td>
+<td>seconds a turn lasts at the target (the way there does not count)</td>
+</tr>
+<tr>
+<td><code>ring</code></td>
+<td>by target</td>
+<td>circling distance around the target</td>
+</tr>
+<tr>
+<td><code>feedTime</code></td>
+<td>20</td>
+<td>seconds at the kill</td>
+</tr>
+<tr>
+<td><code>territory</code></td>
+<td>none</td>
+<td>home zone (a Zone or its name)</td>
+</tr>
+<tr>
+<td><code>leash</code></td>
+<td>0</td>
+<td>how far outside the territory before it walks back</td>
+</tr>
+<tr>
+<td><code>avoid</code></td>
+<td>none</td>
+<td>zones it keeps out of</td>
+</tr>
+<tr>
+<td><code>regroup</code></td>
+<td>by spread</td>
+<td>a member this far from the leader splits the group</td>
+</tr>
+<tr>
+<td><code>drive</code></td>
+<td>false</td>
+<td>move script-driven members (<code>c.ai = false</code>) with their walk and run animations</td>
+</tr>
+</tbody>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a pack from three raptors that already exist, with a home and prey</span>
+<span class="k">local</span> raptors = <span class="a">world</span>.creatures({species = <span class="s">&quot;velociraptor&quot;</span>, radius = <span class="n">8000</span>})
+<span class="k">local</span> nest = <span class="a">zone</span>.circle(<span class="s">&quot;nest&quot;</span>, raptors[<span class="n">1</span>].x, raptors[<span class="n">1</span>].z, <span class="n">5000</span>)
+<span class="k">local</span> pack = <span class="a">group</span>.create{kind = <span class="s">&quot;pack&quot;</span>, members = raptors, prey = {<span class="s">&quot;parasaurolophus&quot;</span>, <span class="s">&quot;gallimimus&quot;</span>},
+                          territory = nest, leash = <span class="n">2000</span>, attackers = <span class="n">1</span>}
+<span class="a">on</span>(<span class="s">&quot;group_kill&quot;</span>, <span class="k">function</span>(e) <span class="k">if</span> e.<span class="a">group</span> == pack <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;the pack killed a &quot;</span> .. e.creature.name) <span class="k">end</span> <span class="k">end</span>)
+</code></pre>
+<p><strong>How it moves the animals.</strong> Groups steer the game's own AIs: every frame, before the AIs run, each member gets a walk
+target (<code>c.targetX</code> / <code>c.targetZ</code>, which its AI heads for) and an alert state (an alerted AI runs). The animals keep
+their own animations, speeds, sounds and way-finding around trees and rocks. A short run to catch up or to get home is
+an alert state too (only while the hunter is far away, so no AI reacts to him). Members that the world API drives
+(creature fights, possession) and a frozen world are left alone.</p>
+<p><strong>Script-driven creatures.</strong> A member with <code>c.ai = false</code> gets the same targets and states; read them
+(<code>c.targetX</code>, <code>c.state</code>, <code>g:slot(c)</code>, <code>g.state</code>) and move it yourself, or give the group <code>drive = true</code> and it moves
+them with their walk / run animations.</p>
+<p>A script's groups end with a new hunt and with a reload (make them in <code>hunt_start</code>, <code>spawn</code> or later); populations make
+their groups for every hunt.</p>
+<h2 id="both-games">Both games</h2>
+<p>Everything works the same in Dinosaur Hunter and Ice Age, with each game's species: Parasaurolophus herds and raptor
+packs there, mammoth herds and wolf packs here. A JSON file for both games marks rules and zones of one game with
+<code>"games": ["iceage"]</code>; a script picks with <code>game.id()</code>.</p>
+<h2 id="example-living-herds">Example: Living Herds</h2>
+<p>Parasaurolophus herds near water at dawn that flee together, Gallimimus herds that run from predators, and a
+Velociraptor pack with its own territory that hunts them; in Ice Age mammoth herds and a wolf pack. In the examples
+folder: <code>examples/mods/living_herds</code>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{
+  &quot;zones&quot;: [
+    {&quot;name&quot;: &quot;shore&quot;, &quot;terrain&quot;: {&quot;nearWater&quot;: 2500, &quot;maxSlope&quot;: 0.5}, &quot;land&quot;: true}
+  ],
+  &quot;populations&quot;: [
+    {
+      &quot;id&quot;: &quot;living:parasaurolophus&quot;,
+      &quot;games&quot;: [&quot;dinohunter&quot;],
+      &quot;species&quot;: &quot;parasaurolophus&quot;,
+      &quot;time&quot;: &quot;dawn&quot;,
+      &quot;groups&quot;: [2, 3],
+      &quot;herd&quot;: {&quot;size&quot;: [4, 7], &quot;formation&quot;: &quot;loose&quot;, &quot;wary&quot;: 2500},
+      &quot;where&quot;: {&quot;zone&quot;: &quot;shore&quot;, &quot;minHunterDistance&quot;: 9000},
+      &quot;respawn&quot;: {&quot;delay&quot;: 180, &quot;minHunterDistance&quot;: 12000},
+      &quot;cap&quot;: 18
+    },
+    {
+      &quot;id&quot;: &quot;living:gallimimus&quot;,
+      &quot;games&quot;: [&quot;dinohunter&quot;],
+      &quot;species&quot;: &quot;gallimimus&quot;,
+      &quot;groups&quot;: [1, 2],
+      &quot;herd&quot;: {&quot;size&quot;: [5, 8], &quot;formation&quot;: &quot;loose&quot;, &quot;wary&quot;: 3000},
+      &quot;where&quot;: {&quot;minHunterDistance&quot;: 8000}
+    },
+    {
+      &quot;id&quot;: &quot;living:mammoth&quot;,
+      &quot;games&quot;: [&quot;iceage&quot;],
+      &quot;species&quot;: &quot;mammoth&quot;,
+      &quot;groups&quot;: [2, 3],
+      &quot;herd&quot;: {&quot;size&quot;: [3, 5], &quot;formation&quot;: &quot;wedge&quot;},
+      &quot;where&quot;: {&quot;minHunterDistance&quot;: 9000, &quot;maxSlope&quot;: 0.5},
+      &quot;respawn&quot;: {&quot;delay&quot;: 240, &quot;minHunterDistance&quot;: 12000},
+      &quot;cap&quot;: 12
+    }
+  ]
+}
+</code></pre>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Living Herds: the herds come from populations.json (read for every hunt). The pack is placed here, because its</span>
+<span class="c">-- territory is chosen for each hunt: a stretch of land 16000-22000 units (125-170 m) from where the hunter starts</span>
+<span class="c">-- (farther out, or any dry land, when there is none), so the raptors do not smell him the moment the hunt begins.</span>
+<span class="k">local</span> IA = <span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span>
+<span class="k">local</span> PACK = IA <span class="k">and</span> <span class="s">&quot;wolf&quot;</span> <span class="k">or</span> <span class="s">&quot;velociraptor&quot;</span>
+<span class="k">local</span> PREY = IA <span class="k">and</span> {<span class="s">&quot;deer&quot;</span>, <span class="s">&quot;wildboar&quot;</span>} <span class="k">or</span> {<span class="s">&quot;parasaurolophus&quot;</span>, <span class="s">&quot;gallimimus&quot;</span>}
+<span class="k">local</span> NAME = IA <span class="k">and</span> <span class="s">&quot;wolves&quot;</span> <span class="k">or</span> <span class="s">&quot;raptors&quot;</span>
+
+<span class="c">-- a place for the pack&#x27;s territory: ground its species can stand on, 16000-22000 units away; near forests or water</span>
+<span class="c">-- there may be none, so farther out next, then any dry land at a distance</span>
+<span class="k">local</span> TRIES = {
+  {minHunterDistance = <span class="n">16000</span>, maxHunterDistance = <span class="n">22000</span>, species = PACK, maxSlope = <span class="n">0.4</span>},
+  {minHunterDistance = <span class="n">14000</span>, maxHunterDistance = <span class="n">30000</span>, species = PACK},
+  {minHunterDistance = <span class="n">14000</span>, species = PACK},   <span class="c">-- anywhere on the map its species can stand</span>
+  {minHunterDistance = <span class="n">14000</span>},                   <span class="c">-- any dry land</span>
+}
+<span class="k">local</span> <span class="k">function</span> territoryPlace()
+  <span class="k">for</span> i, opts <span class="k">in</span> ipairs(TRIES) <span class="k">do</span>
+    <span class="k">local</span> x, z = <span class="a">world</span>.randomPoint(opts)
+    <span class="k">if</span> x <span class="k">then</span>
+      <span class="k">if</span> i &gt; <span class="n">1</span> <span class="k">then</span> <span class="a">print</span>(string.format(<span class="s">&quot;the %s&#x27; territory: fallback %d of %d&quot;</span>, NAME, i, #TRIES)) <span class="k">end</span>
+      <span class="k">return</span> x, z
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> x, z = territoryPlace()
+  <span class="k">if</span> <span class="k">not</span> x <span class="k">then</span>
+    <span class="a">print</span>(<span class="s">&quot;no place for the &quot;</span> .. NAME .. <span class="s">&quot;&#x27; territory on this map&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+  <span class="k">local</span> home = <span class="a">zone</span>.circle(<span class="s">&quot;living:territory&quot;</span>, x, z, <span class="n">4500</span>)
+  <span class="a">population</span>.add{
+    id = <span class="s">&quot;living:pack&quot;</span>, species = PACK,
+    pack = {size = {<span class="n">3</span>, <span class="n">4</span>}, prey = PREY, huntRange = <span class="n">7000</span>, attackers = <span class="n">1</span>, turnTime = <span class="n">5</span>, territory = home.name,
+            leash = <span class="n">3000</span>},
+    where = {<span class="a">zone</span> = home.name, minHunterDistance = <span class="n">12000</span>},   <span class="c">-- never right beside the hunter&#x27;s start</span>
+  }
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hunt_end&quot;</span>, <span class="k">function</span>()
+  <span class="a">population</span>.remove(<span class="s">&quot;living:pack&quot;</span>)  <span class="c">-- a new territory next hunt</span>
+<span class="k">end</span>)
+
+<span class="c">-- a word now and then about what the animals do (the console shows it too)</span>
+<span class="a">on</span>(<span class="s">&quot;group_flee&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">group</span>.kind == <span class="s">&quot;herd&quot;</span> <span class="k">and</span> e.<span class="a">group</span>.leader <span class="k">then</span>
+    <span class="k">local</span> d = e.<span class="a">group</span>.leader.distance
+    <span class="k">if</span> d <span class="k">and</span> d &lt; <span class="n">12000</span> <span class="k">then</span> <span class="a">game</span>.message(string.format(<span class="s">&quot;A herd of %s flees (%d m away)&quot;</span>, e.<span class="a">group</span>.leader.name, math.floor(d / <span class="n">128</span>))) <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;group_hunt&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">group</span>.rule == <span class="s">&quot;living:pack&quot;</span> <span class="k">then</span>
+    <span class="a">game</span>.message(e.hunter <span class="k">and</span> (<span class="s">&quot;The &quot;</span> .. NAME .. <span class="s">&quot; are hunting you!&quot;</span>) <span class="k">or</span> (<span class="s">&quot;The &quot;</span> .. NAME .. <span class="s">&quot; are on the hunt&quot;</span>))
+  <span class="k">end</span>
+<span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;group_kill&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">group</span>.rule == <span class="s">&quot;living:pack&quot;</span> <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;the &quot;</span> .. NAME .. <span class="s">&quot; killed a &quot;</span> .. e.creature.name) <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

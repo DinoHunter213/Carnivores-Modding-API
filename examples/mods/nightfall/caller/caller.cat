@@ -1,0 +1,45 @@
+carnivores_character
+
+[general]
+title = "Caller"
+model = "caller.3dn"
+
+[animations]
+count = 16
+
+animation_id 0
+	file = "caller_walk"
+animation_id 1
+	file = "caller_run"
+animation_id 2
+	file = "caller_look"
+animation_id 3
+	file = "caller_call"
+animation_id 4
+	file = "caller_roar"
+animation_id 5
+	file = "caller_die"
+animation_id 6
+	file = "caller_sleep"
+animation_id 7
+	file = "caller_kill"
+animation_id 8
+	file = "caller_swim"
+animation_id 9
+	file = "caller_stalk"
+animation_id 10
+	file = "caller_unfold"
+animation_id 11
+	file = "caller_stand"
+animation_id 12
+	file = "caller_tilt"
+animation_id 13
+	file = "caller_mimic"
+animation_id 14
+	file = "caller_flinch"
+animation_id 15
+	file = "caller_crawl"
+
+[sounds]
+count = 0
+

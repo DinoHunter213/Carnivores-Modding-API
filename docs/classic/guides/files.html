@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The game&#x27;s files</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html" class="current">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="the-games-files">The game's files</h1>
+<p>A catalog of the game data the PC port extracts from your APK (1,532 files, 215 MB, in <code>data/</code>): every folder and
+file group, what it is, which <a href="formats.html">format</a> it uses, who loads it, and whether replacing it is safe. Names are
+grouped by pattern; <code>&lt;N&gt;</code> is a number, <code>&lt;area&gt;</code> one of <code>area1</code> .. <code>area7</code>, <code>trophy</code>. This catalog is Carnivores:
+Dinosaur Hunter HD's; Carnivores: Ice Age's data (<code>data-iceage/</code>) has the same formats and layout with its own
+animals, maps and texts: <a href="#ice-age">Ice Age</a> at the end lists what differs.</p>
+<p>The game finds files <strong>by bare name</strong> (the folder does not matter, the spelling must match exactly), and a file in an
+enabled mod replaces the game's file of the same name: see <a href="formats.html#how-the-game-finds-files">How the game finds files</a>.
+These files are Tatem's: never put unchanged copies into a published mod.</p>
+<p><strong>Replace?</strong> column:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>safe</strong></td>
+<td>replace freely, within the format's rules</td>
+</tr>
+<tr>
+<td><strong>care</strong></td>
+<td>works, but the replacement must keep a structure the game relies on (slot order, counts, sizes, names)</td>
+</tr>
+<tr>
+<td><strong>no</strong></td>
+<td>not useful or not for modding (not read on PC, or a save / check file)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="folder-layout">Folder layout</h2>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>data/
+  common.tag  common_android.tag  dinhunter.tag  dinhunter_android.tag    start-up check files
+  animations/characters/   215 .ani    creature animations
+  animations/weapons/       28 .ani    weapon animations (+ the revolver&#x27;s muzzle flash)
+  animations/misc/           2 .ani    drop ship, supply bag
+  areas/                    16         &lt;area&gt;.man + &lt;area&gt;.rst (7 hunting areas, the trophy room)
+  characters/               36 .cat    creatures, weapons, hunter, ships, supply bag
+  fonts/                     8         4 fonts (.fnt / .fnthd) + their textures
+  Help/                     51         Android help pages (not used on PC)
+  localizations/             2 .csv    strings.csv (all texts); strings_ia.csv (Ice Age&#x27;s; not read here)
+  lut/                       2 .tga    unused
+  models/characters/        26 .3dn    creatures, hunter
+  models/weapons/            8 .3dn    weapons with hands, muzzle flash
+  models/misc/               6 .3dn    ships, supply bag, compass, sky sphere, wind (unused)
+  models/objects/          205 .3dn    map objects (trees, rocks, ruins ...)
+  shaders/                  45         GLSL ES vertex / fragment shaders
+  sounds/ambients/         210 .wav    map ambients and random sounds
+  sounds/calls/             52 .wav    decoy calls
+  sounds/characters/       215 .wav    creature sounds
+  sounds/hunter/             5 .wav    hunter death sounds, hunter1 body
+  sounds/menu/               4 .wav    menu music (+ 3 unused)
+  sounds/misc/              14 .wav    ships, supply bag, photo camera, under water
+  sounds/steps/              9 .wav    footsteps, water steps, bushes
+  sounds/weapons/           27 .wav    weapon sounds
+  textures/characters/      26         creature textures
+  textures/weapons/          8         weapon textures (with the hands)
+  textures/misc/             3         ships, supply bag
+  textures/objects/        176         map object textures, far-object sprite atlases
+  textures/tiles/            8         ground tile atlases
+  textures/maps/            48         shadow maps, map-screen pictures, grass masks
+  textures/sky/             39         sky gradients, cloud layers, cloud shadows (.raw + .tga)
+  textures/grass/            3         grass blade atlases
+  textures/detail/           1         ground detail texture
+  textures/fx/               2         particle, white
+  textures/gui/             12         HUD atlases, binoculars, compass, viewfinder ...
+  textures/menu/             4         menu atlases
+  ui/                        9 .cfg    sprite definitions (menu / HUD art)
+  user_privacy/              3         first-start consent texts
+</code></pre>
+<p>Texture formats in the data: 108 <code>.pkm</code> (ETC1), 137 <code>.crt</code> (raw RGBA), 84 <code>.tga</code>. Remember the lookup order
+<strong>.pkm, .tga, .crthd, .crt</strong>: a <code>.tga</code> with the name of a shipped <code>.pkm</code> is never used
+(<a href="formats.html#textures-tga-pkm-crt">details</a>).</p>
+<hr />
+<h2 id="characters-and-weapons">Characters and weapons</h2>
+<p>Each character is a <a href="formats.html#characters-cat"><code>.cat</code></a> naming a <a href="formats.html#models-3dn">model</a>, its
+<a href="formats.html#animations-ani">animations</a> and <a href="formats.html#sounds-wav">sounds</a>; the model names its texture. "Type" is the
+character type the game uses internally (also in the Lua API). The game loads each <code>.cat</code> by the fixed name below
+(<a href="content.html">content packs</a> can point a species at another <code>.cat</code>).</p>
+<h3 id="hunt-dinosaurs-loaded-at-hunt-start-when-selected-unloaded-after">Hunt dinosaurs (loaded at hunt start when selected, unloaded after)</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Species (key)</th>
+<th><code>.cat</code></th>
+<th>Model (points / faces)</th>
+<th>Texture (shipped, size)</th>
+<th>Anims</th>
+<th>Sounds</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>Parasaurolophus (<code>STR_PARASAUROLOPHUS</code>)</td>
+<td><code>par2.cat</code></td>
+<td><code>par2.3dn</code> (332 / 660)</td>
+<td><code>par2.pkm</code> 256</td>
+<td>6</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Ankylosaurus</td>
+<td><code>ankylo1.cat</code></td>
+<td><code>ankylo1.3dn</code> (451 / 902)</td>
+<td><code>ankylo1.pkm</code> 256</td>
+<td>6</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Stegosaurus</td>
+<td><code>stego.cat</code></td>
+<td><code>stego.3dn</code> (461 / 918)</td>
+<td><code>stego.pkm</code> 256</td>
+<td>6</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Allosaurus</td>
+<td><code>allo.cat</code></td>
+<td><code>allo.3dn</code> (330 / 661)</td>
+<td><code>allo.pkm</code> 256</td>
+<td>8</td>
+<td>7</td>
+<td>care</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Chasmosaurus</td>
+<td><code>chasmosa.cat</code></td>
+<td><code>chasmosa.3dn</code> (453 / 902)</td>
+<td><code>chasmosa.pkm</code> 256</td>
+<td>7</td>
+<td>7</td>
+<td>care</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Velociraptor</td>
+<td><code>velo2.cat</code></td>
+<td><code>velo2.3dn</code> (374 / 748)</td>
+<td><code>velo2.pkm</code> 256</td>
+<td>8</td>
+<td>7</td>
+<td>care</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Spinosaurus</td>
+<td><code>spino.cat</code></td>
+<td><code>spino.3dn</code> (441 / 878)</td>
+<td><code>spino.crt</code> 256</td>
+<td>9</td>
+<td>9</td>
+<td>care</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Ceratosaurus</td>
+<td><code>cerato1.cat</code></td>
+<td><code>cerato1.3dn</code> (445 / 886)</td>
+<td><code>cerato1.crt</code> 256</td>
+<td>9</td>
+<td>8</td>
+<td>care</td>
+</tr>
+<tr>
+<td>24</td>
+<td>T-Rex (<code>STR_T_REX</code>)</td>
+<td><code>tirex.cat</code></td>
+<td><code>tirex.3dn</code> (409 / 814)</td>
+<td><code>tirex.crt</code> 256</td>
+<td>10</td>
+<td>9</td>
+<td>care</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Pachycephalosaurus (<code>STR_PACHYCEPHALLOSAURUS</code>)</td>
+<td><code>pach.cat</code></td>
+<td><code>pach.3dn</code> (337 / 670)</td>
+<td><code>pach.pkm</code> 256</td>
+<td>7</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Amargasaurus</td>
+<td><code>amargasaurus.cat</code></td>
+<td><code>amargasaurus.3dn</code> (1145 / 1916)</td>
+<td><code>amargasaurus.tga</code> 256</td>
+<td>7</td>
+<td>7</td>
+<td>care</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Oviraptor</td>
+<td><code>oviraptor.cat</code></td>
+<td><code>oviraptor.3dn</code> (860 / 1708)</td>
+<td><code>oviraptor.tga</code> 256</td>
+<td>11</td>
+<td>10</td>
+<td>care</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Troodon</td>
+<td><code>troodon.cat</code></td>
+<td><code>troodon.3dn</code> (780 / 1508)</td>
+<td><code>troodon.tga</code> 256</td>
+<td>11</td>
+<td>10</td>
+<td>care</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Utahraptor</td>
+<td><code>utahraptor.cat</code></td>
+<td><code>utahraptor.3dn</code> (937 / 1772)</td>
+<td><code>utahraptor.tga</code> 256</td>
+<td>10</td>
+<td>9</td>
+<td>care</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Carnotaurus</td>
+<td><code>carnotaurus.cat</code></td>
+<td><code>carnotaurus.3dn</code> (1031 / 2006)</td>
+<td><code>carnotaurus.tga</code> 256</td>
+<td>11</td>
+<td>10</td>
+<td>care</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Gigantoraptor</td>
+<td><code>gigantoraptor.cat</code></td>
+<td><code>gigantoraptor.3dn</code> (805 / 1574)</td>
+<td><code>gigantoraptor.tga</code> 256</td>
+<td>11</td>
+<td>10</td>
+<td>care</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Coelophysis</td>
+<td><code>coelophysis.cat</code></td>
+<td><code>coelophysis_model.3dn</code> (865 / 1654)</td>
+<td><code>coelophysis_model.tga</code> 256</td>
+<td>11</td>
+<td>11</td>
+<td>care</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Iguanodon</td>
+<td><code>iguanodon.cat</code></td>
+<td><code>iguanodon_model.3dn</code> (1023 / 2042)</td>
+<td><code>iguanodon_model.tga</code> 256</td>
+<td>11</td>
+<td>11</td>
+<td>care</td>
+</tr>
+</tbody>
+</table>
+<p>The localisation key of each name is <code>STR_</code> + the species in capitals unless shown; the menu card text is the same key
++ <code>_INFO</code>. Animation file names: <code>&lt;cat name&gt;_animation_&lt;N&gt;</code> for the older species, descriptive names
+(<code>troodon_walk</code>, <code>troodon_die</code> ...) for the newer ones (Coelophysis and Iguanodon: <code>coelophisis_animation_&lt;N&gt;</code>,
+<code>iguanodon_animation_&lt;N&gt;</code>). Sounds likewise: <code>&lt;cat name&gt;_sound_&lt;N&gt;</code> or descriptive names (<code>carnotaurus_kill</code>,
+<code>gigantor_walk</code> ...): read the <code>.cat</code> for the exact names.</p>
+<h3 id="ambient-creatures-hunter-vehicles-loaded-once-at-game-start">Ambient creatures, hunter, vehicles (loaded once at game start)</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What</th>
+<th><code>.cat</code></th>
+<th>Model</th>
+<th>Texture (shipped)</th>
+<th>Anims</th>
+<th>Sounds</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>the hunter's dead body</td>
+<td><code>hunter1.cat</code></td>
+<td><code>hunter1.3dn</code> (475 / 948)</td>
+<td><code>hunter1.pkm</code> 256</td>
+<td>4</td>
+<td>1</td>
+<td>care</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Moschops</td>
+<td><code>mosh.cat</code></td>
+<td><code>mosh.3dn</code></td>
+<td><code>mosh.pkm</code> 256</td>
+<td>6</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Gallimimus</td>
+<td><code>gall.cat</code></td>
+<td><code>gall.3dn</code></td>
+<td><code>gall.pkm</code> 256</td>
+<td>7</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Dimorphodon</td>
+<td><code>dimor2.cat</code></td>
+<td><code>dimor2.3dn</code></td>
+<td><code>dimor2.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Pteranodon</td>
+<td><code>ptera.cat</code></td>
+<td><code>ptera.3dn</code></td>
+<td><code>ptera.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Dimetrodon</td>
+<td><code>dimet.cat</code></td>
+<td><code>dimet.3dn</code></td>
+<td><code>dimet.pkm</code> 256</td>
+<td>6</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Brachiosaurus</td>
+<td><code>brachi1.cat</code></td>
+<td><code>brachi1.3dn</code></td>
+<td><code>brachi1.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>13</td>
+<td>drop ship</td>
+<td><code>ship2a.cat</code></td>
+<td><code>ship2a.3dn</code></td>
+<td><code>ship2a.tga</code> 256</td>
+<td>1</td>
+<td>6</td>
+<td>care</td>
+</tr>
+<tr>
+<td>14</td>
+<td>supply ship</td>
+<td><code>sship1.cat</code></td>
+<td><code>sship1.3dn</code></td>
+<td><code>sship1.tga</code> 256</td>
+<td>0</td>
+<td>2</td>
+<td>care</td>
+</tr>
+<tr>
+<td>15</td>
+<td>supply bag</td>
+<td><code>bag1.cat</code></td>
+<td><code>bag1.3dn</code></td>
+<td><code>bag1.pkm</code> 256</td>
+<td>1</td>
+<td>2</td>
+<td>care</td>
+</tr>
+</tbody>
+</table>
+<p>Changes to these take effect after a restart.</p>
+<h3 id="weapons-loaded-at-hunt-start-when-taken-unloaded-after">Weapons (loaded at hunt start when taken, unloaded after)</h3>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Type</th>
+<th>Weapon (key)</th>
+<th><code>.cat</code></th>
+<th>Model</th>
+<th>Texture (shipped)</th>
+<th>Anims</th>
+<th>Sounds</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>Pistol (<code>STR_WEAPON1</code>)</td>
+<td><code>pistol.cat</code></td>
+<td><code>pistol.3dn</code></td>
+<td><code>pistol.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>Shotgun (<code>STR_WEAPON2</code>)</td>
+<td><code>shotgun.cat</code></td>
+<td><code>shotgun.3dn</code></td>
+<td><code>shotgun.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>Double-barrel shotgun (<code>STR_WEAPON3</code>)</td>
+<td><code>dbsgun.cat</code></td>
+<td><code>dbsgun.3dn</code></td>
+<td><code>dbsgun.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>Crossbow (<code>STR_WEAPON4</code>)</td>
+<td><code>x_bow.cat</code></td>
+<td><code>x_bow.3dn</code></td>
+<td><code>x_bow.pkm</code> 256</td>
+<td>3</td>
+<td>3</td>
+<td>care</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4</td>
+<td>Rifle (<code>STR_WEAPON5</code>)</td>
+<td><code>rifle.cat</code></td>
+<td><code>rifle.3dn</code></td>
+<td><code>rifle.pkm</code> 256</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>Sniper rifle (<code>STR_WEAPON6</code>)</td>
+<td><code>sniper.cat</code></td>
+<td><code>sniper.3dn</code> (not drawn)</td>
+<td><code>sniper.crt</code> 8 x 8</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+<tr>
+<td>7</td>
+<td>34</td>
+<td>Photo camera (<code>STR_PHOTO_CAMERA</code>)</td>
+<td><code>pistol.cat</code> again</td>
+<td>(not drawn)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>-</td>
+</tr>
+<tr>
+<td>8</td>
+<td>41</td>
+<td>Revolver (<code>STR_REVOLVER</code>)</td>
+<td><code>revolver.cat</code></td>
+<td><code>revolver.3dn</code></td>
+<td><code>revolver.crt</code> 512</td>
+<td>4</td>
+<td>4</td>
+<td>care</td>
+</tr>
+</tbody>
+</table>
+<p>The weapon models include the hunter's hands and arms (<a href="formats.html#weapons-and-the-hunters-hands">details</a>). The
+revolver also uses <code>muzzle_flash.3dn</code>, <code>muzzle_flash.tga</code> and <code>muzzle_flash_fire.ani</code>.</p>
+<h3 id="other-character-files">Other character files</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dilophosaurus.cat</code> (+ <code>dilophosaurus.3dn</code>, <code>.tga</code>, 11 animations, 10 sounds)</td>
+<td>never loaded by the game's own hunts; the PC port's script API and content packs use it (type 35, id <code>dilophosaurus</code>)</td>
+</tr>
+<tr>
+<td><code>bronto</code>, <code>hog</code>, <code>wolf</code>, <code>rhino</code>, <code>diatr</code>, <code>deer</code>, <code>smilo</code>, <code>mamm</code>, <code>bear</code>, <code>indricothere</code>, <code>hyaenodon</code>, <code>bigfoot</code>, <code>doedicurus</code>, <code>andrewsarchus</code>, <code>titanis</code> <code>.cat</code></td>
+<td>names the game knows (Ice Age species, types 116 .. 130) for species this game never offers; no such files exist</td>
+</tr>
+</tbody>
+</table>
+<h3 id="animation-slots">Animation slots</h3>
+<p>The AI of each species plays fixed slot numbers, so a replacement <code>.cat</code> must keep the slot order (and count) of the
+shipped one. <em>Die</em> and <em>sleep</em> are the slots played when the creature dies (sleep = the pose after death when the hunt
+has the tranquilizer option); walk, run, idle, roar, kill and jump are the slots each AI uses for these actions (the PC
+port's script API uses the same). <code>-</code> = not used for that purpose. Slots not listed are used by the AI in other ways
+(other idles, eating, swimming ...).</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Species</th>
+<th>Slots</th>
+<th>Walk</th>
+<th>Run</th>
+<th>Idle</th>
+<th>Roar</th>
+<th>Kill</th>
+<th>Jump</th>
+<th>Die</th>
+<th>Sleep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td>Moschops</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>-</td>
+<td>-</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Gallimimus</td>
+<td>7</td>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>4</td>
+<td>-</td>
+<td>-</td>
+<td>3</td>
+<td>6</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td>Dimorphodon, Pteranodon</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>2 (falling), then 3 (on the ground)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Dimetrodon</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Brachiosaurus</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>(cannot die)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Parasaurolophus</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Ankylosaurus</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Stegosaurus</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>-</td>
+<td>-</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Allosaurus</td>
+<td>8</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>6</td>
+<td>4</td>
+<td>5</td>
+<td>7</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Chasmosaurus</td>
+<td>7</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>-</td>
+<td>-</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Velociraptor</td>
+<td>8</td>
+<td>1</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>6</td>
+<td>4</td>
+<td>5</td>
+<td>7</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Spinosaurus</td>
+<td>9</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>7</td>
+<td>5</td>
+<td>6</td>
+<td>8</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Ceratosaurus</td>
+<td>9</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>7</td>
+<td>-</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>24</td>
+<td>T-Rex</td>
+<td>10</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>9</td>
+<td>-</td>
+<td>8</td>
+<td>-</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Pachycephalosaurus</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>4</td>
+<td>-</td>
+<td>-</td>
+<td>3</td>
+<td>6</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Amargasaurus</td>
+<td>7</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>-</td>
+<td>-</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>27 .. 33, 35</td>
+<td>Oviraptor, Troodon, Utahraptor, Carnotaurus, Gigantoraptor, Coelophysis, Iguanodon, Dilophosaurus</td>
+<td>10 or 11</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>7</td>
+<td>9</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>For the 11-slot species the shipped file names tell the slots: 0 walk, 1 run, 2 idle (active), 3 idle (passive),
+4 growl, 5 die, 6 sleep, 7 eat (the kill), 8 swim, 9 attack, 10 call. Utahraptor has no slot 10.</p>
+<p>The hunter's body (<code>hunter1.cat</code>): slot 0 killed on land, slot 1 drowning followed by slot 2; slot 3 unknown.
+Weapons: 0 take out, 1 fire, 2 put away, 3 reload (<a href="formats.html#weapons-and-the-hunters-hands">details</a>).</p>
+<hr />
+<h2 id="models">Models</h2>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Count</th>
+<th>Used by</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>models/characters/*.3dn</code></td>
+<td>26</td>
+<td>the <code>.cat</code> files above</td>
+<td>care: keep the point count of the animations (or replace the <code>.ani</code> files too)</td>
+</tr>
+<tr>
+<td><code>models/weapons/&lt;weapon&gt;.3dn</code>, <code>muzzle_flash.3dn</code></td>
+<td>8</td>
+<td>weapon <code>.cat</code> files, the revolver flash</td>
+<td>care</td>
+</tr>
+<tr>
+<td><code>ship2a.3dn</code>, <code>sship1.3dn</code>, <code>bag1.3dn</code></td>
+<td>3</td>
+<td>vehicle <code>.cat</code> files</td>
+<td>care (<code>ship2a</code> is animated)</td>
+</tr>
+<tr>
+<td><code>compas.3dn</code></td>
+<td>1</td>
+<td>the HUD compass (texture <code>compas</code>)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>sky_sphere.3dn</code></td>
+<td>1</td>
+<td>the sky dome of every map (texture from the <code>.rst</code>)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>wind.3dn</code></td>
+<td>1</td>
+<td>nothing</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>models/objects/&lt;area&gt;_obj_&lt;N&gt;.3dn</code></td>
+<td>33, 34, 21, 36, 24, 40 (areas 1-6)</td>
+<td>the <code>[objects]</code> of that area's <code>.rst</code> (and <code>trophy.rst</code> uses area 1's)</td>
+<td>safe (static; scale 2)</td>
+</tr>
+<tr>
+<td><code>models/objects/af_pbush_&lt;N&gt;</code>, <code>af_pig_00</code>, <code>af_plm_&lt;N&gt;</code>, <code>af_wot_&lt;N&gt;</code>, <code>monolith</code></td>
+<td>16</td>
+<td><code>area7.rst</code></td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>area6_obj_18</code> .. <code>_21</code>, <code>lilia</code></td>
+<td>5</td>
+<td>nothing</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="animations">Animations</h2>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Count</th>
+<th>Used by</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>animations/characters/*.ani</code></td>
+<td>215</td>
+<td>creature <code>.cat</code> files (names in the <code>.cat</code>)</td>
+<td>care: point count = the model's, at least 2 frames</td>
+</tr>
+<tr>
+<td><code>coelophysis_&lt;walk/run/...&gt;.ani</code></td>
+<td>11</td>
+<td>nothing (<code>coelophysis.cat</code> uses <code>coelophisis_animation_&lt;N&gt;</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>animations/weapons/&lt;weapon&gt;_animation_&lt;0..3&gt;.ani</code>, <code>revolver_&lt;up/fire/down/reload&gt;.ani</code></td>
+<td>27</td>
+<td>weapon <code>.cat</code> files</td>
+<td>care</td>
+</tr>
+<tr>
+<td><code>muzzle_flash_fire.ani</code></td>
+<td>1</td>
+<td>the revolver flash</td>
+<td>care</td>
+</tr>
+<tr>
+<td><code>ship2a_animation_0.ani</code>, <code>bag1_animation_0.ani</code></td>
+<td>2</td>
+<td>drop ship, supply bag</td>
+<td>care</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="maps">Maps</h2>
+<table>
+<thead>
+<tr>
+<th>Map</th>
+<th>Files</th>
+<th>Menu name (key)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>area1</code></td>
+<td><code>area1.man</code>, <code>area1.rst</code></td>
+<td>Delphaeus Hills (<code>STR_AREA1</code>, card <code>STR_AREA1_INFO</code>)</td>
+<td>dawn / day / night</td>
+</tr>
+<tr>
+<td><code>area2</code></td>
+<td><code>area2.*</code></td>
+<td>Fort Ciskin (<code>STR_AREA2</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>area3</code></td>
+<td><code>area3.*</code></td>
+<td>Vengar Fjords (<code>STR_AREA3</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>area4</code></td>
+<td><code>area4.*</code></td>
+<td>Manya Jungle (<code>STR_AREA4</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>area5</code></td>
+<td><code>area5.*</code></td>
+<td>Mount Ravan (<code>STR_AREA5</code>)</td>
+<td>also the Survive mode map (day)</td>
+</tr>
+<tr>
+<td><code>area6</code></td>
+<td><code>area6.*</code></td>
+<td>Ravaren's Bridge (<code>STR_AREA6</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>area7</code></td>
+<td><code>area7.*</code></td>
+<td>Nibelungen Paradise (<code>STR_AREA7</code>)</td>
+<td>all ground from the low-resolution tiles (<code>use_second_lod</code>)</td>
+</tr>
+<tr>
+<td><code>trophy</code></td>
+<td><code>trophy.*</code></td>
+<td>the trophy room</td>
+<td>start places set by the game; no map picture</td>
+</tr>
+</tbody>
+</table>
+<p>Replace? <strong>care</strong>: see <a href="formats.html#maps-man">Maps</a> and <a href="formats.html#map-resources-rst">Map resources</a>. The list of
+maps is fixed in the game (<code>area1</code> .. <code>area7</code>); a new map with its own name needs a <a href="content.html">content pack</a>.</p>
+<p>Files each map loads (<code>&lt;tod&gt;</code> = <code>dawn</code>, <code>day</code>, <code>night</code>, the chosen time of day):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Shipped as</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;area&gt;.man</code>, <code>&lt;area&gt;.rst</code></td>
+<td>binary / text</td>
+<td>care</td>
+</tr>
+<tr>
+<td>tiles atlas <code>&lt;area&gt;_tiles</code> (from <code>[tiles]</code>)</td>
+<td><code>.pkm</code> 512 x 512 (areas 1, 3, 7) or 1024 x 512 (2, 4, 5, 6); <code>trophy_tiles.tga</code> 256</td>
+<td>care: 64-pixel tiles, same tile indices</td>
+</tr>
+<tr>
+<td>far-object sprites <code>&lt;area&gt;_sprites</code></td>
+<td><code>.crt</code> 1024 x 512 / 512 x 512; <code>area7_sprites.tga</code> 1024 x 256; trophy uses <code>area1_sprites</code></td>
+<td>care: 128-pixel cells at the <code>lod_sprite_index</code> positions</td>
+</tr>
+<tr>
+<td>grass atlas <code>area_grass_A</code> / <code>area_grass_B</code></td>
+<td><code>.tga</code> 256 x 256 (2 x 2 cells)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td>grass mask <code>&lt;area&gt;_grass_mask</code></td>
+<td><code>.tga</code> (8 or 24-bit), size of the tiles atlas</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>&lt;area&gt;_&lt;tod&gt;_shadowmap</code></td>
+<td><code>.pkm</code> 1024 x 1024; area7: one <code>area7_shadowmap.pkm</code>; trophy: <code>trophy_day_shadowmap.pkm</code></td>
+<td>care: a <code>.pkm</code> can only be replaced by a <code>.pkm</code></td>
+</tr>
+<tr>
+<td><code>&lt;area&gt;_&lt;tod&gt;_map</code> (map screen)</td>
+<td><code>.crt</code> 256 x 256; area2: <code>.tga</code></td>
+<td>safe: exactly 256 x 256</td>
+</tr>
+<tr>
+<td><code>detailmap_default</code></td>
+<td><code>.pkm</code> 128 x 128</td>
+<td>safe</td>
+</tr>
+<tr>
+<td>sky textures named in <code>[sky]</code></td>
+<td><code>.tga</code> 256 x 256 (see below)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td>cloud shadows <code>&lt;clouds&gt;.raw</code> + <code>&lt;clouds&gt;.tga</code></td>
+<td>128 x 128</td>
+<td>safe</td>
+</tr>
+<tr>
+<td>sounds named in <code>[sounds]</code> / <code>[ambients]</code></td>
+<td><code>.wav</code></td>
+<td>safe</td>
+</tr>
+<tr>
+<td>object models and textures named in <code>[objects]</code></td>
+<td><code>.3dn</code> + textures</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>sky_sphere.3dn</code>, <code>a_underw.wav</code>, <code>white.tga</code></td>
+<td>shared</td>
+<td>safe</td>
+</tr>
+</tbody>
+</table>
+<p>Sky textures used by the shipped maps: gradients <code>grad5</code>, <code>sunset_grad_3a</code>, <code>car_sunset_grad2</code>, <code>car_sunset_grad3</code>,
+<code>car_night_grad1</code>, <code>car_night_grad2</code>, <code>car_sunset_sky</code>, <code>car_night_sky</code>; cloud layers <code>storm_sky_3</code>, <code>clear_sky_1</code>;
+cloud shadows <code>area5_clouds</code>, <code>area6_clouds</code>, <code>car_clouds1</code>, <code>car_clouds2</code>. The other files in <code>textures/sky/</code> are not
+used by any map.</p>
+<hr />
+<h2 id="textures">Textures</h2>
+<table>
+<thead>
+<tr>
+<th>Folder / pattern</th>
+<th>Formats shipped</th>
+<th>Used by</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>textures/characters/</code></td>
+<td>14 <code>.pkm</code>, 9 <code>.tga</code>, 3 <code>.crt</code>, all 256 x 256</td>
+<td>creature and hunter models</td>
+<td>safe (mind the <code>.pkm</code> rule)</td>
+</tr>
+<tr>
+<td><code>textures/weapons/</code></td>
+<td><code>.pkm</code> 256 (pistol, shotgun, dbsgun, x_bow, rifle), <code>revolver.crt</code> 512, <code>sniper.crt</code> 8 x 8, <code>muzzle_flash.tga</code> 64</td>
+<td>weapon models (weapon and hands in one texture)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/misc/</code></td>
+<td><code>bag1.pkm</code>, <code>ship2a.tga</code>, <code>sship1.tga</code></td>
+<td>vehicles</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/objects/&lt;area&gt;_obj_&lt;N&gt;</code>, <code>af_*</code>, <code>monolith</code></td>
+<td><code>.crt</code> / <code>.pkm</code> / <code>.tga</code>, mostly 256 x 256</td>
+<td>map object models (cut-outs need alpha: <code>.crt</code> / 32-bit <code>.tga</code>)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/objects/&lt;area&gt;_sprites</code></td>
+<td><code>.crt</code> / <code>.tga</code></td>
+<td>far-object sprite atlases</td>
+<td>care</td>
+</tr>
+<tr>
+<td><code>trophy_sprites.crt</code></td>
+<td>PVRTC 32 x 32</td>
+<td>nothing</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>textures/tiles/</code></td>
+<td><code>.pkm</code>, <code>trophy_tiles.tga</code></td>
+<td>ground tile atlases</td>
+<td>care</td>
+</tr>
+<tr>
+<td><code>textures/maps/</code></td>
+<td>see <a href="#maps">Maps</a></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>textures/sky/</code></td>
+<td><code>.tga</code>, <code>.raw</code></td>
+<td>sky (see <a href="#maps">Maps</a>)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/grass/</code></td>
+<td><code>.tga</code></td>
+<td>grass atlases (<code>area_rock_A</code> unused)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/detail/detailmap_default.pkm</code></td>
+<td><code>.pkm</code> 128</td>
+<td>ground detail</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/fx/particle.crt</code></td>
+<td>64 x 64 RGBA</td>
+<td>every particle</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>textures/fx/white.tga</code></td>
+<td>16 x 16</td>
+<td>plain fills, shadow map fallback</td>
+<td>safe (keep it white)</td>
+</tr>
+<tr>
+<td><code>textures/gui/</code>, <code>textures/menu/</code></td>
+<td>see <a href="#menu-and-hud-art">Menu and HUD art</a></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sounds">Sounds</h2>
+<p>All <code>.wav</code>, mostly IMA ADPCM mono 22050 Hz (<a href="formats.html#sounds-wav">format</a>). Replace? <strong>safe</strong> for all; keep the
+names.</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Count</th>
+<th>Loaded</th>
+<th>Played</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sounds/characters/&lt;name&gt;.wav</code></td>
+<td>215</td>
+<td>with the <code>.cat</code> that names them</td>
+<td>by animation (<code>sound_index</code>)</td>
+</tr>
+<tr>
+<td><code>sounds/weapons/&lt;weapon&gt;_sound_&lt;0..3&gt;.wav</code>, <code>revolver_sound_&lt;up/fire/down/reload&gt;.wav</code></td>
+<td>27</td>
+<td>weapon <code>.cat</code></td>
+<td>take out, fire, put away, reload</td>
+</tr>
+<tr>
+<td><code>sounds/calls/call&lt;N&gt;_a/b/c.wav</code></td>
+<td>52</td>
+<td>game start</td>
+<td>decoy call of hunt species type N + 15 (<code>call1</code> = Parasaurolophus ... <code>call18</code> = Iguanodon), and the answer; <code>_b</code> / <code>_c</code> only for species with 2 / 3 call variants (Coelophysis <code>call17</code> and Iguanodon <code>call18</code> have 2)</td>
+</tr>
+<tr>
+<td><code>sounds/ambients/&lt;area&gt;_ambient_sound_&lt;N&gt;.wav</code></td>
+<td>60</td>
+<td>per map (<code>[ambients]</code>)</td>
+<td>looping zone background</td>
+</tr>
+<tr>
+<td><code>sounds/ambients/&lt;area&gt;_random_sound_&lt;N&gt;.wav</code>, <code>b_*.wav</code> (area 7)</td>
+<td>150</td>
+<td>per map (<code>[sounds]</code>)</td>
+<td>random sounds around the hunter</td>
+</tr>
+<tr>
+<td><code>hwalk1..3.wav</code></td>
+<td>3</td>
+<td>game start</td>
+<td>hunter footsteps</td>
+</tr>
+<tr>
+<td><code>footw1..3.wav</code></td>
+<td>3</td>
+<td>game start</td>
+<td>footsteps in water, entering / leaving water</td>
+</tr>
+<tr>
+<td><code>bush1..3.wav</code></td>
+<td>3</td>
+<td>game start</td>
+<td>walking through a bush (<code>make_noise</code> objects)</td>
+</tr>
+<tr>
+<td><code>hum_die1..4.wav</code></td>
+<td>4</td>
+<td>game start</td>
+<td>hunter death</td>
+</tr>
+<tr>
+<td><code>hunter1_sound_0.wav</code></td>
+<td>1</td>
+<td><code>hunter1.cat</code></td>
+<td>the hunter's body</td>
+</tr>
+<tr>
+<td><code>cam_shot_start.wav</code>, <code>cam_shot_fin.wav</code>, <code>cam_zoom.wav</code></td>
+<td>3</td>
+<td>game start</td>
+<td>photo camera</td>
+</tr>
+<tr>
+<td><code>ship2a_sound_&lt;0..5&gt;.wav</code>, <code>sship1_sound_&lt;0..1&gt;.wav</code>, <code>bag1_sound_&lt;0..1&gt;.wav</code></td>
+<td>10</td>
+<td>game start</td>
+<td>drop ship, supply ship, supply bag (by slot number)</td>
+</tr>
+<tr>
+<td><code>a_underw.wav</code></td>
+<td>1</td>
+<td>per map</td>
+<td>ambient under water</td>
+</tr>
+<tr>
+<td><code>menumusic_cmpr.wav</code></td>
+<td>1</td>
+<td>game start</td>
+<td>menu music (loops)</td>
+</tr>
+<tr>
+<td><code>menugo.wav</code>, <code>menugo2.wav</code>, <code>menumov.wav</code></td>
+<td>3</td>
+<td>never</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>Some files in <code>sounds/characters/</code> are not named by any <code>.cat</code> (for example the <code>coelophysis_*</code> set; the game uses
+<code>coelophisis_sound_&lt;N&gt;</code>).</p>
+<hr />
+<h2 id="menu-and-hud-art">Menu and HUD art</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Loaded</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui/sprites_backgrounds.cfg</code>, <code>sprites_buttons.cfg</code>, <code>sprites_game_gui.cfg</code>, <code>sprites_menu.cfg</code>, <code>sprites_free_to_play_shop.cfg</code>, <code>sprites_menu_dinhunter.cfg</code></td>
+<td>game start, in this order</td>
+<td>care: keep every sprite name the game draws (<a href="formats.html#menu-and-hud-art-sprite-cfg">format</a>)</td>
+</tr>
+<tr>
+<td><code>ui/sprites_menu_iceage.cfg</code>, <code>sprites_free_version.cfg</code>, <code>sprites_go.cfg</code></td>
+<td>never</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>textures/menu/menu_02.tga</code> (1024 x 2048), <code>menu_01.pkm</code> (2048 x 2048; <code>menu_01.tga</code> is never used), <code>popup_backgrouds_01.crt</code></td>
+<td>through the sprite files</td>
+<td>safe with the same layout</td>
+</tr>
+<tr>
+<td><code>textures/gui/gui.tga</code>, <code>gui_02.tga</code>, <code>gui_03.tga</code>, <code>gui_04.crt</code>, <code>gui_05.crt</code>, <code>save_load.tga</code>, <code>button_close.crt</code>, <code>viewfinder.crt</code>, <code>binoculars.crt</code></td>
+<td>through the sprite files</td>
+<td>safe with the same layout</td>
+</tr>
+<tr>
+<td><code>vignette_screen.crt</code>, <code>binoculars.crt</code>, <code>photoframe.tga</code>, <code>compas.crt</code></td>
+<td>game start, by name</td>
+<td>safe</td>
+</tr>
+</tbody>
+</table>
+<p>Sprite coordinates are in half texture pixels, top-left origin; an atlas repainted at the same size and layout needs no
+<code>.cfg</code> change. Sprite names the game builds from numbers: <code>button_area_active_&lt;1..7&gt;</code> / <code>_inactive_</code>,
+<code>button_dino_active_&lt;1..18&gt;</code> / <code>_inactive_</code> (species type - 15), <code>button_weapon_active_&lt;1..8&gt;</code> / <code>_inactive_</code>
+(weapon slot), <code>game_weapon_button_&lt;1..8&gt;</code> (the HUD weapon icon). Other names are fixed in the game (for example
+<code>menu_main_logo</code>, <code>binoculars_sight</code>, <code>binoculars_crosshair</code>, <code>player_on_map</code>, <code>character_on_map</code>,
+<code>player_view_on_map</code>, <code>map_upper_border</code>, <code>game_call_circle</code>): keep every name the shipped <code>.cfg</code> files define.</p>
+<hr />
+<h2 id="fonts">Fonts</h2>
+<table>
+<thead>
+<tr>
+<th>Font (name used by the game)</th>
+<th>File</th>
+<th>Texture</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ccra14</code></td>
+<td><code>ccra14.fnt</code> (1:1)</td>
+<td><code>ccra14.tga</code> 256 x 256 (declared 128 x 128)</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>lith18</code></td>
+<td><code>lith18.fnthd</code> (HD, drawn at half size)</td>
+<td><code>lith18_hd.tga</code> 512 x 512</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>ofs13</code></td>
+<td><code>ofs13.fnthd</code></td>
+<td><code>ofs26.tga</code> 512 x 256</td>
+<td>safe</td>
+</tr>
+<tr>
+<td><code>ofs15</code></td>
+<td><code>ofs15.fnthd</code></td>
+<td><code>ofs30.tga</code> 512 x 256</td>
+<td>safe</td>
+</tr>
+</tbody>
+</table>
+<p>Glyphs for codes 32 .. 255 (Windows-1252); not every font has every character. <a href="formats.html#fonts-fnt-fnthd">Format</a>.</p>
+<hr />
+<h2 id="localisation">Localisation</h2>
+<p><code>localizations/strings.csv</code>: 335 keys, columns <code>key,en,de,fr,es</code>, Windows-1252, CRLF. Read at game start; replace?
+<strong>care</strong> (the whole file; keep the cell count of every line). <code>strings_ia.csv</code> is never read (it is Ice Age's: see
+<a href="#ice-age">Ice Age</a>).
+<a href="formats.html#localisation-stringscsv">Format and rules</a>.</p>
+<p><strong>Choosing the language:</strong> the game asks the system once at start: on PC the variable <code>CARNIVORES_LANG</code>, else
+<code>LC_ALL</code>, <code>LC_MESSAGES</code>, <code>LANG</code>, else the system's preferred language. <code>de</code>, <code>fr</code>, <code>es</code> / <code>es-MX</code> pick their column;
+everything else picks <code>en</code>. Example: <code>CARNIVORES_LANG=fr ./carnivores</code>.</p>
+<p><strong>The keys,</strong> grouped (all start with <code>STR_</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Species names</td>
+<td><code>PARASAUROLOPHUS ANKYLOSAURUS STEGOSAURUS ALLOSAURUS CHASMOSAURUS VELOCIRAPTOR SPINOSAURUS CERATOSAURUS T_REX PACHYCEPHALLOSAURUS AMARGASAURUS OVIRAPTOR TROODON UTAHRAPTOR CARNOTAURUS COELOPHYSIS IGUANODON GIGANTORAPTOR</code> (each with <code>_INFO</code>, the menu card), <code>MOSCHOPS GALLIMIMUS DIMORPHODON PTERANODON DIMETRODON BRACHIOSAURUS</code> (no card). Names below 32 bytes</td>
+</tr>
+<tr>
+<td>Weapons</td>
+<td><code>WEAPON1</code> .. <code>WEAPON6</code> (pistol, shotgun, double-barrel, crossbow, rifle, sniper), <code>REVOLVER</code>, <code>PHOTO_CAMERA</code>; <code>_INFO</code> cards; <code>NO_WEAPON</code>, <code>NO_WEAPON_INFO</code>, <code>AMMO_COST</code>, <code>AMMO_COST_SHORT</code>, <code>OUT_OF_AMMO</code>. Names below 32 bytes</td>
+</tr>
+<tr>
+<td>Areas</td>
+<td><code>AREA1</code> .. <code>AREA7</code> (below 32 bytes) with <code>_INFO</code>, <code>AREA_MAP</code>, <code>LOADING_AREA</code>, <code>NO_DINO</code>, <code>NO_DINO_INFO</code></td>
+</tr>
+<tr>
+<td>Time of day, modifiers</td>
+<td><code>DAWN_FULL DAWN_INFO DAY_FULL DAY_INFO NIGHT_FULL NIGHT_INFO OBSERVER_MODE OBSERVER_MODE_FULL OBSERVER_MODE_INFO RADAR_FULL RADAR_INFO CAMOUFLAGE_FULL CAMOUFLAGE_INFO COVER_SCENT_FULL COVER_SCENT_INFO TRANQUILIZER_FULL TRANQUILIZER_INFO MAX_DINOS_RESTRICT</code></td>
+</tr>
+<tr>
+<td>Hunt HUD and results</td>
+<td><code>BINOCULARS_DISTANCE BINOCULARS_WEIGHT PHOTOMODE_ZOOM PHOTOMODE_CAMERA_ROLL SPECIFY_DESTINATION SPECIFY_DESTINATION_POSITION GAME_RELOCATE GAME_RESUPPLY RELOCATE RELOCATION_1 RELOCATION_RECEIVED RESUPPLY_ON_THE_WAY RESUPPLY_RECEIVED SHOULD_PICK_UP_RESUPPLY NO_RESUPPLY_IN_WATER EVACUATION_1 EVACUATION_2 ESCAPED KILLED_*</code> (killed by a species, <code>KILLED_WATER</code>, <code>KILLED_FOG</code>; also Ice Age species never used), <code>TIME SCORE WAVE</code></td>
+</tr>
+<tr>
+<td>Statistics, trophies</td>
+<td><code>GAME_STATISTICS GAME_RESULTS STATISTICS_CONTINUE STATISTICS_HUNT STATISTICS_PLAY_AGAIN STATISTICS_SURVIVE SHOTS_MADE SHOTS_SUCCEED ACCURACY ACCURACY_SCORE SHOOTING_SCORE PATH_TRAVELED DINOSAURS_HUNTED CREDITS_EARNED CREDITS_TOTAL ARCADE_DINOS ARCADE_SCORE ARCADE_SCORE_TROPHY ARCADE_WAVES ARCADE_WAVES_TROPHY TROPHY TROPHY_NAME TROPHY_LENGTH TROPHY_WEIGHT TROPHY_SCORE TROPHY_RANGE TROPHY_WEAPON DELETE_TROPHY_ORLY DELETE_TROPHY_YES DELETE_TROPHY_NO PUBLISH_TROPHY PUBLISH_STATISTICS</code></td>
+</tr>
+<tr>
+<td>Menus</td>
+<td><code>HUNT SURVIVE TROPHY OPTIONS HELP HELP_CONTROLS HELP_DINOPEDIA HELP_HUNTING HELP_SCORING READ_HELP ABOUT MORE MORE_GAMES BACK NEXT GO OK YES NO CANCEL ON OFF GAME_MENU GAME_OPTIONS GAME_RESTART GAME_EXIT GAME_ESCAPE GAME_EDITION RESTART_ORLY RESTART_YES RESTART_NO ACHIEVEMENTS ACHIEVEMENT_UNLOCKED</code></td>
+</tr>
+<tr>
+<td>Options</td>
+<td><code>SOUND_VOLUME BRIGHTNESS SENSITIVITY ACCELERATION INVERT_HORIZONTAL INVERT_VERTICAL FIRING_METHOD QUICK_TAP LEFT_BUTTON MIDDLE_BUTTON LEFTY_MODE MEASUREMENT METRIC IMPERIAL BLOOD_TRAILS VISUAL_QUALITY LOW MEDIUM HIGH GRAPHICS GRAPHICS_AUTO GRAPHICS_BEST_QUALITY GRAPHICS_BEST_PERFORMANCE GRAPHICS_POWER_SAVING GRASS SHOW_FPS RESET_TO_DEFAULTS</code></td>
+</tr>
+<tr>
+<td>Shop, credits, offers</td>
+<td><code>SHOP_*</code> (25), <code>CREDITS CREDITS_RECEIVED COST LICENSE_COST BUY BUY_FULL_VERSION UPGRADE UPGRADE_NOW FREE FREE_FROM_ADS NO_ADS FULL_INFO PRO_BUNDLE PRO_BUNDLE_DESCRIPTION OFFERS OFFERS_DESCRIPTION DAILYOFFER_TITLE DAILYOFFER_TEXT FEW_PTS_POPUP_GET FEW_PTS_POPUP_SKIP GET_FREE_CONTENT_* GET_RELOCATE_AVAILABLE_TIME GET_RELOCATION_IN_GAME GET_RESUPPLY_IN_GAME UNLOCK_ITEM_DESCRIPTION REVIVE_* RESTORE_PURCHASES PURCHASES_RESTORED PURCHASE_ERROR_*</code></td>
+</tr>
+<tr>
+<td>Accounts, cloud, privacy (Android services)</td>
+<td><code>FACEBOOK_LOGIN FACEBOOK_LOGOUT GOOGLE_GAMES_SIGN_IN GOOGLE_GAMES_SIGN_OUT YOUR_ACCOUNT CLOUD_* SYNC_MESSAGE PROGRESS_SYNCHRONIZED OFFLINE UPDATE UPDATE_TITLE UPDATE_TEXT CARNIVORES_HD_MIGRATE PRIVACY_*</code></td>
+</tr>
+<tr>
+<td>PC port (optional, not in the file)</td>
+<td><code>PORT_LOCK_TROPHY PORT_UNLOCK_TROPHY PORT_DELETE_TROPHY</code></td>
+</tr>
+</tbody>
+</table>
+<p>The species <code>_INFO</code> cards and <code>RADAR_INFO</code>, <code>CAMOUFLAGE_INFO</code>, <code>COVER_SCENT_INFO</code>, <code>TRANQUILIZER_INFO</code> may contain one
+<code>%d</code>, replaced by a number from the game; never put <code>%s</code> into them (it reads a text that is not there). Cards must
+stay below 512 bytes.</p>
+<hr />
+<h2 id="shaders">Shaders</h2>
+<p><code>shaders/sh_*.vsh</code> / <code>.fsh</code> (45 files): replace? <strong>care</strong>: a shader that does not compile ends the game
+(<a href="formats.html#shaders-vsh-fsh">details</a>). Used by the game: <code>sh_world_compas</code>, <code>sh_gui_sprite</code>, <code>sh_world_sky_plane</code>,
+<code>sh_model_diffuse</code>, <code>sh_world_model_shadow</code> (+ <code>_blend.fsh</code>), <code>sh_world_particles</code>, <code>sh_world_terrain</code>,
+<code>sh_world_terrain_simple</code>, <code>sh_world_terrain_underwater</code>, <code>sh_world_water</code>, <code>sh_world_water_underwater</code>,
+<code>sh_world_model</code> (+ <code>_nodiscard.fsh</code>), <code>sh_world_model_simple</code> (+ <code>_nodiscard.fsh</code>), <code>sh_world_sprite</code>
+(+ <code>_blend.fsh</code>), <code>sh_world_sprite_blend_nobranch</code>, <code>sh_world_grass</code> (+ <code>_blend.fsh</code>), <code>sh_world_grass_blend_nobranch</code>,
+<code>sh_gui_empty</code>. Not used: <code>sh_gui_postscreen</code>, <code>sh_world_clip_plane</code>.</p>
+<hr />
+<h2 id="other-files">Other files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What</th>
+<th>Replace?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common.tag</code>, <code>common_android.tag</code>, <code>dinhunter.tag</code>, <code>dinhunter_android.tag</code></td>
+<td>must exist or the game does not start</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>user_privacy/user_privacy_config.json</code>, <code>PrivacyPolicy.txt</code>, <code>TermsOfUse.txt</code></td>
+<td>first-start consent dialog</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>Help/*</code> (51 files: HTML in four languages, PNG pictures, CSS)</td>
+<td>Android help pages; the PC port does not show them</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>lut/lut.tga</code>, <code>lut/lut_normal.tga</code></td>
+<td>not read by the game</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>localizations/strings_ia.csv</code></td>
+<td>not read</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Saves and settings are not in <code>data/</code> but in the save folder (<code>~/.local/share/carnivores/</code> on Linux,
+<code>%APPDATA%\carnivores\</code> on Windows): <code>carnivores.st</code> (encrypted profile), <code>config_settings.json</code>,
+<code>carnivores.content.json</code>, <code>moddata/</code>, <code>screenshots/</code>. They are not meant to be modded.</p>
+<hr />
+<h2 id="files-the-game-asks-for-that-do-not-exist">Files the game asks for that do not exist</h2>
+<p>Normal, logged as "not found" at debug level: the texture fallbacks (<code>.pkm</code> / <code>.crthd</code> tried before the shipped
+<code>.tga</code> / <code>.crt</code>), <code>&lt;area&gt;_shadowmap.tga</code> (fallback after the time-of-day shadow map), <code>area7_&lt;tod&gt;_shadowmap</code> and
+<code>trophy_dawn/night_shadowmap</code> (area 7 and the trophy room use the fallbacks), <code>&lt;name&gt;.fnthd</code> for <code>ccra14</code>, and the
+Ice Age <code>.cat</code> names listed above (only if such a species were requested). A mod can provide any of these names.</p>
+<hr />
+<h2 id="ice-age">Ice Age</h2>
+<p>Carnivores: Ice Age's data (from its 2.0.1 APK, in <code>data-iceage/</code> next to the executable: 1,189 files, 171 MB) uses the
+same formats and folder layout as above; a mod for Ice Age replaces its files the same way (by bare name), from the same
+<code>mods</code> folder, when its mod.json says <code>"games": ["iceage"]</code> (<a href="mods.html#games">Games</a>). What differs:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ice Age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start-up check files</td>
+<td><code>common.tag</code>, <code>common_android.tag</code>, <code>iceage.tag</code>, <code>iceage_android.tag</code></td>
+</tr>
+<tr>
+<td>maps</td>
+<td><strong>5</strong> hunting areas, <code>area1</code> .. <code>area5</code> (<code>.man</code> + <code>.rst</code>), and <code>trophy</code>: McRath Island, Ravaren's Bridge, Ring of Infernus, Dry Nodus Lake, The Giant's Boot (<code>STR_AREA1</code> .. <code>STR_AREA5</code>). At night half as many ambient animals. No residents (Dinosaur Hunter's five Brachiosaurus)</td>
+</tr>
+<tr>
+<td>hunt animals (<code>characters/</code>, loaded at hunt start when selected)</td>
+<td><code>bronto</code> 116 Brontoteriy, <code>hog</code> 117 Wild Boar, <code>wolf</code> 118, <code>rhino</code> 119 Wooly Rhinoceros, <code>diatr</code> 120 Diatryma, <code>deer</code> 121 Megaloceros, <code>smilo</code> 122 Smilodon, <code>mamm</code> 123 Mammoth, <code>bear</code> 124, <code>indricothere</code> 125 Indricotherium, <code>hyaenodon</code> 126, <code>bigfoot</code> 127 The Yeti, <code>doedicurus</code> 128, <code>andrewsarchus</code> 129, <code>titanis</code> 130 (<code>.cat</code>; the number is the character type, the species ids are in the <a href="../api/world.html#species">species tables</a>)</td>
+</tr>
+<tr>
+<td>ambient animals (loaded at game start)</td>
+<td><code>pig1</code> 107 (pig), <code>archeo</code> 108 (Archaeopteryx, a flyer) instead of Moschops ... Brachiosaurus</td>
+</tr>
+<tr>
+<td>hunter</td>
+<td><code>hunter1</code> (the hunter's body), <code>hunter2</code> (type 40: the body when the Doedicurus killed him); <code>poacher.cat</code> is never loaded</td>
+</tr>
+<tr>
+<td>weapons, ships, supply bag</td>
+<td>the same eight weapons and files as Dinosaur Hunter (<code>pistol</code> .. <code>revolver</code>, <code>ship2a</code>, <code>sship1</code>, <code>bag1</code>)</td>
+</tr>
+<tr>
+<td>animation slots</td>
+<td>each animal's own order, read from its AI: walk 0, run 1, then idles, attack, lunge, swim, death (the <a href="../api/world.html#species">species tables</a> give the ones mods need)</td>
+</tr>
+<tr>
+<td>calls</td>
+<td><code>call&lt;N&gt;_a/b/c.wav</code> with N = type - 115 (1 = Brontoteriy ... 15 = Titanis)</td>
+</tr>
+<tr>
+<td>texts</td>
+<td><code>localizations/strings_ia.csv</code> (70 keys, LF line ends) is read <strong>first</strong>, then <code>strings.csv</code> (Ice Age's own copy) appended as one table: a key in <code>strings_ia.csv</code> wins. It holds the animals (<code>STR_ANIMAL1</code> .. <code>STR_ANIMAL15</code> = types 116 .. 130, each with <code>_INFO</code>; <code>STR_PIG</code>, <code>STR_ARCHAEOPTERYX</code>), the maps (<code>STR_AREA1</code> .. <code>STR_AREA5</code>), the weapons and the Ice Age wording of the hunt texts</td>
+</tr>
+<tr>
+<td>balance values</td>
+<td>the same keys for weapons and maps (<code>AREA1_PRICE</code> .. <code>AREA5_PRICE</code>); animals <code>DINO_&lt;NAME&gt;_HEALTH / _PRICE / _SCORE</code> with <code>BRONTOTERIY WILD_BOAR WOLF RHINOCEROS DIATRYMA DEER INDRICOTHERE DOEDICURUS SMILODON MAMMOTH TITANIS HYAENODON ANDREWSARCHUS BEAR BIGFOOT</code></td>
+</tr>
+<tr>
+<td>saves</td>
+<td><code>carnivores-iceage</code> instead of <code>carnivores</code> (<code>%APPDATA%\carnivores-iceage</code>, <code>~/.local/share/carnivores-iceage</code>): its own profile, trophies, mod data and settings</td>
+</tr>
+</tbody>
+</table></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

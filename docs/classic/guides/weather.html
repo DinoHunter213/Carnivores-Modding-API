@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather: rain, storms, snow and fog</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html" class="current">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="weather-rain-storms-snow-and-fog">Weather: rain, storms, snow and fog</h1>
+<p>Since API 4 a script mod can change the hunt's weather: <strong>rain</strong> around the hunter, <strong>thunderstorms</strong> with lightning
+and thunder, <strong>snow</strong> (in Dinosaur Hunter too), <strong>fog</strong> and a <strong>cloud cover</strong> over the sky. Presets fade all of it in
+and out together with the map's own weather (the fog, the sky, sun and shadow colours of <code>world.weather</code>), so a hunt
+can turn stormy over a minute and clear up again.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="a">weather</span>.set(<span class="s">&quot;overcast&quot;</span>)                                    <span class="c">-- at once</span>
+  <span class="a">timer</span>.after(<span class="n">30</span>, <span class="k">function</span>() <span class="a">weather</span>.set(<span class="s">&quot;storm&quot;</span>, <span class="n">60</span>) <span class="k">end</span>)   <span class="c">-- the storm rolls in over a minute</span>
+  <span class="a">timer</span>.after(<span class="n">180</span>, <span class="k">function</span>() <span class="a">weather</span>.set(<span class="s">&quot;clear&quot;</span>, <span class="n">90</span>) <span class="k">end</span>)  <span class="c">-- and goes again</span>
+<span class="k">end</span>)
+</code></pre>
+<p>Nothing changes in the game until a mod calls <code>weather.*</code>: without such a mod there is no rain, no sound, no extra
+drawing, and the game plays and looks exactly as it does without mods.</p>
+<h2 id="presets">Presets</h2>
+<p><code>weather.set(preset, seconds)</code> fades to a preset in <code>seconds</code> (0 or none: at once). Every preset is made from the
+map's own weather, so a night map stays a night map and Ice Age's cold light stays cold:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map</code></td>
+<td>the map's own weather, as it was before the first <code>weather.*</code> call on this map (Ice Age: with its snow)</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>the same, without rain, snow or lightning</td>
+</tr>
+<tr>
+<td><code>overcast</code></td>
+<td>grey clouds over the sky, a softer, dimmer sun, the fog a little closer</td>
+</tr>
+<tr>
+<td><code>fog</code></td>
+<td>thick fog from the hunter on (<code>fogStart</code> 0), the sky the fog's colour</td>
+</tr>
+<tr>
+<td><code>rain</code></td>
+<td>rain (0.7), a dark grey sky, a dim, wet light, closer fog, fast clouds</td>
+</tr>
+<tr>
+<td><code>storm</code></td>
+<td>heavy rain, lightning (6 strikes a minute), a dark sky and closer fog</td>
+</tr>
+<tr>
+<td><code>snow</code></td>
+<td>snowfall (0.6), a white-grey sky with a cold tint</td>
+</tr>
+<tr>
+<td><code>blizzard</code></td>
+<td>thick snow (1) and close fog</td>
+</tr>
+</tbody>
+</table>
+<p><code>weather.presets()</code> lists them, <code>weather.current()</code> tells where the weather is and where it is going:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> w = <span class="a">weather</span>.current()
+<span class="a">print</span>(w.preset, w.fade, w.rain, w.target.rain)   <span class="c">-- storm 31.5 0.62 1</span>
+</code></pre>
+<h2 id="one-value-at-a-time">One value at a time</h2>
+<p><code>weather.rain</code>, <code>weather.snow</code>, <code>weather.lightning</code> and <code>weather.cover</code> read a value without an argument and fade to
+one with it; <code>nil</code> puts the map's own back (none, or Ice Age's snow):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">weather</span>.rain(<span class="n">1</span>, <span class="n">20</span>)       <span class="c">-- heavier rain over 20 seconds</span>
+<span class="a">weather</span>.lightning(<span class="n">12</span>)     <span class="c">-- twelve strikes a minute, at once</span>
+<span class="a">weather</span>.snow(<span class="k">nil</span>, <span class="n">30</span>)     <span class="c">-- the snow stops over half a minute</span>
+<span class="a">print</span>(<span class="a">weather</span>.rain())     <span class="c">-- the rain now (during a fade: on its way)</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Range</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rain</code></td>
+<td>0-1</td>
+<td>rain streaks around the hunter, slanted by the wind (<code>world.wind</code>), splashes on the ground and the water near him, the rain's sound; on a bright sky it brings a darker, greyer, wetter light and clouds of its own</td>
+</tr>
+<tr>
+<td><code>snow</code></td>
+<td>0-1</td>
+<td>snowflakes around the hunter (1 = 2048 flakes, as Ice Age's <code>snow_density</code>), drifting with the wind and lying on the ground for two seconds</td>
+</tr>
+<tr>
+<td><code>lightning</code></td>
+<td>0-60</td>
+<td>random strikes per minute</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>0-1</td>
+<td>clouds over the whole sky in the sky's colour (1: the sky is the fog's colour)</td>
+</tr>
+</tbody>
+</table>
+<p>A table sets several values at once. Without <code>preset</code> it changes only the values it names (the rest goes on as it
+goes); with one, it is that preset with these values changed. Colours are Colors (<code>"#405848"</code>, <code>{r =, g =, b =}</code>):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">weather</span>.set({preset = <span class="s">&quot;rain&quot;</span>, rain = <span class="n">0.4</span>, skyColor = <span class="s">&quot;#405848&quot;</span>, fogEnd = <span class="n">8000</span>}, <span class="n">20</span>)  <span class="c">-- a green, misty rain</span>
+<span class="a">weather</span>.set({lightning = <span class="n">3</span>}, <span class="n">10</span>)                                                     <span class="c">-- only the lightning</span>
+</code></pre>
+<p>The fields of a table and of <code>weather.current()</code>: <code>fogStart</code>, <code>fogEnd</code>, <code>skyColor</code>, <code>sunColor</code>, <code>shadowColor</code>,
+<code>skyPlaneColor</code>, <code>cloudsSpeed</code> (the map's, as in <code>world.weather</code>), <code>cover</code>, <code>rain</code>, <code>snow</code>, <code>lightning</code>.</p>
+<h2 id="lightning-and-thunder">Lightning and thunder</h2>
+<p>A strike lights up the sky and the land for a moment (the sky, sun and shadow colours flash: creatures, the hunter and
+the ground with them), draws a bolt from the clouds to the ground and sends its thunder after <code>distance / 128 / 343</code>
+seconds: sound travels 343 m a second and 128 units are a metre. Near strikes crack, far ones rumble.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="k">local</span> fx, fz = <span class="a">player</span>.forward()
+<span class="k">local</span> s = <span class="a">weather</span>.strike(x + fx * <span class="n">60000</span>, z + fz * <span class="n">60000</span>)   <span class="c">-- 470 m ahead</span>
+<span class="a">print</span>(s.distance, s.delay)                                  <span class="c">-- 60000 1.37</span>
+
+<span class="a">on</span>(<span class="s">&quot;lightning&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.distance &lt; <span class="n">20000</span> <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;That was close!&quot;</span>) <span class="k">end</span>
+  <span class="c">-- e.cancelled = true: no flash, no bolt, no thunder</span>
+<span class="k">end</span>)
+</code></pre>
+<p><code>weather.strike()</code> without a place picks one around the hunter, as <code>weather.lightning</code>'s random strikes do: mostly a
+few hundred metres to two kilometres away, now and then close. Strikes far away are drawn on the sky in their
+direction, so hills and trees in front of them still hide them. Lightning does not hurt or scare anything by itself;
+a mod can do that in its <code>lightning</code> handler.</p>
+<h2 id="sounds">Sounds</h2>
+<p>The rain's sound grows and fades with the rain (quieter under water, silent while the game is paused); thunder comes
+with each strike. The game ships no weather sounds: they are made when the game runs. To use your own, put a
+<strong>rain.wav</strong> (it loops) and a <strong>thunder.wav</strong> into your mod's folder: the game finds them by name, as every file of a
+mod (<a href="mods.html">Mod folders</a>).</p>
+<h2 id="what-lasts-how-long">What lasts how long</h2>
+<p>The weather is a definition, like <code>world.weather</code> (<a href="data.html#what-lasts-how-long">Game data</a>):</p>
+<ul>
+<li>It belongs to the loaded map: a new hunt starts with its map's own weather, and nothing of the old one (rain, a
+  fade, lightning) goes on. Set it again in <code>hunt_start</code>.</li>
+<li>When your mod unloads (F9, the Mods screen, quitting), the map's own weather comes back at once, rain and sounds
+  stop. <code>world.weather:reset()</code> does the same while your mod runs.</li>
+<li><code>weather.reset(seconds)</code> fades back to the map's own weather.</li>
+<li><code>game.changes()</code> lists what the weather changed: the map's fields under <code>world.weather</code>'s names (<code>weather fogEnd</code>
+  ...) and <code>weather effects</code> for rain, snow, lightning and the cover.</li>
+</ul>
+<p><code>weather.*</code> works in a hunt only (outside a hunt <code>weather.set</code> raises an error and <code>weather.current()</code> is nil).</p>
+<h2 id="with-worldweather">With world.weather</h2>
+<p>Both change the same fields. <code>world.weather</code> reads what is drawn: the weather's values with the rain's light and a
+lightning flash on top; <code>weather.current()</code> reads the weather's own values. A field written through <code>world.weather</code>
+is the weather's from then on: a fade of that field ends there, and the next <code>weather.set</code> starts from it. In Ice Age
+<code>world.weather.snow</code> is the same as <code>weather.snow()</code>; in Dinosaur Hunter it is now the weather's snowfall too (it was
+nil before API 4).</p>
+<h2 id="multiplayer">Multiplayer</h2>
+<p>The weather is each player's own, as <code>world.weather</code>: a mod that wants it the same for everyone sends its presets
+with <code>net</code> and calls <code>weather.set</code> on each side. Random lightning strikes in different places for each player.</p>
+<h2 id="example-storm-chaser">Example: Storm Chaser</h2>
+<p>The hunt's weather changes by itself: clouds gather, a thunderstorm rolls in over a minute and clears again, then fog
+(Ice Age: snow and a blizzard). F3 (on a phone: WEATHER) switches to the next weather, F4 (STRIKE) calls lightning
+ahead, F5 (AUTO) stops and restarts the changes.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Storm Chaser: the hunt&#x27;s weather changes by itself. Clouds gather, a thunderstorm rolls in over a minute with rain and</span>
+<span class="c">-- lightning, then it clears; later fog, or snow (Ice Age: snow and a blizzard, then a storm). F3 switches to the next</span>
+<span class="c">-- weather (phone: WEATHER), F4 calls a lightning strike somewhere ahead (STRIKE), F5 stops and restarts the changes</span>
+<span class="c">-- (AUTO). Lightning close by gets a message.</span>
+<span class="c">-- Shows (API 4): weather.set with fades, weather.current, weather.strike, the lightning event; keys with touch buttons;</span>
+<span class="c">-- the map&#x27;s own weather back by itself when the mod is switched off.</span>
+
+<span class="k">local</span> IA = <span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span>
+
+<span class="c">-- the program: each step fades to a preset in `fade` seconds and keeps it `hold` seconds</span>
+<span class="k">local</span> PROGRAM = IA <span class="k">and</span> {
+  {preset = <span class="s">&quot;map&quot;</span>, fade = <span class="n">0</span>, hold = <span class="n">30</span>},
+  {preset = <span class="s">&quot;overcast&quot;</span>, fade = <span class="n">30</span>, hold = <span class="n">30</span>},
+  {preset = <span class="s">&quot;snow&quot;</span>, fade = <span class="n">40</span>, hold = <span class="n">60</span>},
+  {preset = <span class="s">&quot;blizzard&quot;</span>, fade = <span class="n">30</span>, hold = <span class="n">40</span>},
+  {preset = <span class="s">&quot;overcast&quot;</span>, fade = <span class="n">40</span>, hold = <span class="n">30</span>},
+  {preset = <span class="s">&quot;storm&quot;</span>, fade = <span class="n">60</span>, hold = <span class="n">90</span>},
+  {preset = <span class="s">&quot;clear&quot;</span>, fade = <span class="n">60</span>, hold = <span class="n">90</span>},
+} <span class="k">or</span> {
+  {preset = <span class="s">&quot;map&quot;</span>, fade = <span class="n">0</span>, hold = <span class="n">30</span>},
+  {preset = <span class="s">&quot;overcast&quot;</span>, fade = <span class="n">30</span>, hold = <span class="n">30</span>},
+  {preset = <span class="s">&quot;storm&quot;</span>, fade = <span class="n">60</span>, hold = <span class="n">90</span>},
+  {preset = <span class="s">&quot;rain&quot;</span>, fade = <span class="n">30</span>, hold = <span class="n">60</span>},
+  {preset = <span class="s">&quot;clear&quot;</span>, fade = <span class="n">60</span>, hold = <span class="n">90</span>},
+  {preset = <span class="s">&quot;fog&quot;</span>, fade = <span class="n">40</span>, hold = <span class="n">60</span>},
+  {preset = <span class="s">&quot;clear&quot;</span>, fade = <span class="n">40</span>, hold = <span class="n">90</span>},
+}
+<span class="c">-- F3 goes through these</span>
+<span class="k">local</span> CYCLE = {<span class="s">&quot;clear&quot;</span>, <span class="s">&quot;overcast&quot;</span>, <span class="s">&quot;rain&quot;</span>, <span class="s">&quot;storm&quot;</span>, <span class="s">&quot;fog&quot;</span>, <span class="s">&quot;snow&quot;</span>, <span class="s">&quot;blizzard&quot;</span>, <span class="s">&quot;map&quot;</span>}
+
+<span class="k">local</span> step, auto, timerId = <span class="n">0</span>, <span class="k">true</span>, <span class="k">nil</span>
+<span class="k">local</span> strikes, closest = <span class="n">0</span>, <span class="k">nil</span>
+
+<span class="k">local</span> <span class="k">function</span> say(text, color) <span class="a">game</span>.message(text, <span class="n">4</span>, color <span class="k">or</span> <span class="s">&quot;#c8d8ff&quot;</span>) <span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> nextStep()
+  timerId = <span class="k">nil</span>
+  <span class="k">if</span> <span class="k">not</span> auto <span class="k">or</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  step = step % #PROGRAM + <span class="n">1</span>
+  <span class="k">local</span> s = PROGRAM[step]
+  <span class="a">weather</span>.set(s.preset, s.fade)
+  <span class="k">if</span> s.fade &gt; <span class="n">0</span> <span class="k">then</span> say(<span class="s">&quot;The weather turns: &quot;</span> .. s.preset .. <span class="s">&quot; in &quot;</span> .. s.fade .. <span class="s">&quot; s&quot;</span>) <span class="k">end</span>
+  timerId = <span class="a">timer</span>.after(s.fade + s.hold, nextStep)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> startProgram()
+  <span class="k">if</span> timerId <span class="k">then</span> <span class="a">timer</span>.cancel(timerId) <span class="k">end</span>
+  step = <span class="n">0</span>
+  nextStep()
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  strikes, closest = <span class="n">0</span>, <span class="k">nil</span>
+  auto = <span class="k">true</span>
+  startProgram()
+<span class="k">end</span>)
+
+<span class="c">-- F3: the next weather of the list, over 8 seconds (the program pauses)</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;F3&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  auto = <span class="k">false</span>
+  <span class="k">if</span> timerId <span class="k">then</span> <span class="a">timer</span>.cancel(timerId); timerId = <span class="k">nil</span> <span class="k">end</span>
+  <span class="k">local</span> now = <span class="a">weather</span>.current().preset
+  <span class="k">local</span> i = <span class="n">0</span>
+  <span class="k">for</span> k, name <span class="k">in</span> ipairs(CYCLE) <span class="k">do</span> <span class="k">if</span> name == now <span class="k">then</span> i = k <span class="k">end</span> <span class="k">end</span>
+  <span class="k">local</span> preset = CYCLE[i % #CYCLE + <span class="n">1</span>]
+  <span class="a">weather</span>.set(preset, <span class="n">8</span>)
+  say(<span class="s">&quot;Weather: &quot;</span> .. preset .. <span class="s">&quot; (F5: back to the automatic changes)&quot;</span>)
+<span class="k">end</span>, {<span class="a">touch</span> = {label = <span class="s">&quot;WEATHER&quot;</span>}})
+
+<span class="c">-- F4: a strike half a kilometre to two kilometres ahead</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;F4&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">local</span> fx, fz = <span class="a">player</span>.forward()
+  <span class="k">local</span> d = math.random(<span class="n">64000</span>, <span class="n">256000</span>)
+  <span class="k">local</span> side = math.random(-<span class="n">30000</span>, <span class="n">30000</span>)
+  <span class="a">weather</span>.strike(x + fx * d - fz * side, z + fz * d + fx * side)
+<span class="k">end</span>, {<span class="a">touch</span> = {label = <span class="s">&quot;STRIKE&quot;</span>}})
+
+<span class="c">-- F5: the automatic changes off / on again (from the start of the program)</span>
+<span class="a">keys</span>.bind(<span class="s">&quot;F5&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  auto = <span class="k">not</span> auto
+  <span class="k">if</span> auto <span class="k">then</span>
+    startProgram()
+    say(<span class="s">&quot;Automatic weather on&quot;</span>)
+  <span class="k">else</span>
+    <span class="k">if</span> timerId <span class="k">then</span> <span class="a">timer</span>.cancel(timerId); timerId = <span class="k">nil</span> <span class="k">end</span>
+    say(<span class="s">&quot;Automatic weather off: it stays &quot;</span> .. <span class="a">weather</span>.current().preset)
+  <span class="k">end</span>
+<span class="k">end</span>, {<span class="a">touch</span> = {label = <span class="s">&quot;AUTO&quot;</span>}})
+
+<span class="c">-- every strike, the game&#x27;s random ones and F4&#x27;s: a message when it is close (distances: 128 units = 1 m)</span>
+<span class="a">on</span>(<span class="s">&quot;lightning&quot;</span>, <span class="k">function</span>(e)
+  strikes = strikes + <span class="n">1</span>
+  <span class="k">local</span> metres = math.floor(e.distance / <span class="n">128</span>)
+  <span class="k">if</span> <span class="k">not</span> closest <span class="k">or</span> metres &lt; closest <span class="k">then</span> closest = metres <span class="k">end</span>
+  <span class="k">if</span> metres &lt; <span class="n">400</span> <span class="k">then</span>
+    say(string.format(<span class="s">&quot;Lightning %d m away! Thunder in %.1f s&quot;</span>, metres, e.delay), <span class="s">&quot;#fff0a0&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;hunt_end&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> timerId <span class="k">then</span> <span class="a">timer</span>.cancel(timerId); timerId = <span class="k">nil</span> <span class="k">end</span>
+  <span class="k">if</span> strikes &gt; <span class="n">0</span> <span class="k">then</span> <span class="a">print</span>(string.format(<span class="s">&quot;%d strikes this hunt, the closest %d m away&quot;</span>, strikes, closest)) <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="performance">Performance</h2>
+<p>Rain is up to 3000 streaks and 768 splashes, snow up to 2048 flakes, all computed on the CPU and drawn with the game's
+own particle shader in a few draw calls. It costs about as much as Ice Age's snow; on slow phones keep <code>rain</code> below 1.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

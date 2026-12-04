@@ -1,16 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Examples</title><link rel="stylesheet" href="../style.css"></head>
-<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
-<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
-<ul id="results"></ul>
-<nav id="nav">
+<title>Examples</title><meta name="color-scheme" content="dark light">
+<script>try { if (localStorage.getItem("docs-style") === "classic") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(r + "classic/" + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><input type="checkbox" id="navt" class="navt" aria-hidden="true" tabindex="-1">
+<header class="top"><div class="top-in">
+<label for="navt" class="menu-btn" aria-label="Contents"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></label>
+<a class="brand" href="../index.html"><span class="hexlogo"><span>C</span></span><span class="brand-t"><small>Carnivores</small>Modding API</span></a>
+<div class="hsearch"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="search" type="search" placeholder="Search the API" autocomplete="off" aria-label="Search the API"><kbd>/</kbd><ul id="results"></ul></div>
+<nav class="topnav"><a href="https://dinohunter213.github.io/Carnivores-Community-Mods/"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Community mods</span></a>
+<a href="https://github.com/DinoHunter213/Carnivores-Modding-API"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.3 5.8 2.6 5.8 2.6a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>GitHub</span></a>
+<a class="btn btn-primary" href="https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Download</span></a></nav>
+</div></header>
+<div class="layout"><aside id="side"><nav id="nav" aria-label="Documentation">
 <h4>Guides</h4><ul>
 <li><a href="../index.html">Overview</a></li>
 <li><a href="../guides/getting-started.html">Getting started</a></li>
 <li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
 <li><a href="../guides/scripting.html">Scripting basics</a></li>
-<li><a href="../guides/examples.html" class="current">Examples</a></li>
+<li><a href="../guides/examples.html" class="current" aria-current="page">Examples</a></li>
 <li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
 <li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
 <li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
@@ -55,15 +64,16 @@
 <li><a href="../api/population.html">population</a></li>
 <li><a href="../api/shader.html">shader</a></li>
 <li><a href="../api/weather.html">weather</a></li>
-<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+<li><a href="../types.html">Types</a></li>
 </ul><h4>Downloads</h4><ul>
-<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
-</ul></nav></aside><main><article><h1 id="examples">Examples</h1>
-<p>Twenty-one complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua <small>VS Code</small></a></li>
+</ul></nav></aside><label for="navt" class="scrim" aria-hidden="true"></label>
+<main><article><h1 id="examples">Examples</h1>
+<p>Twenty-three complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code>
 folder (the repository's <code>examples/</code> folder also has a gallery with a screenshot of each): copy one into your <code>mods</code>
-folder to try it, then change it. Every one of them is tested in the game, and all but four run in both games
-(<code>"games": ["dinohunter", "iceage"]</code> in their mod.json): the Hunting Lodge is for Ice Age, the Swiftclaw, Extra Dinos
-and Extra Guns are for Dinosaur Hunter. The script mods pick their creatures with <code>game.id()</code>
+folder to try it, then change it. Every one of them is tested in the game, and all but five run in both games
+(<code>"games": ["dinohunter", "iceage"]</code> in their mod.json): the Hunting Lodge is for Ice Age, the Swiftclaw, Extra Dinos,
+Extra Guns and Nightfall are for Dinosaur Hunter. The script mods pick their creatures with <code>game.id()</code>
 (Ice Age: wolves, a boss mammoth, a pet wolf, its animals in the arena); the content packs (<a href="content.html">Content packs</a>)
 keep what differs between the games in <code>content/dinohunter/</code> and <code>content/iceage/</code>
 (<a href="#content-packs-for-both-games">below</a>).</p>
@@ -157,6 +167,16 @@ keep what differs between the games in <code>content/dinohunter/</code> and <cod
 <td>the weather (API 4): presets that fade in and out (<code>weather.set</code>), lightning strikes (<code>weather.strike</code>), the <code>lightning</code> event; the map's own weather back when the mod is off</td>
 </tr>
 <tr>
+<td><a href="#nightfall">Nightfall</a></td>
+<td>F, C, E, F1 (phone: the flashlight button, USE)</td>
+<td>a whole horror mode on the API: a map and a species (content pack, a glTF model), a Lua brain that stalks the hunter, <code>shader.world</code> and <code>shader.screen</code> grades with a post shader for the flashlight's beam, weather fades and lightning, the hunter's view moved by the script, its own HUD and scenes; <code>sound.ambience</code> and a map's <code>loadout</code> when the game has them (API 4, uses API 5 when there)</td>
+</tr>
+<tr>
+<td><a href="#flashlight-weather">Flashlight &amp; Weather</a></td>
+<td>F, F1 (phone: the flashlight button, Mod menu)</td>
+<td>a flashlight as a post shader whose uniforms follow the view (<code>shader.post</code>), the world graded darker (<code>shader.world</code>), the weather set from a mod menu tab (<code>weather.set</code>, <code>ui.panel</code>), choices kept with <code>mod.save</code>, a touch button drawn like the game's (<code>touch.button{icon}</code>, API 5)</td>
+</tr>
+<tr>
 <td><a href="#sandbox-panel">Sandbox Panel</a></td>
 <td>F6, F1 (phone: SANDBOX)</td>
 <td>the data layer (API 3): species, creature fields, weapons and slots, the hunter's overrides, weather and wind; all undone when the mod is off</td>
@@ -168,6 +188,321 @@ keep what differs between the games in <code>content/dinohunter/</code> and <cod
 </tr>
 </tbody>
 </table>
+<h2 id="nightfall">Nightfall</h2>
+<p>A horror hunt for Dinosaur Hunter. Pick the map <strong>Nightfall</strong> (Manya Jungle at night) and you are dropped off at
+21:00, alone, in a storm. Four radio beacons around the landing zone must be on before the pickup at dawn; pages of
+the survey team's notes lie beside them; something out there answers your calls, first only heard, then seen. The
+flashlight runs on a battery, running tires you out, and crouching still in the dark hides you. Every other map plays
+as the game does.</p>
+<p>Its four scripts are a good read for a bigger mod: <code>main.lua</code> (the night's look, the flashlight, fear, the hunter's
+view, the watch and the radio), <code>beacons.lua</code>, <code>scenes.lua</code> (the drop-off, the pickup, the end) and <code>stalker.lua</code> (the
+Caller's brain: from far sounds to peeks from cover, stalking, mimicry and the last stand at dawn). The mod's
+<code>README.md</code> lists them, <code>DESIGN.md</code> explains how it is meant to play. It asks for API 4 and uses <code>sound.ambience</code>, the
+map's <code>loadout</code> and the game-style touch button where the game has them (API 5).</p>
+<h2 id="flashlight-weather">Flashlight &amp; Weather</h2>
+<p>Nightfall's flashlight in every hunt (F; a phone: the flashlight button), with its battery, and the hunt's weather from
+the mod menu's Weather tab, kept for the next hunts. On Nightfall's own map it keeps out of Nightfall's way.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Flashlight &amp; Weather: Nightfall&#x27;s flashlight in every hunt, and the hunt&#x27;s weather from the mod menu.</span>
+<span class="c">--</span>
+<span class="c">-- F turns the flashlight on and off (a phone: the flashlight button, drawn like the game&#x27;s own). It is Nightfall&#x27;s: a</span>
+<span class="c">-- small round spot with a hot centre and a soft edge that follows your view a moment late, a torch in the hand; it</span>
+<span class="c">-- clicks; it runs on a battery that drains while it shines and charges while it is off (the meter top left shows while</span>
+<span class="c">-- it matters; the mod&#x27;s settings switch the battery off); now and then it stutters, often on a low battery. In</span>
+<span class="c">-- daylight it is faint; at night and in the dark weathers it lights your way.</span>
+<span class="c">--</span>
+<span class="c">-- The mod menu&#x27;s Weather tab (F1; a phone: MODS, Mod menu) sets the hunt&#x27;s weather: a preset fades in, among them</span>
+<span class="c">-- Nightfall&#x27;s black, rainy night; then the rain, the clouds, the lightning, the snow, how far you see and how dark it</span>
+<span class="c">-- is, one by one. What you choose stays for your next hunts, until &quot;The map&#x27;s own weather&quot;.</span>
+<span class="c">--</span>
+<span class="c">-- Shows: shader.post with uniforms set every frame and shader.world grading; weather.set fades and weather.strike;</span>
+<span class="c">-- mod.setting, mod.save / mod.load; ui.panel; a touch button with an icon (API 5; older games show a LIGHT button).</span>
+
+<span class="k">local</span> IA = <span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span>
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- the flashlight (Nightfall&#x27;s)</span>
+
+<span class="a">mod</span>.setting(<span class="s">&quot;battery&quot;</span>, <span class="k">true</span>, {label = <span class="s">&quot;Flashlight battery&quot;</span>,
+  help = <span class="s">&quot;On: the light drains a battery and charges while it is off, as in Nightfall. Off: it shines as long as you like.&quot;</span>})
+
+<span class="c">-- the beam: a hot centre, a soft edge, a faint ring of the reflector; it only adds light. The same pass darkens the</span>
+<span class="c">-- screen&#x27;s edges in the dark weathers (one full-screen pass costs the least on a phone).</span>
+<span class="k">local</span> beam = <span class="a">shader</span>.post(<span class="s">[[
+  uniform float power;
+  uniform vec2 aim;
+  uniform float vignette;
+  void main() {
+    vec3 c = texture2D(screen, uv).rgb;
+    vec2 q = (uv - 0.5) * vec2(resolution.x / resolution.y, 1.0);
+    c *= 1.0 - vignette * smoothstep(0.35, 1.0, length(q));
+    vec2 p = (uv - aim) * vec2(resolution.x / resolution.y, 1.0);
+    float d = length(p);
+    float spot = smoothstep(0.21, 0.11, d);
+    float hot = smoothstep(0.08, 0.0, d);
+    float ring = smoothstep(0.022, 0.0, abs(d - 0.16)) * 0.25;
+    c *= 1.0 + power * (spot * 2.0 + hot * 0.8 + ring);
+    c *= mix(vec3(1.0), vec3(1.05, 1.0, 0.86), power * spot);
+    gl_FragColor = vec4(c, 1.0);
+  }]]</span>)
+<span class="k">if</span> beam <span class="k">then</span> beam.enabled = <span class="k">false</span> <span class="k">end</span>
+
+<span class="k">local</span> BATTERY_LIFE, BATTERY_CHARGE = <span class="n">75</span>, <span class="n">40</span>   <span class="c">-- seconds of light from full; seconds off to charge from empty</span>
+<span class="k">local</span> BATTERY_MIN = <span class="n">0.15</span>                     <span class="c">-- a dead light comes on again only with this much</span>
+<span class="k">local</span> lightOn, lit, flicker, battery, meter = <span class="k">false</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>
+
+<span class="c">-- Nightfall&#x27;s own map has Nightfall&#x27;s flashlight: this one keeps out of its way there</span>
+<span class="k">local</span> <span class="k">function</span> nightfallHere()
+  <span class="k">return</span> <span class="a">mods</span>.has(<span class="s">&quot;nightfall&quot;</span>) <span class="k">and</span> <span class="a">content</span>.currentMap <span class="k">and</span> <span class="a">content</span>.currentMap() == <span class="s">&quot;nightfall&quot;</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> usable() <span class="k">return</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">player</span>.alive() <span class="k">and</span> <span class="k">not</span> nightfallHere() <span class="k">end</span>
+
+<span class="c">-- where the beam points: it follows the view a moment late (degrees; the screen is about 80 x 50 degrees)</span>
+<span class="k">local</span> aim = {yaw = <span class="k">nil</span>, pitch = <span class="n">0</span>}
+<span class="k">local</span> <span class="k">function</span> aimBeam(dt)
+  <span class="k">local</span> vy, vp = <span class="a">player</span>.yaw(), <span class="a">player</span>.pitch()
+  <span class="k">if</span> <span class="k">not</span> aim.yaw <span class="k">then</span> aim.yaw, aim.pitch = vy, vp <span class="k">end</span>
+  <span class="k">local</span> k = math.min(<span class="n">1</span>, dt * <span class="n">7</span>)
+  aim.yaw = aim.yaw + (((vy - aim.yaw + <span class="n">540</span>) % <span class="n">360</span>) - <span class="n">180</span>) * k
+  aim.pitch = aim.pitch + (vp - aim.pitch) * k
+  <span class="k">local</span> x = math.max(-<span class="n">0.3</span>, math.min(<span class="n">0.3</span>, (((aim.yaw - vy + <span class="n">540</span>) % <span class="n">360</span>) - <span class="n">180</span>) / <span class="n">80</span>))
+  <span class="k">local</span> y = math.max(-<span class="n">0.3</span>, math.min(<span class="n">0.3</span>, (aim.pitch - vp) / <span class="n">50</span>))
+  beam:set(<span class="s">&quot;aim&quot;</span>, <span class="n">0.5</span> + x, <span class="n">0.47</span> + y)
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> toggleLight()
+  <span class="k">if</span> <span class="k">not</span> usable() <span class="k">then</span> <span class="k">return</span> <span class="k">false</span> <span class="k">end</span>
+  <span class="k">if</span> <span class="k">not</span> lightOn <span class="k">and</span> <span class="a">mod</span>.settings.battery <span class="k">and</span> battery &lt; BATTERY_MIN <span class="k">then</span>
+    <span class="a">sound</span>.play(<span class="s">&quot;fw_light_on.wav&quot;</span>, <span class="n">0.3</span>)          <span class="c">-- a click, and nothing</span>
+    meter = <span class="n">1</span>
+    <span class="k">return</span>
+  <span class="k">end</span>
+  lightOn = <span class="k">not</span> lightOn
+  <span class="a">sound</span>.play(lightOn <span class="k">and</span> <span class="s">&quot;fw_light_on.wav&quot;</span> <span class="k">or</span> <span class="s">&quot;fw_light_off.wav&quot;</span>, <span class="n">0.6</span>)
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;F&quot;</span>, <span class="k">function</span>() <span class="k">if</span> <span class="k">not</span> usable() <span class="k">then</span> <span class="k">return</span> <span class="k">false</span> <span class="k">end</span> toggleLight() <span class="k">end</span>)
+
+<span class="c">-- a phone: the flashlight button among the mods&#x27; buttons on the right (API 5: drawn like the game&#x27;s; its rays while</span>
+<span class="c">-- the light is on). Not on Nightfall&#x27;s map: Nightfall&#x27;s own is there.</span>
+<span class="k">local</span> button, buttonIcon
+<span class="k">local</span> <span class="k">function</span> placeButton()
+  <span class="k">if</span> <span class="k">not</span> <span class="a">touch</span>.available() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> <span class="k">not</span> nightfallHere() <span class="k">and</span> <span class="k">not</span> button <span class="k">then</span>
+    button = <span class="a">touch</span>.button({label = <span class="s">&quot;LIGHT&quot;</span>, icon = <span class="s">&quot;hud/light.png&quot;</span>, onTap = toggleLight})
+    buttonIcon = <span class="s">&quot;hud/light.png&quot;</span>
+  <span class="k">elseif</span> nightfallHere() <span class="k">and</span> button <span class="k">then</span>
+    <span class="a">touch</span>.remove(button)
+    button = <span class="k">nil</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+placeButton()
+<span class="k">local</span> <span class="k">function</span> iconFollows()
+  <span class="k">if</span> <span class="k">not</span> button <span class="k">or</span> <span class="k">not</span> <span class="a">touch</span>.icon <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> icon = lightOn <span class="k">and</span> <span class="s">&quot;hud/light_on.png&quot;</span> <span class="k">or</span> <span class="s">&quot;hud/light.png&quot;</span>
+  <span class="k">if</span> icon ~= buttonIcon <span class="k">then</span>
+    <span class="a">touch</span>.icon(button, icon)
+    buttonIcon = icon
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- the battery, top left (a phone: top middle, beside the game&#x27;s menu tab; the compass is top left): five cells, shown</span>
+<span class="c">-- while it matters, then faded; empty, it blinks red (Nightfall&#x27;s meter)</span>
+<span class="k">local</span> CELLS = <span class="n">5</span>
+<span class="k">local</span> <span class="k">function</span> alpha(rgb, a, show) <span class="k">return</span> string.format(<span class="s">&quot;%s%02x&quot;</span>, rgb, math.floor(a * show)) <span class="k">end</span>
+<span class="k">local</span> <span class="k">function</span> drawBattery(x, y, show)
+  <span class="k">if</span> show &lt;= <span class="n">0.01</span> <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">local</span> w, h = <span class="n">50</span>, <span class="n">20</span>
+  <span class="k">local</span> dead = <span class="k">not</span> lightOn <span class="k">and</span> battery &lt; BATTERY_MIN
+  <span class="k">local</span> frame = dead <span class="k">and</span> (math.floor(<span class="a">timer</span>.now() * <span class="n">3</span>) % <span class="n">2</span> == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;#d04030&quot;</span> <span class="k">or</span> <span class="s">&quot;#7a2018&quot;</span>) <span class="k">or</span> <span class="s">&quot;#c8d0c0&quot;</span>
+  <span class="a">draw</span>.rect(x, y, w, h, alpha(frame, <span class="n">190</span>, show), <span class="n">2</span>, <span class="n">3</span>)
+  <span class="a">draw</span>.fillRect(x + w, y + <span class="n">6</span>, <span class="n">4</span>, h - <span class="n">12</span>, alpha(frame, <span class="n">190</span>, show), <span class="n">1</span>)
+  <span class="k">local</span> charging = <span class="k">not</span> lightOn <span class="k">and</span> battery &lt; <span class="n">1</span>
+  <span class="k">local</span> cells = charging <span class="k">and</span> math.floor(battery * CELLS + <span class="n">0.001</span>) <span class="k">or</span> math.ceil(battery * CELLS - <span class="n">0.001</span>)
+  <span class="k">local</span> cw = (w - <span class="n">6</span> - (CELLS - <span class="n">1</span>) * <span class="n">2</span>) / CELLS
+  <span class="k">for</span> i = <span class="n">1</span>, CELLS <span class="k">do</span>
+    <span class="k">local</span> cx = x + <span class="n">3</span> + (i - <span class="n">1</span>) * (cw + <span class="n">2</span>)
+    <span class="k">if</span> i &lt;= cells <span class="k">then</span>
+      <span class="a">draw</span>.fillRect(cx, y + <span class="n">3</span>, cw, h - <span class="n">6</span>, alpha(cells == <span class="n">1</span> <span class="k">and</span> <span class="s">&quot;#e07838&quot;</span> <span class="k">or</span> <span class="s">&quot;#e8c878&quot;</span>, <span class="n">220</span>, show), <span class="n">1</span>)
+    <span class="k">elseif</span> charging <span class="k">and</span> i == cells + <span class="n">1</span> <span class="k">then</span>
+      <span class="k">local</span> pulse = <span class="n">0.25</span> + <span class="n">0.35</span> * (<span class="n">0.5</span> + <span class="n">0.5</span> * math.sin(<span class="a">timer</span>.now() * <span class="n">5</span>))
+      <span class="a">draw</span>.fillRect(cx, y + <span class="n">3</span>, cw, h - <span class="n">6</span>, alpha(<span class="s">&quot;#e8c878&quot;</span>, <span class="n">220</span> * pulse, show), <span class="n">1</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- the weather</span>
+
+<span class="k">local</span> PRESETS = {<span class="s">&quot;map&quot;</span>, <span class="s">&quot;clear&quot;</span>, <span class="s">&quot;overcast&quot;</span>, <span class="s">&quot;fog&quot;</span>, <span class="s">&quot;rain&quot;</span>, <span class="s">&quot;storm&quot;</span>, <span class="s">&quot;snow&quot;</span>, <span class="s">&quot;blizzard&quot;</span>, <span class="s">&quot;night storm&quot;</span>}
+<span class="k">local</span> NAMES = {map = <span class="s">&quot;The map&#x27;s own&quot;</span>, clear = <span class="s">&quot;Clear&quot;</span>, overcast = <span class="s">&quot;Overcast&quot;</span>, fog = <span class="s">&quot;Fog&quot;</span>, rain = <span class="s">&quot;Rain&quot;</span>,
+               storm = <span class="s">&quot;Thunderstorm&quot;</span>, snow = <span class="s">&quot;Snow&quot;</span>, blizzard = <span class="s">&quot;Blizzard&quot;</span>, [<span class="s">&quot;night storm&quot;</span>] = <span class="s">&quot;Night storm (Nightfall)&quot;</span>}
+<span class="c">-- Nightfall&#x27;s night: a black sky and fog close by, rain, a cold moon on the creatures (and the darkness below)</span>
+<span class="k">local</span> NIGHT = {preset = <span class="s">&quot;storm&quot;</span>, fogStart = <span class="n">2500</span>, fogEnd = <span class="n">7500</span>, skyColor = <span class="s">&quot;#030406&quot;</span>, sunColor = <span class="s">&quot;#6c7690&quot;</span>,
+               shadowColor = <span class="s">&quot;#262c3a&quot;</span>, cover = <span class="n">1</span>, rain = <span class="n">0.6</span>, lightning = <span class="n">2</span>}
+
+<span class="c">-- what the player chose: a preset, the values changed from it, how dark, how long a change fades (kept for the next hunts)</span>
+<span class="k">local</span> look = <span class="a">mod</span>.load() <span class="k">or</span> {}
+look.preset = look.preset <span class="k">or</span> <span class="s">&quot;map&quot;</span>
+look.custom = look.custom <span class="k">or</span> {}
+look.darkness = look.darkness <span class="k">or</span> <span class="n">0</span>
+look.fade = look.fade <span class="k">or</span> <span class="n">10</span>
+<span class="k">local</span> <span class="k">function</span> save() <span class="a">mod</span>.save(look) <span class="k">end</span>
+
+<span class="c">-- the preset with the player&#x27;s own values over it</span>
+<span class="k">local</span> <span class="k">function</span> target()
+  <span class="k">local</span> w = {}
+  <span class="k">if</span> look.preset == <span class="s">&quot;night storm&quot;</span> <span class="k">then</span>
+    <span class="k">for</span> k, v <span class="k">in</span> pairs(NIGHT) <span class="k">do</span> w[k] = v <span class="k">end</span>
+  <span class="k">else</span>
+    w.preset = look.preset
+  <span class="k">end</span>
+  <span class="k">for</span> k, v <span class="k">in</span> pairs(look.custom) <span class="k">do</span> w[k] = v <span class="k">end</span>
+  <span class="k">if</span> look.custom.sight <span class="k">then</span> w.fogStart, w.fogEnd, w.sight = look.custom.sight * <span class="n">0.33</span>, look.custom.sight, <span class="k">nil</span> <span class="k">end</span>
+  <span class="k">return</span> w
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> apply(seconds)
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="k">not</span> nightfallHere() <span class="k">then</span> <span class="a">weather</span>.set(target(), seconds) <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="c">-- the darkness: the world graded down (Nightfall&#x27;s night at 1), faded to the chosen one; the screen&#x27;s edges darker</span>
+<span class="k">local</span> darkNow = <span class="n">0</span>
+<span class="k">local</span> <span class="k">function</span> grade(dt, fade)
+  <span class="k">local</span> to = nightfallHere() <span class="k">and</span> <span class="n">0</span> <span class="k">or</span> look.darkness
+  <span class="k">local</span> step = fade &gt; <span class="n">0</span> <span class="k">and</span> dt / fade <span class="k">or</span> <span class="n">1</span>
+  darkNow = darkNow &lt; to <span class="k">and</span> math.min(to, darkNow + step) <span class="k">or</span> math.max(to, darkNow - step)
+  <span class="k">if</span> nightfallHere() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> darkNow &gt; <span class="n">0.001</span> <span class="k">then</span>
+    <span class="k">local</span> d = darkNow
+    <span class="a">shader</span>.<span class="a">world</span>:set{exposure = <span class="n">1</span> - <span class="n">0.4</span> * d, saturation = <span class="n">1</span> - <span class="n">0.65</span> * d, temperature = -<span class="n">0.5</span> * d, contrast = <span class="n">1</span> + <span class="n">0.15</span> * d}
+  <span class="k">else</span>
+    <span class="a">shader</span>.<span class="a">world</span>:reset()
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  lightOn, lit, flicker, aim.yaw = <span class="k">false</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="k">nil</span>
+  placeButton()
+  apply(<span class="n">0</span>)
+  darkNow = look.darkness
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  grade(e.dt, look.fade)
+  <span class="c">-- the battery</span>
+  <span class="k">if</span> <span class="a">mod</span>.settings.battery <span class="k">then</span>
+    <span class="k">if</span> lightOn <span class="k">then</span>
+      battery = math.max(<span class="n">0</span>, battery - e.dt / BATTERY_LIFE)
+      <span class="k">if</span> battery &lt;= <span class="n">0</span> <span class="k">then</span>                        <span class="c">-- it dies</span>
+        lightOn = <span class="k">false</span>
+        <span class="a">sound</span>.play(<span class="s">&quot;fw_light_off.wav&quot;</span>, <span class="n">0.3</span>)
+      <span class="k">end</span>
+    <span class="k">else</span>
+      battery = math.min(<span class="n">1</span>, battery + e.dt / BATTERY_CHARGE)
+    <span class="k">end</span>
+  <span class="k">else</span>
+    battery = <span class="n">1</span>
+  <span class="k">end</span>
+  meter = (<span class="a">mod</span>.settings.battery <span class="k">and</span> (lightOn <span class="k">or</span> battery &lt; <span class="n">1</span>)) <span class="k">and</span> <span class="n">1</span> <span class="k">or</span> math.max(<span class="n">0</span>, meter - e.dt / <span class="n">1.5</span>)
+  <span class="k">if</span> <span class="k">not</span> usable() <span class="k">then</span> lightOn = <span class="k">false</span> <span class="k">end</span>
+  <span class="c">-- quick on and off; now and then it stutters (often, and dimmer, on a low battery)</span>
+  <span class="k">local</span> full = math.min(<span class="n">1</span>, <span class="n">0.4</span> + battery * <span class="n">3</span>)
+  <span class="k">local</span> want = lightOn <span class="k">and</span> full <span class="k">or</span> <span class="n">0</span>
+  <span class="k">if</span> lightOn <span class="k">then</span>
+    <span class="k">if</span> flicker &gt; <span class="n">0</span> <span class="k">then</span>
+      flicker = flicker - e.dt
+      want = math.random() &lt; <span class="n">0.4</span> <span class="k">and</span> <span class="n">0.1</span> <span class="k">or</span> full
+    <span class="k">elseif</span> math.random() &lt; e.dt / (battery &lt; <span class="n">0.2</span> <span class="k">and</span> <span class="n">5</span> <span class="k">or</span> <span class="n">45</span>) <span class="k">then</span>
+      flicker = <span class="n">0.3</span> + math.random() * <span class="n">0.5</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+  lit = lit + (want - lit) * math.min(<span class="n">1</span>, e.dt * <span class="n">14</span>)
+  iconFollows()
+  <span class="k">if</span> beam <span class="k">then</span>
+    <span class="c">-- in daylight a faint spot; at night (the map&#x27;s, or a dark weather) the full light</span>
+    <span class="k">local</span> night = (<span class="a">world</span>.time <span class="k">and</span> <span class="a">world</span>.time() == <span class="s">&quot;night&quot;</span>) <span class="k">and</span> <span class="n">1</span> <span class="k">or</span> <span class="n">0</span>
+    <span class="k">local</span> strength = <span class="n">0.3</span> + <span class="n">0.7</span> * math.max(night, darkNow)
+    <span class="k">local</span> edges = darkNow * <span class="n">0.45</span>
+    beam.enabled = <span class="k">not</span> nightfallHere() <span class="k">and</span> (lit &gt; <span class="n">0.003</span> <span class="k">or</span> edges &gt; <span class="n">0.003</span>)
+    beam:set(<span class="s">&quot;power&quot;</span>, lit * strength)
+    beam:set(<span class="s">&quot;vignette&quot;</span>, edges)
+    aimBeam(e.dt)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">or</span> nightfallHere() <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> <span class="a">touch</span>.available() <span class="k">then</span>
+    drawBattery(e.width / <span class="n">2</span> + <span class="n">50</span>, <span class="n">8</span>, meter)
+  <span class="k">else</span>
+    drawBattery(<span class="n">14</span>, <span class="n">14</span>, meter)
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- the mod menu&#x27;s Weather tab</span>
+
+<span class="k">local</span> <span class="k">function</span> indexOf(list, value)
+  <span class="k">for</span> i, v <span class="k">in</span> ipairs(list) <span class="k">do</span> <span class="k">if</span> v == value <span class="k">then</span> <span class="k">return</span> i <span class="k">end</span> <span class="k">end</span>
+  <span class="k">return</span> <span class="n">1</span>
+<span class="k">end</span>
+
+<span class="c">-- a slider for one of the weather&#x27;s values: from the weather now; moved, it fades there in a second and is kept</span>
+<span class="k">local</span> <span class="k">function</span> tune(label, key, value, lo, hi, fmt, toWeather)
+  <span class="k">local</span> v, changed = <span class="a">ui</span>.slider(label, value, lo, hi, fmt)
+  <span class="k">if</span> changed <span class="k">then</span>
+    look.custom[key] = toWeather <span class="k">and</span> toWeather(v) <span class="k">or</span> v
+    <span class="k">local</span> w = {}
+    <span class="k">if</span> key == <span class="s">&quot;sight&quot;</span> <span class="k">then</span> w.fogStart, w.fogEnd = look.custom.sight * <span class="n">0.33</span>, look.custom.sight <span class="k">else</span> w[key] = look.custom[key] <span class="k">end</span>
+    <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="k">not</span> nightfallHere() <span class="k">then</span> <span class="a">weather</span>.set(w, <span class="n">1</span>) <span class="k">end</span>
+    save()
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">ui</span>.panel(<span class="s">&quot;Weather&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> names = {}
+  <span class="k">for</span> i, p <span class="k">in</span> ipairs(PRESETS) <span class="k">do</span> names[i] = NAMES[p] <span class="k">end</span>
+  <span class="k">local</span> i, changed = <span class="a">ui</span>.combo(<span class="s">&quot;Weather&quot;</span>, indexOf(PRESETS, look.preset), names)
+  <span class="k">if</span> changed <span class="k">then</span>
+    look.preset, look.custom = PRESETS[i], {}
+    look.darkness = PRESETS[i] == <span class="s">&quot;night storm&quot;</span> <span class="k">and</span> <span class="n">1</span> <span class="k">or</span> <span class="n">0</span>
+    apply(look.fade)
+    save()
+  <span class="k">end</span>
+  <span class="k">local</span> fade
+  fade, changed = <span class="a">ui</span>.slider(<span class="s">&quot;Fade (seconds)&quot;</span>, look.fade, <span class="n">0</span>, <span class="n">60</span>, <span class="s">&quot;%.0f&quot;</span>)
+  <span class="k">if</span> changed <span class="k">then</span> look.fade = fade save() <span class="k">end</span>
+  <span class="k">if</span> nightfallHere() <span class="k">then</span>
+    <span class="a">ui</span>.textDisabled(<span class="s">&quot;Nightfall&#x27;s own map keeps Nightfall&#x27;s night: the weather here comes back on other maps.&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+  <span class="k">if</span> <span class="k">not</span> <span class="a">game</span>.inHunt() <span class="k">then</span>
+    <span class="a">ui</span>.textDisabled(<span class="s">&quot;The weather you choose starts with your next hunt. In a hunt, it can be tuned here too.&quot;</span>)
+    <span class="k">return</span>
+  <span class="k">end</span>
+
+  <span class="a">ui</span>.heading(<span class="s">&quot;Tune it&quot;</span>)
+  <span class="k">local</span> now = <span class="a">weather</span>.current() <span class="k">or</span> {}
+  tune(<span class="s">&quot;Rain&quot;</span>, <span class="s">&quot;rain&quot;</span>, now.rain <span class="k">or</span> <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;%.2f&quot;</span>)
+  tune(<span class="s">&quot;Clouds&quot;</span>, <span class="s">&quot;cover&quot;</span>, now.cover <span class="k">or</span> <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;%.2f&quot;</span>)
+  tune(<span class="s">&quot;Lightning (a minute)&quot;</span>, <span class="s">&quot;lightning&quot;</span>, now.lightning <span class="k">or</span> <span class="n">0</span>, <span class="n">0</span>, <span class="n">20</span>, <span class="s">&quot;%.0f&quot;</span>)
+  tune(<span class="s">&quot;Snow&quot;</span>, <span class="s">&quot;snow&quot;</span>, now.snow <span class="k">or</span> <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;%.2f&quot;</span>)
+  tune(<span class="s">&quot;How far you see (m)&quot;</span>, <span class="s">&quot;sight&quot;</span>, (now.fogEnd <span class="k">or</span> <span class="n">20000</span>) / <span class="n">128</span>, <span class="n">20</span>, <span class="n">400</span>, <span class="s">&quot;%.0f&quot;</span>, <span class="k">function</span>(m) <span class="k">return</span> m * <span class="n">128</span> <span class="k">end</span>)
+  <span class="k">local</span> dark
+  dark, changed = <span class="a">ui</span>.slider(<span class="s">&quot;Darkness&quot;</span>, look.darkness, <span class="n">0</span>, <span class="n">1</span>, <span class="s">&quot;%.2f&quot;</span>)
+  <span class="k">if</span> changed <span class="k">then</span> look.darkness = dark save() <span class="k">end</span>
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Lightning now&quot;</span>) <span class="k">then</span> <span class="a">weather</span>.strike() <span class="k">end</span>
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;The map&#x27;s own weather&quot;</span>) <span class="k">then</span>
+    look.preset, look.custom, look.darkness = <span class="s">&quot;map&quot;</span>, {}, <span class="n">0</span>
+    <span class="a">weather</span>.set(<span class="s">&quot;map&quot;</span>, look.fade)
+    save()
+  <span class="k">end</span>
+  <span class="a">ui</span>.textDisabled(<span class="a">touch</span>.available() <span class="k">and</span> <span class="s">&quot;The flashlight: its button on the right.&quot;</span> <span class="k">or</span> <span class="s">&quot;F: the flashlight.&quot;</span>)
+<span class="k">end</span>)
+</code></pre>
 <h2 id="creature-labels">Creature Labels</h2>
 <p>A name, distance and health bar over every creature near the hunter, with three settings in the mod menu. A line above
 the name says when a creature is alert, hunting you or fleeing (<code>c.mood</code>, API 3).</p>
@@ -1757,7 +2092,7 @@ event. Other mods can use it through <code>mod.exports</code>: <code>mods.get("s
 <span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>(e)
   <span class="k">if</span> S.vhs <span class="k">then</span> camcorder(e) <span class="k">end</span>
   <span class="k">if</span> open <span class="k">then</span>
-    open = <span class="a">ui</span>.window(<span class="s">&quot;Shader Lab&quot;</span>, lab, {x = e.width - <span class="n">400</span>, y = <span class="n">20</span>, w = <span class="n">380</span>, h = <span class="n">600</span>, closable = <span class="k">true</span>})
+    open = <span class="a">ui</span>.window(<span class="s">&quot;Shader Lab&quot;</span>, lab, {x = e.width - <span class="n">450</span>, y = <span class="n">20</span>, w = <span class="n">430</span>, h = <span class="n">600</span>, closable = <span class="k">true</span>})
     <span class="k">if</span> <span class="k">not</span> open <span class="k">then</span> <span class="a">ui</span>.cursor(<span class="k">false</span>) <span class="k">end</span>
   <span class="k">end</span>
 <span class="k">end</span>)
@@ -2422,7 +2757,8 @@ T-Rex, supplies and relocations; Ice Age: a cheaper bear and yeti), merged into 
   <span class="k">for</span> species, n <span class="k">in</span> pairs(stats) <span class="k">do</span> <span class="a">ui</span>.text(species, n) <span class="k">end</span>
 <span class="k">end</span>)
 </code></pre></article>
-<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
-their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</footer></main>
+<footer><p>Carnivores: Dinosaur Hunter HD &amp; Ice Age: Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</p>
+<p class="switch">Prefer the old look? <a class="style-switch" data-to="classic" href="../classic/index.html">Switch to the classic style</a></p></footer></main></div>
 <script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
 </body></html>

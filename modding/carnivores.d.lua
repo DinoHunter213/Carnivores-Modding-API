@@ -1144,7 +1144,7 @@ function camera.distance(distance) end
 function camera.orbit(degreesPerSecond) end
 
 ui = {}
---- A window. Call it from a draw handler every frame it should show.
+--- A window. Call it from a draw handler every frame it should show. On the PC, from 2.5.0, w and h grow with the game's lettering of the mod screens (about 1.5 times: what fitted in 2.4 still fits), and a window that would reach past the screen's edge is moved in.
 ---@param title string window title (also its identity)
 ---@param fn function draws the widgets
 ---@param options? table x, y, w, h (first placement; with fixed = true every frame), alpha, closable, noTitle, noResize, noMove, noScroll, autoResize, noBackground, noInput, noCollapse, noFocus
@@ -1549,6 +1549,10 @@ function sound.play(file, volume) end
 ---@param radius? number how far it carries (default 8000)
 ---@return boolean # 
 function sound.playAt(file, x, y, z, volume, radius) end
+--- The map's own ambient sounds, louder or quieter: the background loop of the zone the hunter is in and the random sounds around him (birds, insects, frogs). Your mod's sounds, the creatures' and the hunter's are not touched. Without an argument it only returns the factor. A definition: undone when your mod unloads.
+---@param volume? number 0 silent .. 1 the game's; nil: the game's again
+---@return number # the factor now
+function sound.ambience(volume) end
 
 keys = {}
 --- Calls fn when the key goes down. The game does not see the key, unless fn returns false. With touch, a phone shows an on-screen button for the key (see touch.button); the PC only has the key.
@@ -1575,10 +1579,14 @@ function keys.mouse() end
 function keys.binding(action) end
 
 touch = {}
---- Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge.
----@param options table label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always")
+--- Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge. An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.
+---@param options table label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always"); since API 5: icon (an image of the mod: the button is then drawn the game's way: its yellow disc with the picture cut out of it), replace ("binoculars", "call", "weapon", "fire" or "resupply": the game's button of that name makes way, and this one takes its place and size while the game shows it)
 ---@return integer # button id
 function touch.button(options) end
+--- Changes a button's icon (a toggle can show its state).
+---@param id integer a button id
+---@param file string an image of the mod
+function touch.icon(id, file) end
 --- Removes a button.
 ---@param id integer a button id
 ---@return boolean # true when it was there
@@ -1833,7 +1841,7 @@ function content.species(id) end
 function content.weapons(id) end
 --- Maps of the registry. price: after the rules' priceScale.
 ---@param id? string 
----@return table|nil # {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, icon, iconColor, info}
+---@return table|nil # {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, loadout, icon, iconColor, info}; loadout (since API 5): {weapons, equipment}, the map's fixed hunt (nil without one)
 function content.maps(id) end
 --- The map of the hunt being played.
 ---@return string|nil # 

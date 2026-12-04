@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creature behaviour and AI</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html" class="current">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="creature-behaviour-and-ai">Creature behaviour and AI</h1>
+<p>Everything a creature does comes from its species' AI: a function of the game that runs once per frame and decides
+where it walks, which animation it plays, when it notices the hunter and what it does then. Script mods can watch it,
+steer it, borrow from it or replace it, from small changes (raptors that bite instead of killing) to a completely new
+brain. Nothing changes unless a script asks: a game without mods plays exactly as the original.</p>
+<p>This page goes from the lightest touch to the deepest:</p>
+<ol>
+<li><a href="#events">Events</a>: react to what creatures and the hunter do.</li>
+<li><a href="#reading-a-creature">Reading a creature</a>: what it knows, what it wants.</li>
+<li><a href="#steering-its-own-ai">Steering its own AI</a>: mood, tame, fight targets, speed factors, armor.</li>
+<li><a href="#the-games-creature-functions">The game's creature functions</a>: walk, sense, attack, jump, roar, die as the AIs do.</li>
+<li><a href="#brains">Brains</a>: another species' AI, a ready-made one, or your own Lua function.</li>
+<li><a href="#the-ai-toolkit">The AI toolkit</a>: Ice Age's AI building blocks for any creature.</li>
+</ol>
+<p>Every function, field and event is in the reference: the <a href="../api/ai.html">ai</a> namespace, the Creature methods and fields
+on the <a href="../api/world.html">world</a> page, and the <a href="../events.html">Events</a> page. All of it is new in API 3: put <code>"api": 3</code>
+into your mod.json.</p>
+<h2 id="events">Events</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When</th>
+<th>Cancel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>damage</code></td>
+<td>a creature takes damage from any source (<code>source</code>: hunter, creature, script); <code>amount</code> writable</td>
+<td>no damage</td>
+</tr>
+<tr>
+<td><code>death</code></td>
+<td>a creature's death begins, whatever the cause: the frame after its health reached 0 (a per-frame check of <code>c.alive</code> can see a team wiped out before the last <code>death</code> event)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kill</code></td>
+<td>the killing blow (shots, fights, scripts); <code>tranquilized</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>despawn</code> / <code>body_removed</code></td>
+<td>a living creature / a body leaves the world (<code>reason</code>: script, clear, ship, game)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>creature_attack</code></td>
+<td>a creature attacks the hunter or another creature; <code>damage</code> writable for the hunter</td>
+<td>it misses</td>
+</tr>
+<tr>
+<td><code>creature_hunt</code> / <code>creature_hunt_end</code></td>
+<td>it starts / stops chasing the hunter; <code>cause</code> (sight, smell, hearing, shot ...)</td>
+<td>it calms down</td>
+</tr>
+<tr>
+<td><code>creature_flee</code> / <code>creature_flee_end</code></td>
+<td>it starts / stops running from him</td>
+<td>it calms down</td>
+</tr>
+<tr>
+<td><code>notice</code></td>
+<td>it notices the hunter (sight, smell, hearing)</td>
+<td>it does not</td>
+</tr>
+<tr>
+<td><code>equipment</code></td>
+<td>binoculars up / down, the map (radar) opens / closes</td>
+<td>it stays down / closed</td>
+</tr>
+<tr>
+<td><code>request</code></td>
+<td>resupply, relocation, evacuation asked for</td>
+<td>nothing is asked</td>
+</tr>
+<tr>
+<td><code>arrive</code></td>
+<td>the supply bag landed, picked up, relocated, evacuated</td>
+<td></td>
+</tr>
+<tr>
+<td><code>reload</code></td>
+<td>the weapon in hand reloads</td>
+<td>not now</td>
+</tr>
+</tbody>
+</table>
+<p>The hunter's other events (<code>shot</code>, <code>hit</code>, <code>weapon_change</code>, <code>call</code>, <code>player_damage</code>, <code>player_death</code>) are on the Events
+page. <code>hit</code> now also fires for shots into a deadly spot (<code>e.mortal</code>), so a mod can block those kills too.</p>
+<p><strong>Non-lethal attacks.</strong> In the game a creature that reaches the hunter kills him. Give the bite a damage and it takes
+health instead; he dies when it is all he has left:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;creature_attack&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.hunter <span class="k">then</span>
+    e.damage = e.creature.predator <span class="k">and</span> <span class="n">35</span> <span class="k">or</span> <span class="n">15</span>   <span class="c">-- health per bite (the hunter has 128)</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="reading-a-creature">Reading a creature</h2>
+<table>
+<thead>
+<tr>
+<th>Field / method</th>
+<th>What it tells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c.mood</code></td>
+<td><code>"calm"</code>, <code>"alert"</code> (it knows about the hunter), <code>"hunt"</code> (it chases him), <code>"flee"</code> (it runs from him), <code>"dead"</code></td>
+</tr>
+<tr>
+<td><code>c.alerted</code>, <code>c.huntingPlayer</code></td>
+<td>the same as booleans</td>
+</tr>
+<tr>
+<td><code>c:awareOfHunter()</code></td>
+<td>what told it: <code>"sight"</code>, <code>"smell"</code>, <code>"hearing"</code>, <code>"shot"</code>, <code>"hurt"</code>, <code>"near"</code>, <code>"script"</code> ...</td>
+</tr>
+<tr>
+<td><code>c:threat()</code></td>
+<td><code>{predator, hunting, distance, heading, closing, eta, mood}</code>: how dangerous it is right now</td>
+</tr>
+<tr>
+<td><code>c.chaser</code>, <code>c.target</code>, <code>c.fightMode</code></td>
+<td>who hunts it, whom it hunts, its fight plan</td>
+</tr>
+<tr>
+<td><code>c:sees()</code>, <code>c:smells()</code>, <code>c:senses()</code>, <code>c:hears(radius)</code></td>
+<td>the game's own sense tests for this creature, now</td>
+</tr>
+<tr>
+<td><code>ai.state(c)</code></td>
+<td>the raw state number and fear time behind <code>c.mood</code></td>
+</tr>
+</tbody>
+</table>
+<p>Both games' AIs keep the same state: 0 calm, 1 alarmed (a predator hunts, a plant eater flees), 2 just noticed, 3 and 5
+the T-Rex looking and roaring, plus a fear timer. <code>c.mood</code> turns that into words for every species: a creature <em>hunts</em>
+when its AI's way leads at the hunter, it <em>flees</em> when its way leads away from him.</p>
+<h2 id="steering-its-own-ai">Steering its own AI</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c.mood = "calm" / "alert" / "hunt" / "flee"</code></td>
+<td>the safe way to set its AI's state: calm it, alarm it as a noise would, send it at the hunter, make it run</td>
+</tr>
+<tr>
+<td><code>c.tame = true</code></td>
+<td>it ignores the hunter: never notices, hunts, flees or attacks him</td>
+</tr>
+<tr>
+<td><code>c.target = other</code> / <code>c:attack(other)</code></td>
+<td>it goes after another creature with its own chase and bite, also while <code>world.fights</code> is off</td>
+</tr>
+<tr>
+<td><code>c.moveSpeed</code>, <code>c.turnSpeed</code>, <code>c.animSpeed</code></td>
+<td>how fast its AI moves it, turns it, animates it (1 = the game's)</td>
+</tr>
+<tr>
+<td><code>c.armor</code></td>
+<td>the share of every damage it takes (0.5 = half)</td>
+</tr>
+<tr>
+<td><code>c.canKillHunter = false</code></td>
+<td>its attacks on the hunter miss</td>
+</tr>
+<tr>
+<td><code>c.speed</code>, <code>c.sight</code>, <code>c.smell</code>, <code>c.hearing</code></td>
+<td>(API 1) its time factor and senses</td>
+</tr>
+</tbody>
+</table>
+<p>Each of these belongs to one creature and goes with it (a new hunt, a reload of the scripts).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a slow, armoured, half-blind T-Rex that only charges when it hears you</span>
+<span class="a">on</span>(<span class="s">&quot;spawn&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">local</span> c = e.creature
+  <span class="k">if</span> c.species == <span class="s">&quot;trex&quot;</span> <span class="k">then</span>
+    c.moveSpeed, c.armor, c.sight = <span class="n">0.8</span>, <span class="n">0.5</span>, <span class="n">0.3</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="the-games-creature-functions">The game's creature functions</h2>
+<p>These do one frame of what the AIs do, for creatures whose AI you replaced (a brain, <code>c.ai = false</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c:walkTo(x, z [, opts])</code>, <code>c:runTo(x, z [, opts])</code></td>
+<td>way finding around trees, rocks and water, turning, speeding up, terrain collision, the walk / run animation with sound; returns the distance left and whether it arrived</td>
+</tr>
+<tr>
+<td><code>c:idle()</code></td>
+<td>stands, plays its calm idles</td>
+</tr>
+<tr>
+<td><code>c:turnToward(x, z [, degreesPerSecond])</code></td>
+<td>turns</td>
+</tr>
+<tr>
+<td><code>c:wander([radius])</code>, <code>c:fleeFrom(x, z [, distance])</code></td>
+<td>a new walk target as its AI picks one / away from a point</td>
+</tr>
+<tr>
+<td><code>c:attackHunter()</code></td>
+<td>the game's attack when he is in reach (AddDeadBody: <code>creature_attack</code>, <code>player_death</code>)</td>
+</tr>
+<tr>
+<td><code>c:attack(other)</code>, <code>c:bite(other)</code></td>
+<td>a fight with its own AI / an instant scripted bite</td>
+</tr>
+<tr>
+<td><code>c:hurt(amount [, opts])</code></td>
+<td>a hit as from a shot: alarm, blood trail, death at 0</td>
+</tr>
+<tr>
+<td><code>c:die([opts])</code></td>
+<td>the death path: kill event, death animation, body, trophy for the hunter's kill</td>
+</tr>
+<tr>
+<td><code>c:jump()</code>, <code>c:roar([face])</code></td>
+<td>its leap / its roar with sound</td>
+</tr>
+<tr>
+<td><code>c:nearby(radius [, filter])</code></td>
+<td>creatures around it</td>
+</tr>
+<tr>
+<td><code>c:stockAI([species])</code></td>
+<td>one frame of its species' own AI (or another compatible one)</td>
+</tr>
+</tbody>
+</table>
+<p><code>ai.anims(c)</code> tells which animations a species has: <code>walk</code>, <code>run</code>, <code>idle</code>, <code>kill</code> (its attack), <code>jump</code>, <code>roar</code>, its
+<code>idles</code> and its speeds; it takes a creature or a species (an id, a type number or <code>world.species(id)</code>). Each game has its
+own species and numbers (the species tables on the world page).</p>
+<p>Species whose AI never stands have no idles (Dinosaur Hunter's raptors and Allosaurus: <code>ai.anims(c).idles</code> is empty),
+so <code>c:idle()</code> holds a step. <code>ai.setIdles(species, {anims})</code> names the ones <code>c:idle()</code> plays, often spare animations of
+the model; <code>nil</code> gives the species its AI's list again, and the scripts' lists are undone when they unload:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">ai</span>.setIdles(<span class="s">&quot;velociraptor&quot;</span>, {<span class="n">2</span>, <span class="n">3</span>, <span class="n">7</span>})   <span class="c">-- the Velociraptor&#x27;s model has these three unused</span>
+</code></pre>
+<h2 id="brains">Brains</h2>
+<p><code>c.brain</code> replaces what runs in place of a creature's species AI. Around it the game still does everything else: the
+blood trail of a wounded creature, <code>c.speed</code>, fights, <code>creature_after_ai</code>. A dead creature always plays its own death.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>c.brain = <span class="s">&quot;velociraptor&quot;</span>   <span class="c">-- another species&#x27; AI (when the animations line up: ai.compatible)</span>
+c.brain = <span class="s">&quot;prey&quot;</span>           <span class="c">-- Ice Age-style brains for any species: &quot;prey&quot;, &quot;predator&quot;, &quot;defender&quot;</span>
+c.brain = <span class="k">function</span>(c, dt) ... <span class="k">end</span>   <span class="c">-- your own</span>
+c.brain = <span class="k">nil</span>              <span class="c">-- its own AI again</span>
+<span class="a">ai</span>.setSpeciesBrain(<span class="s">&quot;trex&quot;</span>, <span class="s">&quot;prey&quot;</span>)   <span class="c">-- every T-Rex grazes and flees</span>
+</code></pre>
+<ul>
+<li><strong>Another species' AI</strong> plays only that species' animation numbers, so the creature's model needs at least as many
+  animations; <code>ai.compatible(c, "velociraptor")</code> says whether it fits and why not. The species is loaded when the hunt
+  did not load it. Flyers and walkers do not mix.</li>
+<li><strong>The generic brains</strong> are Ice Age's animal AIs written with the same helpers, using each species' own walk, run,
+  idle and attack animations, so they fit every creature of both games: <code>"prey"</code> wanders and flees the hunter (the
+  deer), <code>"predator"</code> wanders and hunts him (the wolf), <code>"defender"</code> charges a close hunter and runs from a far one (the
+  mammoth). They look for the hunter themselves (sight, smell, a close hunter) and fire <code>notice</code>.</li>
+<li><strong>Your own function</strong> gets the creature and the frame time; it runs once per frame while the creature lives.</li>
+</ul>
+<h3 id="a-complete-lua-brain">A complete Lua brain</h3>
+<p>A scavenger: it follows the hunter at a distance, freezes when he looks at it, runs when he comes close, and bites only
+from behind. Everything it does goes through the game's own functions.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> <span class="k">function</span> behind(c)   <span class="c">-- is it behind the hunter? (his view looks along player.forward)</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">local</span> fx, fz = <span class="a">player</span>.forward()
+  <span class="k">return</span> (c.x - x) * fx + (c.z - z) * fz &lt; <span class="n">0</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> scavenger(c, dt)
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">local</span> d = c:distanceTo(x, z)
+  c.data.cool = (c.data.cool <span class="k">or</span> <span class="n">0</span>) - dt
+  <span class="k">if</span> d &lt; <span class="n">1200</span> <span class="k">and</span> <span class="k">not</span> behind(c) <span class="k">then</span>
+    c:fleeFrom(x, z, <span class="n">3000</span>)
+    c:runTo(c.targetX, c.targetZ)          <span class="c">-- too close and seen: run</span>
+  <span class="k">elseif</span> d &lt; <span class="n">400</span> <span class="k">and</span> behind(c) <span class="k">and</span> c.data.cool &lt;= <span class="n">0</span> <span class="k">then</span>
+    <span class="k">if</span> c:attackHunter() <span class="k">then</span> c.data.cool = <span class="n">3</span> <span class="k">end</span>   <span class="c">-- a bite from behind (creature_attack decides the damage)</span>
+  <span class="k">elseif</span> d &gt; <span class="n">3000</span> <span class="k">then</span>
+    c:walkTo(x, z, {arrive = <span class="n">2500</span>})        <span class="c">-- keep up</span>
+  <span class="k">elseif</span> behind(c) <span class="k">then</span>
+    c:walkTo(x, z, {arrive = <span class="n">350</span>})         <span class="c">-- creep closer while he looks away</span>
+  <span class="k">else</span>
+    c:idle()                               <span class="c">-- freeze while he looks</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="a">keys</span>.bind(<span class="s">&quot;F6&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> c = <span class="a">world</span>.spawnNear(<span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span> <span class="k">and</span> <span class="s">&quot;hyaenodon&quot;</span> <span class="k">or</span> <span class="s">&quot;troodon&quot;</span>, <span class="n">3000</span>)
+  <span class="k">if</span> c <span class="k">then</span> c.brain = scavenger <span class="k">end</span>
+<span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;creature_attack&quot;</span>, <span class="k">function</span>(e) <span class="k">if</span> e.hunter <span class="k">then</span> e.damage = <span class="n">20</span> <span class="k">end</span> <span class="k">end</span>)
+</code></pre>
+<h3 id="mixing-brains">Mixing brains</h3>
+<p>A brain can hand single frames to other brains: <code>c:stockAI()</code> (its own species' AI), <code>ai.run(c, "prey")</code>. Fights work
+through the species' AI, so a brain that sets a target lets the stock AI do the chasing:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>c.brain = <span class="k">function</span>(c, dt)
+  <span class="k">if</span> c.target <span class="k">then</span> <span class="k">return</span> c:stockAI() <span class="k">end</span>      <span class="c">-- c:attack(...) set it: its own chase and bite</span>
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  c:walkTo(x, z, {arrive = <span class="n">800</span>})               <span class="c">-- else: follow the hunter</span>
+<span class="k">end</span>
+</code></pre>
+<p>The <a href="examples.html#guard-pet">Guard Pet</a> example is built this way.</p>
+<h2 id="the-ai-toolkit">The AI toolkit</h2>
+<p>Ice Age builds its animal AIs from six helpers (<code>AIGen_*</code> in the game). The <code>ai</code> namespace has them for every creature
+of both games, so a Lua brain can be written exactly like an Ice Age AI. They share one AI frame per creature: call
+<code>ai.begin(c)</code> first each frame, then the helpers in this order. Speeds are the game's: units per millisecond, times the
+creature's scale.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the Ice Age wolf&#x27;s AI, in Lua, for any species</span>
+<span class="k">local</span> <span class="k">function</span> wolf(c, dt)
+  <span class="k">local</span> A = <span class="a">ai</span>.anims(c)
+  <span class="k">local</span> targetDist, hunterDist = <span class="a">ai</span>.begin(c)
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  <span class="k">if</span> c.alerted <span class="k">and</span> hunterDist &lt; <span class="n">11000</span> <span class="k">then</span>
+    c.targetX, c.targetZ = x, z                  <span class="c">-- hunting: its way leads at the hunter</span>
+    <span class="a">ai</span>.eat(c)                                    <span class="c">-- his death when he is within reach of its mouth</span>
+  <span class="k">elseif</span> <span class="k">not</span> <span class="a">ai</span>.exploreArea(c, <span class="n">8048</span>) <span class="k">then</span>        <span class="c">-- calm: wander (a new target when it reached the old one)</span>
+    targetDist = <span class="a">ai</span>.begin(c)
+  <span class="k">end</span>
+  <span class="a">ai</span>.selectWay(c, <span class="n">2048</span>, c.alerted, <span class="n">1</span>, <span class="n">0.333</span>)     <span class="c">-- heading to the target, around obstacles and water</span>
+  <span class="k">local</span> looped = <span class="a">ai</span>.animate(c)                   <span class="c">-- the animation clock</span>
+  <span class="k">local</span> anim = c.anim
+  <span class="k">if</span> looped <span class="k">then</span>
+    anim = c.alerted <span class="k">and</span> A.run <span class="k">or</span> (math.random() &lt; <span class="n">0.97</span> <span class="k">and</span> A.walk <span class="k">or</span> (A.idles[<span class="n">1</span>] <span class="k">or</span> A.walk))
+  <span class="k">end</span>
+  <span class="a">ai</span>.phaseChanging(c, anim, anim == A.walk <span class="k">or</span> anim == A.run)   <span class="c">-- the new animation with the game&#x27;s blend and sound</span>
+  <span class="k">local</span> left = <span class="a">ai</span>.rotate(c, anim == A.walk <span class="k">or</span> anim == A.run)
+  <span class="k">local</span> speed = anim == A.run <span class="k">and</span> A.runSpeed / <span class="n">1000</span> <span class="k">or</span> anim == A.walk <span class="k">and</span> A.walkSpeed / <span class="n">1000</span> <span class="k">or</span> <span class="n">0</span>
+  <span class="k">if</span> left &gt; <span class="n">90</span> <span class="k">then</span> speed = speed * (<span class="n">2</span> - left / <span class="n">90</span>) <span class="k">end</span>         <span class="c">-- turning on the spot first</span>
+  <span class="a">ai</span>.thinkSpeed(c, speed, A.walk)                <span class="c">-- speed, movement with the terrain collision, tilt</span>
+<span class="k">end</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Helper</th>
+<th>Ice Age's</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai.begin(c)</code></td>
+<td>the start of every AI</td>
+<td>remembers its animation and time, measures the target and hunter distances</td>
+</tr>
+<tr>
+<td><code>ai.animate(c)</code></td>
+<td></td>
+<td>the blend and clock of its animation; true when it looped</td>
+</tr>
+<tr>
+<td><code>ai.exploreArea(c, r)</code></td>
+<td><code>AIGen_ExploreArea</code></td>
+<td>wandering: a new walk target when it reached the old one</td>
+</tr>
+<tr>
+<td><code>ai.selectWay(c, ...)</code></td>
+<td><code>AIGen_SelectWay</code></td>
+<td>its heading to the target, around obstacles (and water)</td>
+</tr>
+<tr>
+<td><code>ai.phaseChanging(c, anim, blend)</code></td>
+<td><code>AIGen_PhaseChanging</code></td>
+<td>switches the animation with the blend and its sound</td>
+</tr>
+<tr>
+<td><code>ai.rotate(c, ...)</code></td>
+<td><code>AIGen_RotationToTargetAlpha</code></td>
+<td>turns it toward the heading</td>
+</tr>
+<tr>
+<td><code>ai.thinkSpeed(c, speed, ...)</code></td>
+<td><code>AIGen_ThinkSpeed</code></td>
+<td>speeds up / slows down, moves it with the terrain collision, tilts it</td>
+</tr>
+<tr>
+<td><code>ai.eat(c, ...)</code></td>
+<td><code>AIGen_Eat</code></td>
+<td>kills the hunter within reach of its mouth</td>
+</tr>
+<tr>
+<td><code>ai.lookForAWay</code>, <code>ai.moveCharacter</code>, <code>ai.tilt</code>, <code>ai.goodPlace</code></td>
+<td>the shared helpers</td>
+<td>way finding, a collision step, tilt, a place it may walk to</td>
+</tr>
+</tbody>
+</table>
+<h2 id="both-games">Both games</h2>
+<p>The API is the same in both games; the species and their animation numbers differ. <code>ai.anims(c)</code> gives them for any
+creature, and the generic brains and <code>c:walkTo</code> / <code>c:runTo</code> / <code>c:idle</code> pick them by themselves. <code>ai.brains()</code> lists the
+species of the running game. An Ice Age animal's AI cannot run in Dinosaur Hunter or the other way round (each game is
+its own copy of the program, with its own species loaded); the generic brains bring the Ice Age style to Dinosaur Hunter's
+dinosaurs.</p>
+<h2 id="performance">Performance</h2>
+<p><code>creature_hunt</code> / <code>creature_flee</code> are checked after every creature's AI only while some mod listens. A Lua brain runs
+once per frame per creature: keep it short, and prefer the generic brains or <code>c:stockAI()</code> for crowds. Brains that fail
+20 times in a row are removed (the console says so) and the species' own AI takes over again.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

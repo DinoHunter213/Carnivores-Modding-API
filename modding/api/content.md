@@ -45,7 +45,7 @@ Maps of the registry. `price`: after the rules' `priceScale`.
 
 | Returns | |
 |---|---|
-| `table` \| `nil` | {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, icon, iconColor, info} |
+| `table` \| `nil` | {id, terrain, name, difficulty, mod, builtin, hidden, price, unlocked, times, residents, huntable, loadout, icon, iconColor, info}; loadout (since API 5): {weapons, equipment}, the map's fixed hunt (nil without one) |
 
 ### `content.currentMap()` &rarr; `string|nil`
 

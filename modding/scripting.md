@@ -261,6 +261,10 @@ end
 | 2 | 2.1.0 | `game.id()`, the `games` field of `mods.list()` entries |
 | 3 | 2.2.0 (PC and the Android edition) | every value of the game's objects: creature and species fields, weapons and slots, the hunter, equipment, weather, wind, the hunt, the profile, the raw layer ([Game data](data.md)); creature behaviour: brains, the game's creature functions, `ai.*`, the behaviour events ([Creature behaviour](behaviour.md)); zones, populations, herds and packs (`zone.*`, `population.*`, `group.*`, [World](world.md)); `menu.*`, `draw.sprite`, the `gui` event and the menu events ([Menus and pages](menus.md)); equipment and Ice Age hunt-menu entries in content packs, per-game content folders ([Content packs](content.md)); `touch.*` (on-screen buttons on a phone), `keys.bind`'s options table (`touch`, `priority`) |
 | 4 | 2.3.0 | the picture: `shader.world`, `shader.screen`, `shader.targets`, `shader.post`, `shader.setSource` ([Shaders](shaders.md)); weather: `weather.*` (rain, thunderstorms, snow, cover, presets that fade), the `lightning` event, `world.weather.snow` in Dinosaur Hunter ([Weather](weather.md)) |
+| 5 | 2.5.0 | `sound.ambience`: the map's own ambient sounds louder, quieter or off; a map's `loadout` in content packs (its hunt starts from the map page with fixed weapons and equipment, [Content packs](content.md#maps-contentmapsjson)), `loadout` in `content.maps()` entries; touch buttons drawn like the game's (`touch.button`'s `icon` and `replace`, `touch.icon`) |
+
+A mod that uses something newer but should still run on older games checks for it instead of asking for the newer
+API in its `mod.json`: `if sound.ambience then sound.ambience(0) end` does nothing on a game before API 5.
 
 ## Reloading
 

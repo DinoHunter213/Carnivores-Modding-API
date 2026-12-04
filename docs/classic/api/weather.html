@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weather - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html" class="current">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>weather</h1>
+<p class="lead">Rain, thunderstorms, snow, fog and the cloud cover, with presets that fade the map's weather in and out (since API 4).</p>
+<div class="intro"><p>The weather of the hunt: <strong>rain</strong> (streaks around the hunter slanted by the wind, splashes, a darker and wetter
+light, its sound), <strong>thunderstorms</strong> (lightning that lights up the sky and the land, a bolt, thunder after a delay that
+grows with the distance), <strong>snow</strong> (Ice Age's snowfall, now in Dinosaur Hunter too), <strong>fog</strong> and a <strong>cloud cover</strong>
+that hides the sky. <code>weather.set(preset, seconds)</code> fades all of it, and the map's own <code>world.weather</code> fields (fog,
+sky, sun and shadow colours, clouds) with it, so a hunt can turn stormy over a minute and clear up again.</p>
+<p>Presets are made from the map's own weather (a night map stays dark): <code>map</code> (the map's own, as loaded), <code>clear</code> (the
+same without rain or snow), <code>overcast</code>, <code>fog</code>, <code>rain</code>, <code>storm</code>, <code>snow</code>, <code>blizzard</code>. Everything is undone when your mod
+unloads, like <code>world.weather</code>; a new map starts with its own weather. The <a href="../guides/weather.html">weather guide</a> has
+the details and an example.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#weather.set"><code>weather.set</code></a></li>
+<li><a href="#weather.current"><code>weather.current</code></a></li>
+<li><a href="#weather.presets"><code>weather.presets</code></a></li>
+<li><a href="#weather.reset"><code>weather.reset</code></a></li>
+<li><a href="#weather.rain"><code>weather.rain</code></a></li>
+<li><a href="#weather.snow"><code>weather.snow</code></a></li>
+<li><a href="#weather.lightning"><code>weather.lightning</code></a></li>
+<li><a href="#weather.cover"><code>weather.cover</code></a></li>
+<li><a href="#weather.strike"><code>weather.strike</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="weather.set">
+<h3><a class="hash" href="#weather.set">#</a> <code><span class="fn">weather.set</span>(<span class="p">preset</span>, <span class="p opt">seconds?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Fades the weather to a preset (or to the values of a table) over <code>seconds</code>. A table without <code>preset</code> changes only the values it names; with one, it is the preset with those values changed (<code>current().preset</code> is "custom" then). In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>preset</code></td><td class="type">string|table</td><td>a preset's name, or a table: <code>preset</code> (optional: the start) and any of <code>fogStart</code>, <code>fogEnd</code> (units), <code>skyColor</code>, <code>sunColor</code>, <code>shadowColor</code>, <code>skyPlaneColor</code> (Color), <code>cloudsSpeed</code>, <code>cover</code> (0-1), <code>rain</code> (0-1), <code>snow</code> (0-1), <code>lightning</code> (strikes per minute, 0-60)</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade, 0-3600 (default 0: at once)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="a">weather</span>.set(<span class="s">&quot;overcast&quot;</span>)             <span class="c">-- at once</span>
+  <span class="a">timer</span>.after(<span class="n">30</span>, <span class="k">function</span>() <span class="a">weather</span>.set(<span class="s">&quot;storm&quot;</span>, <span class="n">60</span>) <span class="k">end</span>)  <span class="c">-- the storm rolls in over a minute</span>
+<span class="k">end</span>)
+
+<span class="c">-- your own look: the rain preset with a green sky and less rain</span>
+<span class="a">weather</span>.set({preset = <span class="s">&quot;rain&quot;</span>, rain = <span class="n">0.4</span>, skyColor = <span class="s">&quot;#405848&quot;</span>}, <span class="n">20</span>)</code></pre>
+</section>
+<section class="entry" id="weather.current">
+<h3><a class="hash" href="#weather.current">#</a> <code><span class="fn">weather.current</span>() <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The weather now: the last preset set (<code>map</code> before any), the seconds left of the fade, every value as it is at this moment and <code>target</code>, where the fade goes. The colours are the weather's own; <code>world.weather</code> reads what is drawn (with the rain's light and the lightning's flash on top).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{preset, fade, fogStart, fogEnd, skyColor, sunColor, shadowColor, skyPlaneColor, cloudsSpeed, cover, rain, snow, lightning, target = {...}}; nil outside a hunt</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> w = <span class="a">weather</span>.current()
+<span class="a">print</span>(w.preset, w.rain, w.fade)  <span class="c">-- storm 0.62 31.5</span></code></pre>
+</section>
+<section class="entry" id="weather.presets">
+<h3><a class="hash" href="#weather.presets">#</a> <code><span class="fn">weather.presets</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The presets: map, clear, overcast, fog, rain, storm, snow, blizzard.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the preset names</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.reset">
+<h3><a class="hash" href="#weather.reset">#</a> <code><span class="fn">weather.reset</span>(<span class="p opt">seconds?</span>)</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Back to the map's own weather (the <code>map</code> preset), at once or in a fade. In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade (default 0)</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.rain">
+<h3><a class="hash" href="#weather.rain">#</a> <code><span class="fn">weather.rain</span>(<span class="p opt">intensity?</span>, <span class="p opt">seconds?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The rain: <code>weather.rain()</code> reads it, <code>weather.rain(0.8, 20)</code> fades it. Rain on a bright sky brings its own darker light and clouds; the presets <code>rain</code> and <code>storm</code> come with their own sky.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>intensity</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-1; nil: none (the map's)</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the rain now</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.snow">
+<h3><a class="hash" href="#weather.snow">#</a> <code><span class="fn">weather.snow</span>(<span class="p opt">amount?</span>, <span class="p opt">seconds?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The snowfall, in both games (Ice Age: the map's own snow; Dinosaur Hunter: the same snowfall made for it).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>amount</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-1 (1: 2048 flakes, as Ice Age's snow_density); nil: the map's</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the snow now</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.lightning">
+<h3><a class="hash" href="#weather.lightning">#</a> <code><span class="fn">weather.lightning</span>(<span class="p opt">perMinute?</span>, <span class="p opt">seconds?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>Random lightning: strikes per minute (on average), each anywhere from about a hundred metres to three kilometres away. The <code>lightning</code> event comes before each.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>perMinute</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-60; nil: none</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>strikes per minute now</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.cover">
+<h3><a class="hash" href="#weather.cover">#</a> <code><span class="fn">weather.cover</span>(<span class="p opt">amount?</span>, <span class="p opt">seconds?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>The clouds that hide the sky, drawn in the sky colour (1: the sky is the fog's colour). Rain and snow bring some by themselves.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>amount</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-1; nil: none</td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>the fade</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the cover now</td></tr>
+</table>
+</section>
+<section class="entry" id="weather.strike">
+<h3><a class="hash" href="#weather.strike">#</a> <code><span class="fn">weather.strike</span>(<span class="p opt">x?</span>, <span class="p opt">z?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 4</span>
+<div class="desc"><p>A lightning strike now: the flash, the bolt from the clouds, and its thunder after <code>distance / 128 / 343</code> seconds (sound at 343 m/s). Works in any weather. In a hunt: the weather belongs to the loaded map (outside a hunt it raises an error).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code> <span class="optional">optional</span></td><td class="type">number</td><td>where (default: a random place around the hunter)</td></tr>
+<tr><td><code>z</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|nil</td><td>{x, z, distance, delay}: distance in units, delay = seconds until the thunder; nil when a lightning handler cancelled it</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="k">local</span> fx, fz = <span class="a">player</span>.forward()
+<span class="a">weather</span>.strike(x + fx * <span class="n">60000</span>, z + fz * <span class="n">60000</span>)   <span class="c">-- 470 m ahead: thunder 1.4 s later</span></code></pre>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>
