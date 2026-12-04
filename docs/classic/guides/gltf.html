@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models from Blender: glTF</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html" class="current">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="models-from-blender-gltf">Models from Blender: glTF</h1>
+<p>Since 2.4.0 the game loads <strong>glTF 2.0</strong> models (<code>.glb</code>, or <code>.gltf</code> with its <code>.bin</code> and images), the format Blender
+and most 3D tools export. A dinosaur, a weapon or a map object made in Blender goes into a mod as it is: no
+converter, no <code>.3dn</code> or <code>.ani</code> files. Skeletons (armatures), shape keys and object animation all work; the game bakes
+them into its own vertex animation when it loads the model.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The game asks for its files by name. When a file is not there and a glTF file of the right name is, the game makes it
+from the glTF, in memory:</p>
+<table>
+<thead>
+<tr>
+<th>The game asks for</th>
+<th>Made from <code>raptor.glb</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raptor.3dn</code></td>
+<td>the model: every mesh in the scene, at rest, as one model</td>
+</tr>
+<tr>
+<td><code>raptor_walk.ani</code></td>
+<td>the animation named <code>walk</code> (Blender: the action <strong>walk</strong>), sampled at 30 frames a second</td>
+</tr>
+<tr>
+<td><code>raptor.tga</code></td>
+<td>the base colour texture of the first textured material (or the material's colour)</td>
+</tr>
+</tbody>
+</table>
+<p>So a character file names a glTF model like any other: the model is <code>&lt;name&gt;.3dn</code> and each animation <code>&lt;name&gt;_&lt;animation&gt;</code>
+(the animation's name in lower case, other characters as <code>_</code>). Sounds are <code>.wav</code> files as before.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>carnivores_character
+
+[general]
+model = raptor.3dn
+
+[animations]
+count = 3
+animation_id 0
+    file = raptor_walk
+animation_id 1
+    file = raptor_run
+animation_id 2
+    file = raptor_die
+    sound_index = 0
+
+[sounds]
+count = 1
+sound_id 0
+    file = raptor_die
+</code></pre>
+<p>A content pack then uses it as any new species (<a href="content.html">Content packs</a>):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{&quot;id&quot;: &quot;blender_raptor&quot;, &quot;copy&quot;: &quot;velociraptor&quot;, &quot;name&quot;: &quot;Blender Raptor&quot;, &quot;file&quot;: &quot;raptor&quot;, &quot;price&quot;: 120}
+</code></pre>
+<p><strong>The animations' order is the AI's</strong>: each species' AI plays fixed animation slots (walk, run, idle, eat, die ...),
+so a <code>.cat</code> lists them in the order of the species it copies; <a href="files.html#animation-slots">The game's files</a> lists the
+slots of every species. Start from that species' <code>.cat</code> and rename its files.</p>
+<h2 id="in-blender">In Blender</h2>
+<p><strong>Size and direction.</strong> 1 Blender metre = 1 metre in the game (128 game units). Model the creature at its real size,
+standing on the ground (feet at height 0), <strong>facing Blender's front view</strong> (-Y; in glTF +Z). The species' own scale
+still applies on top (<code>scale</code> in a content pack). A <strong>weapon</strong> is seen from the eye: the origin is the eye, it points
+<strong>forward along Blender's +Y</strong> (glTF -Z, the way a glTF camera looks), +X to the right.</p>
+<p><strong>Animations.</strong> One action per animation slot, named as the <code>.cat</code> names them (<code>walk</code>, <code>run</code>, <code>die</code> ...). An action
+plays from its first key to its last; for a looping animation make the last frame equal to the first. Each action is
+sampled at 30 frames a second (the game blends between frames). Armature animation, shape keys and moving objects can
+be mixed.</p>
+<p><strong>Texture.</strong> One texture per model: the base colour image of the material (Principled BSDF, Base Color). Textures are
+resized to powers of two (64 ... 2048) if they are not. Pixels whose alpha is below 0.6 are cut out (leaves, fur).</p>
+<p><strong>Special faces</strong>, by the material's name:</p>
+<table>
+<thead>
+<tr>
+<th>Material name contains</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[kill]</code></td>
+<td>a shot into these faces kills at once (the game's T-Rex eyes)</td>
+</tr>
+<tr>
+<td><code>[nohit]</code></td>
+<td>shots and traces pass through (leaves, thin parts)</td>
+</tr>
+<tr>
+<td>(Backface Culling off / glTF doubleSided)</td>
+<td>drawn from both sides</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Export</strong> (File → Export → glTF 2.0):</p>
+<ul>
+<li>Format: <strong>glTF Binary (.glb)</strong> (one file; <code>.gltf</code> + <code>.bin</code> + images works too, all in the same mod).</li>
+<li>Include: the objects of the creature (Selected Objects, or a scene with only them).</li>
+<li>Mesh: Apply Modifiers; UVs on. Normals are not used (creatures are lit evenly).</li>
+<li>Animation: Animation mode <strong>Actions</strong> (each action becomes one animation), Shape Keys and Skinning on. Leave
+  "Always Sample Animations" on.</li>
+<li>Images: <strong>PNG</strong> or <strong>JPEG</strong> (games older than 2.5.0 read only PNG).</li>
+</ul>
+<p>A complete example is <a href="examples.html#swiftclaw">Swiftclaw</a>: a dinosaur made in Blender, with its <code>.blend</code> source.</p>
+<h2 id="limits">Limits</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Triangles per model</td>
+<td>21845 (more: the model is refused and the log says so; use Decimate)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>about +-32 m from the origin (the animation format's range)</td>
+</tr>
+<tr>
+<td>Texture</td>
+<td>one per model, PNG; at most 2048 x 2048</td>
+</tr>
+<tr>
+<td>Animation names</td>
+<td>the <code>.cat</code>'s file names are at most 31 characters: <code>&lt;model&gt;_&lt;animation&gt;</code></td>
+</tr>
+<tr>
+<td>Model name</td>
+<td>at most 27 characters</td>
+</tr>
+</tbody>
+</table>
+<p>Animations are stored per point and frame (vertices that differ only at UV seams are one point): a model of 2000
+points with 2-second animations takes about 0.7 MB of memory per animation. The game's own creatures have 300-2000
+points; the Swiftclaw example has 1960.</p>
+<p>When something is wrong, the game's log says so with the file's name (<code>glTF: error: raptor.glb: ...</code>); start the game
+from a terminal or look at its log. A model that converts prints a line like <code>glTF: raptor.glb: 374 points, 748 faces,
+12 animations (walk, run, ...), texture 256x256</code>.</p>
+<h2 id="tools">Tools</h2>
+<p><code>tools/gltf/carnivores_to_blender.py</code> (Blender) turns a creature of the game into a <code>.glb</code>: its model, texture and every
+animation as shape-key actions, a starting point for your own:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>blender -b --factory-startup -P tools/gltf/carnivores_to_blender.py -- &lt;the game&#x27;s data folder&gt; velo2 velo2.glb
+</code></pre>
+<p>In the game's older creatures (Velociraptor, T-Rex, Allosaurus, Stegosaurus ...) the rest model is half the size of
+their animations; the game always shows the animations. A creature exported with <code>carnivores_to_blender.py</code> keeps that:
+in Blender its rest pose is half as tall as its actions. A model of your own simply has one size.</p>
+<p><code>tools/gltf/inspect_glb.py</code> (Python 3) lists what a <code>.glb</code> holds: meshes, skins, shape keys, animations, images.</p>
+<p><strong>Sharing a <code>.blend</code>?</strong> Blender also saves its window state into the file, and with it the file browser's last folder:
+your home folder, with your user name. <code>tools/gltf/clean_blend.py</code> writes a <code>.blend</code> again without it (everything of
+the scene stays: objects, armatures, actions, materials, packed textures):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>blender -b --factory-startup -P tools/gltf/clean_blend.py -- my_dino.blend
+</code></pre>
+<p>The <code>.glb</code> the game loads holds no such paths.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

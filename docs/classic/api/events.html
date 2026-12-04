@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>events (on, emit) - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html" class="current">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>events (on, emit)</h1>
+<p class="lead">Listen for game events, add your own, talk to other mods.</p>
+<div class="intro"><p>Everything that happens in the game reaches mods as an <strong>event</strong>. A handler is a function that gets one argument,
+the <strong>event table</strong> <code>e</code>: its fields describe what happened (see the Events page for every event). Some fields are
+<strong>writable</strong> (e.g. <code>e.damage</code> of <code>hit</code>): change them and the game uses your value. Setting <code>e.cancelled = true</code> on a
+cancellable event stops what it announces (e.g. a key reaching the game). Handlers run in priority order, then in the
+order they were added; later handlers see what earlier ones changed.</p>
+<p>Custom events work the same way: <code>events.emit("mymod:boss_spawned", {creature = c})</code> reaches every mod's
+<code>on("mymod:boss_spawned", ...)</code>. Prefix custom names with your mod's id.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#events.on"><code>events.on</code></a></li>
+<li><a href="#events.once"><code>events.once</code></a></li>
+<li><a href="#events.off"><code>events.off</code></a></li>
+<li><a href="#events.emit"><code>events.emit</code></a></li>
+<li><a href="#events.has"><code>events.has</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="events.on">
+<h3><a class="hash" href="#events.on">#</a> <code><span class="fn">events.on</span>(<span class="p">event</span>, <span class="p">handler</span>, <span class="p opt">priority?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Calls <code>handler(e)</code> every time the event happens.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>event</code></td><td class="type">string</td><td>the event name</td></tr>
+<tr><td><code>handler</code></td><td class="type">function</td><td>fn(e)</td></tr>
+<tr><td><code>priority</code> <span class="optional">optional</span></td><td class="type">integer</td><td>higher runs earlier (default 0)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>listener id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> id = <span class="a">events</span>.<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>(e) elapsed = elapsed + e.dt <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="events.once">
+<h3><a class="hash" href="#events.once">#</a> <code><span class="fn">events.once</span>(<span class="p">event</span>, <span class="p">handler</span>, <span class="p opt">priority?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>Like <code>events.on</code>, but only for the next time the event happens.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>event</code></td><td class="type">string</td><td>the event name</td></tr>
+<tr><td><code>handler</code></td><td class="type">function</td><td>fn(e)</td></tr>
+<tr><td><code>priority</code> <span class="optional">optional</span></td><td class="type">integer</td><td>higher runs earlier</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>listener id</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">events</span>.once(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>() <span class="a">game</span>.message(<span class="s">&quot;Good luck!&quot;</span>) <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="events.off">
+<h3><a class="hash" href="#events.off">#</a> <code><span class="fn">events.off</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Stops a listener.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer</td><td>a listener id from on / once / keys.bind</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it was listening</td></tr>
+</table>
+</section>
+<section class="entry" id="events.emit">
+<h3><a class="hash" href="#events.emit">#</a> <code><span class="fn">events.emit</span>(<span class="p">event</span>, <span class="p opt">data?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Fires a custom event at every mod's listeners, synchronously. <code>e.name</code> is set to the event name.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>event</code></td><td class="type">string</td><td>a custom event name, e.g. "mymod:wave"</td></tr>
+<tr><td><code>data</code> <span class="optional">optional</span></td><td class="type">table</td><td>the event table handlers get (a new one when left out)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the event table after every handler ran (read what they set)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> e = <span class="a">events</span>.emit(<span class="s">&quot;arena:round_end&quot;</span>, {winner = <span class="s">&quot;red&quot;</span>})
+<span class="k">if</span> e.cancelled <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;someone vetoed the round end&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="events.has">
+<h3><a class="hash" href="#events.has">#</a> <code><span class="fn">events.has</span>(<span class="p">event</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether anybody listens: skip building expensive event data nobody wants.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>event</code></td><td class="type">string</td><td>the event name</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when some mod listens</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

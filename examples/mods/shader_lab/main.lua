@@ -216,7 +216,7 @@ end
 on("draw", function(e)
   if S.vhs then camcorder(e) end
   if open then
-    open = ui.window("Shader Lab", lab, {x = e.width - 400, y = 20, w = 380, h = 600, closable = true})
+    open = ui.window("Shader Lab", lab, {x = e.width - 450, y = 20, w = 430, h = 600, closable = true})
     if not open then ui.cursor(false) end
   end
 end)

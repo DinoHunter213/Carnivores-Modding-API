@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>menu - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html" class="current">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>menu</h1>
+<p class="lead">The game's own menus: buttons in its style, pages, the game's buttons hidden or moved, menu events.</p>
+<div class="intro"><p>The game's own menus, for mods: buttons that look and behave like the game's in its menus, the game's buttons
+hidden or moved, whole <strong>pages</strong> drawn with the game's backgrounds, fonts and buttons (no ImGui), and the menu actions
+as events. The <a href="../guides/menus.html">Menus and pages</a> guide walks through it; Ice Age and Dinosaur Hunter work the
+same, on PC and on Android (the game's touch handling drives the buttons).</p>
+<p><strong>Menus</strong> (the <code>where</code> of <code>menu.button</code>, <code>menu.hide</code> ...): <code>main</code> (the main menu), <code>more</code> (MORE), <code>hunt_area</code>,
+<code>hunt_species</code>, <code>hunt_weapon</code> (the three hunt menu pages), <code>game</code> (the hunt's menu: ESCAPE / RESTART / OPTIONS), or the
+id of one of your pages.</p>
+<p><strong>Units:</strong> game units, as the game lays out its menus: the screen is 320 units high (480 wide on screens narrower than
+3:2; <code>menu.screen()</code> gives the size), x from the left, y from the top. An item's <code>x, y</code> is its centre (texts: <code>x</code> by
+<code>align</code>, <code>y</code> the top). Left out, items are placed in their menu: the main menu's grid continues below the game's rows,
+MORE's column below its buttons, the hunt pages stack them in the right column, the hunt's menu gets cells around the
+game's, a page has one centred column from the top.</p>
+<p><strong>The game's buttons by name:</strong> <code>main</code>: hunt, survive (Dinosaur Hunter), trophy, more, mods, quit. <code>more</code>: options,
+switch, about, back. <code>hunt_area</code>: back, next, dawn, day, night, observer. <code>hunt_species</code>: back, next. <code>hunt_weapon</code>:
+back, hunt, camouflage, cover_scent, tranquilizer, radar. <code>game</code>: escape, restart, options (hidden only).</p>
+<p><strong>Items</strong> (what <code>menu.button</code>, <code>menu.text</code>, <code>menu.image</code>, <code>menu.list</code> and the page's functions return) have methods:
+<code>item:setText(text)</code>, <code>item:text()</code>, <code>item:setVisible(on)</code>, <code>item:setEnabled(on)</code>, <code>item:move(x, y)</code> (no
+arguments: back to its automatic place), <code>item:position()</code> (its centre this frame), <code>item:setSprite(name)</code>,
+<code>item:setColor(color [, textColor])</code>, <code>item:remove()</code>, <code>item:valid()</code>; lists also <code>item:setRows(rows)</code>,
+<code>item:select(i)</code>, <code>item:selected()</code> (index, text). <strong>Pages</strong> (<code>menu.page</code>) have <code>page:button / text / image / list</code>
+(as <code>menu.*</code> with the page as <code>where</code>), <code>page:open([{fade = false}])</code>, <code>page:close()</code>, <code>page:isOpen()</code>,
+<code>page:clear()</code> (removes its items) and <code>page:remove()</code>.</p>
+<p><strong>Options</strong> every item takes: <code>x</code>, <code>y</code>, <code>scale</code>, <code>textScale</code>, <code>color</code>, <code>textColor</code>, <code>font</code> (the game's: <code>lith18</code>
+(the buttons' stone letters, no digits in Ice Age), <code>ofs15</code>, <code>ofs13</code>, <code>ccra14</code>), <code>order</code>, <code>visible</code>, <code>enabled</code>,
+<code>sound</code> (a <code>.wav</code> played on a click, e.g. <code>"menugo.wav"</code>). Texts are UTF-8; the game's fonts show Latin-1, other
+characters as <code>?</code>, and <code>#</code> (the game's colour codes) as a space.</p>
+<p>While the mods load the game's GUI does not exist yet: items can be made then, but sizes, sprites and fonts are known
+from the <code>menu_ready</code> event on.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#menu.button"><code>menu.button</code></a></li>
+<li><a href="#menu.text"><code>menu.text</code></a></li>
+<li><a href="#menu.image"><code>menu.image</code></a></li>
+<li><a href="#menu.list"><code>menu.list</code></a></li>
+<li><a href="#menu.page"><code>menu.page</code></a></li>
+<li><a href="#menu.open"><code>menu.open</code></a></li>
+<li><a href="#menu.close"><code>menu.close</code></a></li>
+<li><a href="#menu.current"><code>menu.current</code></a></li>
+<li><a href="#menu.hide"><code>menu.hide</code></a></li>
+<li><a href="#menu.show"><code>menu.show</code></a></li>
+<li><a href="#menu.move"><code>menu.move</code></a></li>
+<li><a href="#menu.buttons"><code>menu.buttons</code></a></li>
+<li><a href="#menu.reset"><code>menu.reset</code></a></li>
+<li><a href="#menu.screen"><code>menu.screen</code></a></li>
+<li><a href="#menu.selection"><code>menu.selection</code></a></li>
+<li><a href="#menu.loadSprites"><code>menu.loadSprites</code></a></li>
+<li><a href="#menu.spriteSize"><code>menu.spriteSize</code></a></li>
+<li><a href="#menu.textSize"><code>menu.textSize</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="menu.button">
+<h3><a class="hash" href="#menu.button">#</a> <code><span class="fn">menu.button</span>(<span class="p">where</span>, <span class="p">label</span>, <span class="p opt">fn?</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A button of the game's own kind in that menu: its sprite, its font and its touch (the label lights up while pressed). In the hunt's menu (<code>game</code>) a cell like ESCAPE / RESTART / OPTIONS that slides in with them.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu (main, more, hunt_area, hunt_species, hunt_weapon, game) or a page id</td></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td>the text on it</td></tr>
+<tr><td><code>fn</code> <span class="optional">optional</span></td><td class="type">function</td><td>fn(item), called when it is pressed</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>x, y, scale, textScale, color, textColor, font, order, visible, enabled, sound, sprite (main: button_med_01..04, more and pages: button_med_02, hunt pages: button_small_02), pressedSprite</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the item</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">menu</span>.button(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;ARENA&quot;</span>, <span class="k">function</span>() arena:open() <span class="k">end</span>)
+<span class="a">menu</span>.button(<span class="s">&quot;game&quot;</span>, <span class="s">&quot;Help&quot;</span>, <span class="k">function</span>() helpPage:open() <span class="k">end</span>)
+<span class="a">menu</span>.button(<span class="s">&quot;hunt_weapon&quot;</span>, <span class="s">&quot;LOADOUT&quot;</span>, showLoadout, {x = <span class="n">420</span>, y = <span class="n">210</span>})</code></pre>
+</section>
+<section class="entry" id="menu.text">
+<h3><a class="hash" href="#menu.text">#</a> <code><span class="fn">menu.text</span>(<span class="p">where</span>, <span class="p">text</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A text in one of the game's fonts (default <code>ofs15</code>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu or a page id</td></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td>UTF-8; \n breaks lines</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>x, y, scale, textScale, color, textColor, font, order, visible, enabled, sound, width (wraps the text), align ("left", "center" (default), "right")</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the item</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>page:text(<span class="s">&quot;Pick a mission.&quot;</span>, {width = <span class="n">300</span>})</code></pre>
+</section>
+<section class="entry" id="menu.image">
+<h3><a class="hash" href="#menu.image">#</a> <code><span class="fn">menu.image</span>(<span class="p">where</span>, <span class="p">sprite</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A picture: one of the game's sprites (menu cells, icons, buttons, backgrounds) or your own.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu or a page id</td></tr>
+<tr><td><code>sprite</code></td><td class="type">string</td><td>a sprite of the game (ui/*.cfg), of your sprite file (menu.loadSprites), or a .tga file of your mod</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>x, y, scale, textScale, color, textColor, font, order, visible, enabled, sound</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the item</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>page:image(<span class="s">&quot;button_dino_active_9&quot;</span>, {scale = <span class="n">0.8</span>})</code></pre>
+</section>
+<section class="entry" id="menu.list">
+<h3><a class="hash" href="#menu.list">#</a> <code><span class="fn">menu.list</span>(<span class="p">where</span>, <span class="p">rows</span>, <span class="p opt">fn?</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A list of rows to pick from; the picked one in the game's gold. More rows than fit: small arrows page through them.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu or a page id</td></tr>
+<tr><td><code>rows</code></td><td class="type">table</td><td>the rows' texts</td></tr>
+<tr><td><code>fn</code> <span class="optional">optional</span></td><td class="type">function</td><td>fn(index, text, item) when a row is picked</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>x, y, scale, textScale, color, textColor, font, order, visible, enabled, sound, width (240), rows (shown at once, 6), rowHeight, selected (index)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the item</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> list = page:list({<span class="s">&quot;Easy&quot;</span>, <span class="s">&quot;Normal&quot;</span>, <span class="s">&quot;Hard&quot;</span>}, <span class="k">function</span>(i, text) difficulty = i <span class="k">end</span>, {rows = <span class="n">3</span>, selected = <span class="n">2</span>})</code></pre>
+</section>
+<section class="entry" id="menu.page">
+<h3><a class="hash" href="#menu.page">#</a> <code><span class="fn">menu.page</span>(<span class="p">id</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A whole screen in the game's style: its background, a red title, a BACK button at the game's place (Esc and the Android back button close it too), and the items you add. Opened over any menu or the hunt (which waits meanwhile); pages opened from a page stack. The same id again returns that page with its options changed.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td>your page's id (prefix it with your mod's)</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>title, background (a sprite, default the MORE screen's; false: the screen dimmed), back (false: no BACK button; a string: its label), top (the first automatic row, default 64), onOpen(page), onClose(page), onBack(page) (return false to stay open), draw(page) (draw.* in game units, every frame)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the page</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> shop = <span class="a">menu</span>.page(<span class="s">&quot;myshop:main&quot;</span>, {title = <span class="s">&quot;Trader&quot;</span>, onOpen = refresh})
+shop:text(<span class="s">&quot;Your credits: &quot;</span> .. <span class="a">player</span>.credits())
+shop:button(<span class="s">&quot;BUY AMMO&quot;</span>, buyAmmo)
+<span class="a">menu</span>.button(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;TRADER&quot;</span>, <span class="k">function</span>() shop:open() <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="menu.open">
+<h3><a class="hash" href="#menu.open">#</a> <code><span class="fn">menu.open</span>(<span class="p">page</span>, <span class="p opt">options?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Opens a page.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>page</code></td><td class="type">string|table</td><td>a page or its id</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>fade (default true: the game's black fade)</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.close">
+<h3><a class="hash" href="#menu.close">#</a> <code><span class="fn">menu.close</span>(<span class="p opt">page?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Closes a page (back to what was under it).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>page</code> <span class="optional">optional</span></td><td class="type">string|table</td><td>a page (default: the one on top)</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.current">
+<h3><a class="hash" href="#menu.current">#</a> <code><span class="fn">menu.current</span>() <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Where the player is.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string|nil</td><td>the open page's id, else the menu shown (main, more, hunt_area ..., game), nil elsewhere</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.hide">
+<h3><a class="hash" href="#menu.hide">#</a> <code><span class="fn">menu.hide</span>(<span class="p">where</span>, <span class="p">name</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Hides one of the game's buttons (it takes no presses either) until <code>menu.show</code> or the scripts reload.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu</td></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>one of the game's buttons there (see above)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">menu</span>.hide(<span class="s">&quot;main&quot;</span>, <span class="s">&quot;survive&quot;</span>)
+<span class="a">menu</span>.hide(<span class="s">&quot;hunt_weapon&quot;</span>, <span class="s">&quot;tranquilizer&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="menu.show">
+<h3><a class="hash" href="#menu.show">#</a> <code><span class="fn">menu.show</span>(<span class="p">where</span>, <span class="p">name</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Shows a button <code>menu.hide</code> hid.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="menu.move">
+<h3><a class="hash" href="#menu.move">#</a> <code><span class="fn">menu.move</span>(<span class="p">where</span>, <span class="p">name</span>, <span class="p opt">x?</span>, <span class="p opt">y?</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Moves one of the game's buttons (with its icon); without x, y it goes back. The hunt's menu cells can only be hidden.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>x</code> <span class="optional">optional</span></td><td class="type">number</td><td>its new centre</td></tr>
+<tr><td><code>y</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">menu</span>.move(<span class="s">&quot;more&quot;</span>, <span class="s">&quot;about&quot;</span>, <span class="n">400</span>, <span class="n">120</span>)</code></pre>
+</section>
+<section class="entry" id="menu.buttons">
+<h3><a class="hash" href="#menu.buttons">#</a> <code><span class="fn">menu.buttons</span>(<span class="p">where</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The game's buttons of a menu, where they are now.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>where</code></td><td class="type">string</td><td>a menu</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{{name, x, y, w, h, shown, text}, ...}: centre and size in game units</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.reset">
+<h3><a class="hash" href="#menu.reset">#</a> <code><span class="fn">menu.reset</span>()</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every hidden or moved game button back as the game has it.</p></div>
+</section>
+<section class="entry" id="menu.screen">
+<h3><a class="hash" href="#menu.screen">#</a> <code><span class="fn">menu.screen</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The screen in game units (0, 0 before <code>menu_ready</code>).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width in game units</td></tr>
+<tr><td class="type">number</td><td>height (320 on screens 3:2 and wider)</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.selection">
+<h3><a class="hash" href="#menu.selection">#</a> <code><span class="fn">menu.selection</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The hunt menu's choice as it stands: what the next hunt would be. <code>price</code>: licences (Dinosaur Hunter) or what the hunt costs against the credits (Ice Age); <code>ammoPrice</code>: paid when the hunt starts (Dinosaur Hunter: ammunition and equipment).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{map, time ("dawn" "day" "night"), observer, species = {ids}, weapons = {ids}, equipment = {ids}, price, ammoPrice}</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;menu_action&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.button == <span class="s">&quot;hunt&quot;</span> <span class="k">and</span> #<span class="a">menu</span>.selection().species &gt; <span class="n">5</span> <span class="k">then</span>
+    <span class="a">game</span>.message(<span class="s">&quot;Five species at most in this mod&quot;</span>)
+    e.cancelled = <span class="k">true</span>
+  <span class="k">end</span>
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="menu.loadSprites">
+<h3><a class="hash" href="#menu.loadSprites">#</a> <code><span class="fn">menu.loadSprites</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Loads your own sprites (a texture and the rectangles in it, as the game's ui/*.cfg); then they are known by name to <code>menu.image</code>, <code>draw.sprite</code>, <code>sprite =</code> options (<a href="../guides/formats.html#menu-and-hud-art-sprite-cfg">the format</a>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a sprite file (.cfg, the game's format) of your mod</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>how many sprites it added</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.spriteSize">
+<h3><a class="hash" href="#menu.spriteSize">#</a> <code><span class="fn">menu.spriteSize</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">number|nil, number|nil</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A sprite's size (nothing when there is no such sprite).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a sprite</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number|nil</td><td>width in game units</td></tr>
+<tr><td class="type">number|nil</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="menu.textSize">
+<h3><a class="hash" href="#menu.textSize">#</a> <code><span class="fn">menu.textSize</span>(<span class="p">text</span>, <span class="p opt">font?</span>, <span class="p opt">size?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The size a text takes in one of the game's fonts.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>font</code> <span class="optional">optional</span></td><td class="type">string</td><td>default ofs15</td></tr>
+<tr><td><code>size</code> <span class="optional">optional</span></td><td class="type">number</td><td>text height in game units</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

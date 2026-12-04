@@ -46,5 +46,28 @@ local x, y, z = c:pos()
 sound.playAt("roar.wav", x, y, z, 1, 20000)
 ```
 
+### `sound.ambience(volume?)` &rarr; `number`
+
+*Since API 5.*
+
+The map's own ambient sounds, louder or quieter: the background loop of the zone the hunter is in and the random sounds around him (birds, insects, frogs). Your mod's sounds, the creatures' and the hunter's are not touched. Without an argument it only returns the factor. A definition: undone when your mod unloads.
+
+| Parameter | Type | |
+|---|---|---|
+| `volume` *(optional)* | `number` | 0 silent .. 1 the game's; nil: the game's again |
+
+| Returns | |
+|---|---|
+| `number` | the factor now |
+
+```lua
+-- a silent night for a horror map, the game's own everywhere else
+on("hunt_start", function()
+  if content.currentMap() == "my_night" then sound.ambience(0) else sound.ambience(nil) end
+end)
+-- a mod that should also run on games before API 5 checks first:
+if sound.ambience then sound.ambience(0.2) end
+```
+
 ---
 [All of the API](../README.md#lua-api-reference)

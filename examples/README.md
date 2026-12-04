@@ -1,8 +1,8 @@
 # Example mods
 
-Twenty-one complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part
-of the modding API. Every one is tested in the game, and all but four run in both games: the Hunting Lodge is for Ice
-Age, the Swiftclaw, Extra Dinos and Extra Guns are for Dinosaur Hunter.
+Twenty-three complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part
+of the modding API. Every one is tested in the game, and all but five run in both games: the Hunting Lodge is for Ice
+Age, the Swiftclaw, Extra Dinos, Extra Guns and Nightfall are for Dinosaur Hunter.
 
 **To try one:** copy its folder from [`mods/`](mods) into the game's `mods` folder (on Android: **MODS** → **Installed**
 → **Import mod**, with the folder zipped), switch it on in **MODS**, and start a hunt. Then open its files and change
@@ -56,7 +56,27 @@ clears again, then fog (Ice Age: snow and a blizzard). **Keys:** F3 switches the
 ahead (STRIKE), F5 stops and restarts the changes (AUTO). **Shows:** `weather.set` with fades, `weather.strike`, the
 `lightning` event (API 4).
 
+### [Flashlight & Weather](mods/flashlight_weather)
+
+<img src="screenshots/flashlight_weather.jpg" alt="A rainy night in a Dinosaur Hunter forest, lit by the flashlight" width="640">
+
+Nightfall's flashlight in every hunt (F; a phone: the flashlight button), with its battery, and the hunt's weather
+from the mod menu's Weather tab: presets that fade in, Nightfall's black rainy night among them, then the rain, the
+clouds, the lightning, the snow, how far you see and how dark it is. **Shows:** `shader.post` uniforms every frame,
+`shader.world` grading, `weather.set`, `ui.panel` sliders, `mod.save`, a touch button with an icon (API 5).
+
 ## Game modes
+
+### [Nightfall](mods/nightfall)
+
+<img src="screenshots/nightfall.jpg" alt="Manya Jungle at night in the rain: a radio beacon by the water, lit by the flashlight, and someone lying beside it" width="640">
+
+A horror hunt on its own map: Manya Jungle at night, in a storm. Switch on four radio beacons before the pickup at
+dawn, read the survey team's notes, and stay away from what answers your calls. Dinosaur Hunter only. **Keys:** F the
+flashlight, C crouch and hide, E switch on a beacon or read a page (phone: the flashlight button in the binoculars'
+place, USE when there is something to use). **Shows:** a whole mode built on the API: a map and a species with a glTF
+model, a Lua brain that stalks the hunter, shader grades and a post shader, weather fades and lightning, the hunter's
+view, its own HUD and scenes (API 4, more on API 5).
 
 ### [Dino Arena](mods/arena)
 

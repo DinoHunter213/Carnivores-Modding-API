@@ -1,10 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sound - Lua API</title><link rel="stylesheet" href="../style.css"></head>
-<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
-<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
-<ul id="results"></ul>
-<nav id="nav">
+<title>sound - Lua API</title><meta name="color-scheme" content="dark light">
+<script>try { if (localStorage.getItem("docs-style") === "classic") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(r + "classic/" + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><input type="checkbox" id="navt" class="navt" aria-hidden="true" tabindex="-1">
+<header class="top"><div class="top-in">
+<label for="navt" class="menu-btn" aria-label="Contents"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></label>
+<a class="brand" href="../index.html"><span class="hexlogo"><span>C</span></span><span class="brand-t"><small>Carnivores</small>Modding API</span></a>
+<div class="hsearch"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="search" type="search" placeholder="Search the API" autocomplete="off" aria-label="Search the API"><kbd>/</kbd><ul id="results"></ul></div>
+<nav class="topnav"><a href="https://dinohunter213.github.io/Carnivores-Community-Mods/"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Community mods</span></a>
+<a href="https://github.com/DinoHunter213/Carnivores-Modding-API"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.3 5.8 2.6 5.8 2.6a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>GitHub</span></a>
+<a class="btn btn-primary" href="https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Download</span></a></nav>
+</div></header>
+<div class="layout"><aside id="side"><nav id="nav" aria-label="Documentation">
 <h4>Guides</h4><ul>
 <li><a href="../index.html">Overview</a></li>
 <li><a href="../guides/getting-started.html">Getting started</a></li>
@@ -34,7 +43,7 @@
 <li><a href="../api/ui.html">ui</a></li>
 <li><a href="../api/draw.html">draw</a></li>
 <li><a href="../api/hud.html">hud</a></li>
-<li><a href="../api/sound.html" class="current">sound</a></li>
+<li><a href="../api/sound.html" class="current" aria-current="page">sound</a></li>
 <li><a href="../api/keys.html">keys</a></li>
 <li><a href="../api/touch.html">touch</a></li>
 <li><a href="../api/timer.html">timer</a></li>
@@ -55,16 +64,18 @@
 <li><a href="../api/population.html">population</a></li>
 <li><a href="../api/shader.html">shader</a></li>
 <li><a href="../api/weather.html">weather</a></li>
-<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+<li><a href="../types.html">Types</a></li>
 </ul><h4>Downloads</h4><ul>
-<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
-</ul></nav></aside><main><article><h1>sound</h1>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua <small>VS Code</small></a></li>
+</ul></nav></aside><label for="navt" class="scrim" aria-hidden="true"></label>
+<main><article><h1>sound</h1>
 <p class="lead">Play sounds, from the game or your mod.</p>
 <div class="intro"><p>Sound files are found by name like every game file: the game's own (e.g. <code>"hwalk1.wav"</code>) or <code>.wav</code> files your mod
 ships (put <code>mysound.wav</code> anywhere in your mod's folder and play <code>"mysound.wav"</code>).</p></div>
 <div class="toc"><h4>On this page</h4><ul>
 <li><a href="#sound.play"><code>sound.play</code></a></li>
 <li><a href="#sound.playAt"><code>sound.playAt</code></a></li>
+<li><a href="#sound.ambience"><code>sound.ambience</code></a></li>
 </ul></div>
 <h2>Functions</h2>
 <section class="entry" id="sound.play">
@@ -95,8 +106,26 @@ ships (put <code>mysound.wav</code> anywhere in your mod's folder and play <code
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, y, z = c:pos()
 <span class="a">sound</span>.playAt(<span class="s">&quot;roar.wav&quot;</span>, x, y, z, <span class="n">1</span>, <span class="n">20000</span>)</code></pre>
+</section>
+<section class="entry" id="sound.ambience">
+<h3><a class="hash" href="#sound.ambience">#</a> <code><span class="fn">sound.ambience</span>(<span class="p opt">volume?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 5</span>
+<div class="desc"><p>The map's own ambient sounds, louder or quieter: the background loop of the zone the hunter is in and the random sounds around him (birds, insects, frogs). Your mod's sounds, the creatures' and the hunter's are not touched. Without an argument it only returns the factor. A definition: undone when your mod unloads.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>volume</code> <span class="optional">optional</span></td><td class="type">number</td><td>0 silent .. 1 the game's; nil: the game's again</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the factor now</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a silent night for a horror map, the game&#x27;s own everywhere else</span>
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">content</span>.currentMap() == <span class="s">&quot;my_night&quot;</span> <span class="k">then</span> <span class="a">sound</span>.ambience(<span class="n">0</span>) <span class="k">else</span> <span class="a">sound</span>.ambience(<span class="k">nil</span>) <span class="k">end</span>
+<span class="k">end</span>)
+<span class="c">-- a mod that should also run on games before API 5 checks first:</span>
+<span class="k">if</span> <span class="a">sound</span>.ambience <span class="k">then</span> <span class="a">sound</span>.ambience(<span class="n">0.2</span>) <span class="k">end</span></code></pre>
 </section></article>
-<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
-their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</footer></main>
+<footer><p>Carnivores: Dinosaur Hunter HD &amp; Ice Age: Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</p>
+<p class="switch">Prefer the old look? <a class="style-switch" data-to="classic" href="../classic/index.html">Switch to the classic style</a></p></footer></main></div>
 <script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
 </body></html>

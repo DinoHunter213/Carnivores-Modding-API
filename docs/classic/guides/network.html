@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplayer and networking</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html" class="current">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="multiplayer-and-networking">Multiplayer and networking</h1>
+<p>Script mods can connect games: co-op hunts, arenas with friends, PvP, shared events, chat. The game brings the
+connection (UDP, reliable and unreliable messages, LAN discovery) and an <strong>automatic sync</strong> that makes every player
+see the same creatures and each other. A mod decides what the game mode is.</p>
+<p>The <a href="../api/net.html"><code>net</code></a> table is the whole API; this page explains how to use it.</p>
+<h2 id="how-a-session-works">How a session works</h2>
+<ul>
+<li><strong>One session per game.</strong> A game either <strong>hosts</strong> (<code>net.host</code>) or <strong>joins</strong> one (<code>net.join</code>). The host is peer
+  <strong>0</strong>; joining players get ids <strong>1, 2, ...</strong> (up to 8 players by default).</li>
+<li><strong>Star.</strong> Players talk to the host; a message to another player or to everyone is passed on by the host, so every
+  player can send to every other. The receiver sees who sent it.</li>
+<li><strong>The host's world counts.</strong> The host's game runs every creature (AI, fights, deaths). With the automatic sync the
+  other games show the host's creatures; their shots on them hurt the host's creature; creatures hunt every player.</li>
+<li><strong>Each game starts its own hunt</strong> on the same map; the sync then replaces the joining players' creatures with the
+  host's. Start the hunt on the same map on every game (a mod can send the map with a message first).</li>
+<li>Connections go to an IP address and a UDP port (default <strong>27015</strong>): the same computer, the local network, or over
+  the internet with the port forwarded on the host's router. There is no matchmaking server.</li>
+</ul>
+<h2 id="permission">Permission</h2>
+<p>Network use needs the <strong>player's permission, per mod</strong>. Until the player allows it, every function that would send or
+connect returns <code>nil, "network use is not allowed ..."</code>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="k">not</span> <span class="a">net</span>.allowed() <span class="k">then</span>
+  <span class="a">net</span>.request(<span class="s">&quot;to play co-op hunts with your friends&quot;</span>)   <span class="c">-- the game asks the player once</span>
+<span class="k">end</span>
+
+<span class="a">on</span>(<span class="s">&quot;net_consent&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">mod</span> == <span class="a">mod</span>.id <span class="k">and</span> e.allowed <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;Multiplayer ready&quot;</span>) <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p>The answer is remembered; players change it in the mod menu (<strong>F1 → Network</strong>), where they also set their player name.</p>
+<h2 id="hosting-and-joining">Hosting and joining</h2>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- host on the default port, with the player&#x27;s name from the Network tab</span>
+<span class="k">local</span> ok, err = <span class="a">net</span>.host()
+<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;cannot host: &quot;</span> .. err) <span class="k">end</span>
+
+<span class="c">-- join (asynchronous: wait for net_joined of peer 0, or net_left of peer 0 with the reason)</span>
+<span class="a">net</span>.join(<span class="s">&quot;192.168.1.20&quot;</span>)          <span class="c">-- port 27015</span>
+<span class="a">net</span>.join(<span class="s">&quot;friend.example.net&quot;</span>, <span class="n">27016</span>, <span class="s">&quot;Alan&quot;</span>)
+
+<span class="a">on</span>(<span class="s">&quot;net_joined&quot;</span>, <span class="k">function</span>(e) <span class="a">game</span>.message(e.playerName .. <span class="s">&quot; joined&quot;</span>) <span class="k">end</span>)
+<span class="a">on</span>(<span class="s">&quot;net_left&quot;</span>, <span class="k">function</span>(e) <span class="a">game</span>.message(<span class="s">&quot;player &quot;</span> .. e.peer .. <span class="s">&quot; left: &quot;</span> .. e.reason) <span class="k">end</span>)
+</code></pre>
+<p><code>net.peers()</code> lists everyone (<code>{id, name, ping, host, self}</code>), <code>net.isHost()</code>, <code>net.self()</code> (your id),
+<code>net.leave()</code> ends it (the host's leaving ends the session for all). On a LAN, <code>net.discover()</code> asks for games and
+<code>net.lanGames()</code> lists the answers a moment later.</p>
+<h2 id="messages">Messages</h2>
+<p><code>net.send(to, topic, data, reliable)</code> sends data to one player (<code>to</code> = an id) or everyone (<code>to</code> = nil). The <strong>topic</strong>
+is a name you choose; prefix it with your mod's id. <code>data</code> is a string, a number, a boolean or a table (tables are sent
+as JSON). Messages are <strong>reliable</strong> by default: they arrive once, in order. <code>reliable = false</code> is for state you send
+again soon anyway (positions); those may be lost and must be small (about 1 KB).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- everyone receives &quot;chat:say&quot; messages</span>
+<span class="a">net</span>.<span class="a">on</span>(<span class="s">&quot;chat:say&quot;</span>, <span class="k">function</span>(e)
+  <span class="a">game</span>.message(e.data.name .. <span class="s">&quot;: &quot;</span> .. e.data.text, <span class="n">6</span>)
+<span class="k">end</span>)
+
+<span class="a">keys</span>.bind(<span class="s">&quot;Y&quot;</span>, <span class="k">function</span>()
+  <span class="a">net</span>.send(<span class="k">nil</span>, <span class="s">&quot;chat:say&quot;</span>, {name = <span class="a">net</span>.name(), text = <span class="s">&quot;Rex at the lake!&quot;</span>})
+<span class="k">end</span>)
+</code></pre>
+<p>A handler of <code>net.on(topic, fn)</code> (or of <code>on("net_message", fn)</code> for every topic) gets <code>e.from</code> (the sender's id),
+<code>e.topic</code>, <code>e.data</code> and <code>e.reliable</code>. Your own messages to everyone do not come back to you.</p>
+<h2 id="the-automatic-sync">The automatic sync</h2>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">net</span>.sync(<span class="k">true</span>)   <span class="c">-- on every game of the session</span>
+</code></pre>
+<p>With the sync on, the host sends its creatures (the ones near any player many times a second, the whole map every two
+seconds) and every game sends its hunter. Then:</p>
+<ul>
+<li>the other games show the <strong>host's creatures</strong>, in the same places, moving and animating the same;</li>
+<li>every player sees the others as a <strong>figure</strong> (the game's hunter model) where they stand, and hears their shots;</li>
+<li>a joining player's <strong>shots</strong> hurt the host's creatures;</li>
+<li>creatures notice, chase and <strong>attack every player</strong>, not only the host. A creature that reaches a joining player
+  kills that player in their own game (so their god mode, extra lives and <code>player_death</code> handlers still apply).</li>
+</ul>
+<p><code>net.syncSettings{rate = 20, nearRadius = 22000, sweepSeconds = 2, hits = true, hunters = true}</code> tunes it;
+<code>net.huntRemotes(false)</code> makes creatures ignore the other players.</p>
+<h2 id="creatures-across-games">Creatures across games</h2>
+<p>A creature has a different <code>id</code> and <code>index</code> in each game. To talk about a creature in a message, send its <strong>host
+index</strong>: <code>net.hostIndex(c)</code> on any game; <code>net.creature(hostIndex)</code> gives each game its own handle for it.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the host marks a boss for everyone</span>
+<span class="k">if</span> <span class="a">net</span>.isHost() <span class="k">then</span>
+  <span class="k">local</span> rex = <span class="a">world</span>.spawnNear(<span class="s">&quot;trex&quot;</span>, <span class="n">4000</span>)
+  <span class="a">net</span>.send(<span class="k">nil</span>, <span class="s">&quot;boss:marked&quot;</span>, <span class="a">net</span>.hostIndex(rex))
+<span class="k">end</span>
+<span class="a">net</span>.<span class="a">on</span>(<span class="s">&quot;boss:marked&quot;</span>, <span class="k">function</span>(e)
+  boss = <span class="a">net</span>.creature(e.data)
+<span class="k">end</span>)
+</code></pre>
+<p>Other players' figures: <code>net.standIn(peer)</code> is the creature handle of that player's figure in your game,
+<code>net.standInPeer(c)</code> the player a figure stands for, and <code>net.remoteHunter(peer)</code> their latest state (<code>x y z yaw pitch
+weapon health inHunt hidden</code>). On the host, <code>net.lastHitBy(c)</code> tells which player's shot last hurt a creature.</p>
+<h3 id="pvp">PvP</h3>
+<p>A shot that hits another player's figure fires the <code>hit</code> event with that figure as <code>e.creature</code>. The game does not hurt
+players by itself; a PvP mod sends the damage:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">on</span>(<span class="s">&quot;hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">local</span> peer = <span class="a">net</span>.standInPeer(e.creature)
+  <span class="k">if</span> peer <span class="k">then</span> <span class="a">net</span>.send(peer, <span class="s">&quot;pvp:hit&quot;</span>, e.damage) <span class="k">end</span>
+<span class="k">end</span>)
+<span class="a">net</span>.<span class="a">on</span>(<span class="s">&quot;pvp:hit&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">local</span> health = <span class="a">player</span>.health() - e.data * <span class="n">10</span>
+  <span class="k">if</span> health &gt; <span class="n">0</span> <span class="k">then</span> <span class="a">player</span>.setHealth(health) <span class="k">else</span> <span class="a">game</span>.message(<span class="s">&quot;Shot by player &quot;</span> .. e.from) <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="your-own-sync">Your own sync</h2>
+<p>With <code>net.sync(false)</code> a mod can move the state itself: <code>net.packCreatures{huntableOnly =, aliveOnly =, radius =}</code>
+returns chunks (strings) of the creatures' state to send; <code>net.applyCreatures(chunk)</code> makes a game follow them;
+<code>net.packHunter()</code> / <code>net.applyHunter(peer, data)</code> show a player's figure; <code>net.packHit(c, damage, kill)</code> /
+<code>net.applyHit(peer, data)</code> carry a hit to the host. Useful to send only some creatures, or less often.</p>
+<h2 id="events">Events</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net_joined</code></td>
+<td><code>peer</code>, <code>playerName</code> (a joining player sees the host first, then everyone already there)</td>
+</tr>
+<tr>
+<td><code>net_left</code></td>
+<td><code>peer</code>, <code>reason</code> (a joining player whose session ended gets it for everyone, the host last)</td>
+</tr>
+<tr>
+<td><code>net_message</code></td>
+<td><code>from</code>, <code>topic</code>, <code>data</code>, <code>reliable</code> (every topic)</td>
+</tr>
+<tr>
+<td><code>net:&lt;topic&gt;</code></td>
+<td>the same, for one topic (<code>net.on(topic, fn)</code>)</td>
+</tr>
+<tr>
+<td><code>net_consent</code></td>
+<td><code>mod</code>, <code>allowed</code> (the player answered a <code>net.request</code>, or changed it in the Network tab)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ports-and-firewalls">Ports and firewalls</h2>
+<p>The host needs its UDP port (27015 unless you pass another) reachable: on the same network nothing is needed besides
+the system firewall allowing the game; over the internet, forward the UDP port on the host's router to the host's
+computer. Joining players need nothing.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>IPv4 only; no NAT traversal (the host needs a reachable or forwarded port); no encryption, and a player can choose
+  any name: do not send secrets.</li>
+<li>Network events are handled once per frame, so a round trip takes at least one frame (about 17 ms at 60 fps). A game
+  that stops responding for 15 seconds is dropped; loading a hunt takes 1-3 seconds.</li>
+<li>Each game starts its own hunt; the map is checked, the time of day and weather are not.</li>
+<li>Creatures shown from the host cannot be driven or fight in the joining games (do that on the host). A joining
+  player's kill gives no trophy and the drop ship does not fetch it.</li>
+<li>The other players' figures stand upright and slide (no walking animation, no weapon in hand, no name tag: a mod can
+  draw names with <code>c:screen()</code> and <code>draw.text</code>).</li>
+<li>A creature reacts to the nearest player only.</li>
+</ul>
+<h2 id="the-protocol-for-the-curious">The protocol (for the curious)</h2>
+<p>Datagrams of at most 1200 bytes starting with <code>CH</code> and a type (hello, welcome, reject, data, ping, pong, disconnect,
+discover, host info). Data datagrams carry acknowledgements and messages: unreliable, reliable (sequence numbers,
+resent until acknowledged) or fragments of large reliable messages (up to 8 MB). Players ping every half second; 15
+seconds of silence ends a connection. A mod message is <code>[kind][topic length][topic][payload]</code>, kind 0 = a string,
+1 = JSON.</p></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

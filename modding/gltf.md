@@ -81,7 +81,7 @@ resized to powers of two (64 ... 2048) if they are not. Pixels whose alpha is be
 - Mesh: Apply Modifiers; UVs on. Normals are not used (creatures are lit evenly).
 - Animation: Animation mode **Actions** (each action becomes one animation), Shape Keys and Skinning on. Leave
   "Always Sample Animations" on.
-- Images: **PNG** (JPEG is not read).
+- Images: **PNG** or **JPEG** (games older than 2.5.0 read only PNG).
 
 A complete example is [Swiftclaw](examples.md#swiftclaw): a dinosaur made in Blender, with its `.blend` source.
 

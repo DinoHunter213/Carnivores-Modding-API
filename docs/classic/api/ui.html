@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html" class="current">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>ui</h1>
+<p class="lead">Windows, buttons, sliders, tabs, tables: Dear ImGui for mods, and the mod menu.</p>
+<div class="intro"><p>Mods build menus with <strong>Dear ImGui</strong> widgets. Widgets go inside <code>ui.window(title, fn)</code> (a window drawn in the <code>draw</code>
+event) or inside <code>ui.panel(title, fn)</code> (a tab of the mod menu, F1). ImGui is <em>immediate mode</em>: your function runs every
+frame and draws the widgets anew; a widget's return value tells you what the player did this frame. Keep your state in
+your own variables:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> god = <span class="k">false</span>
+<span class="a">ui</span>.panel(<span class="s">&quot;Cheats&quot;</span>, <span class="k">function</span>()
+  god = <span class="a">ui</span>.checkbox(<span class="s">&quot;God mode&quot;</span>, god)
+  <span class="a">world</span>.god(god)
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Kill everything&quot;</span>) <span class="k">then</span> <span class="a">world</span>.killAll() <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<p>During a hunt the mouse turns the view; a window the player should click needs <code>ui.cursor(true)</code> (shows the cursor,
+pauses mouse look) and <code>ui.cursor(false)</code> afterwards. Window titles are kept apart per mod automatically. Widgets with
+the same label in one window need <code>ui.id</code> or a <code>"label##unique"</code> suffix (ImGui shows the part before <code>##</code>).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#ui.window"><code>ui.window</code></a></li>
+<li><a href="#ui.panel"><code>ui.panel</code></a></li>
+<li><a href="#ui.removePanel"><code>ui.removePanel</code></a></li>
+<li><a href="#ui.cursor"><code>ui.cursor</code></a></li>
+<li><a href="#ui.toast"><code>ui.toast</code></a></li>
+<li><a href="#ui.menuOpen"><code>ui.menuOpen</code></a></li>
+<li><a href="#ui.screen"><code>ui.screen</code></a></li>
+<li><a href="#ui.text"><code>ui.text</code></a></li>
+<li><a href="#ui.textColored"><code>ui.textColored</code></a></li>
+<li><a href="#ui.textWrapped"><code>ui.textWrapped</code></a></li>
+<li><a href="#ui.textDisabled"><code>ui.textDisabled</code></a></li>
+<li><a href="#ui.bullet"><code>ui.bullet</code></a></li>
+<li><a href="#ui.heading"><code>ui.heading</code></a></li>
+<li><a href="#ui.button"><code>ui.button</code></a></li>
+<li><a href="#ui.smallButton"><code>ui.smallButton</code></a></li>
+<li><a href="#ui.checkbox"><code>ui.checkbox</code></a></li>
+<li><a href="#ui.radio"><code>ui.radio</code></a></li>
+<li><a href="#ui.slider"><code>ui.slider</code></a></li>
+<li><a href="#ui.sliderInt"><code>ui.sliderInt</code></a></li>
+<li><a href="#ui.drag"><code>ui.drag</code></a></li>
+<li><a href="#ui.input"><code>ui.input</code></a></li>
+<li><a href="#ui.inputMultiline"><code>ui.inputMultiline</code></a></li>
+<li><a href="#ui.inputNumber"><code>ui.inputNumber</code></a></li>
+<li><a href="#ui.inputInt"><code>ui.inputInt</code></a></li>
+<li><a href="#ui.combo"><code>ui.combo</code></a></li>
+<li><a href="#ui.selectable"><code>ui.selectable</code></a></li>
+<li><a href="#ui.color"><code>ui.color</code></a></li>
+<li><a href="#ui.progress"><code>ui.progress</code></a></li>
+<li><a href="#ui.separator"><code>ui.separator</code></a></li>
+<li><a href="#ui.sameLine"><code>ui.sameLine</code></a></li>
+<li><a href="#ui.spacing"><code>ui.spacing</code></a></li>
+<li><a href="#ui.newLine"><code>ui.newLine</code></a></li>
+<li><a href="#ui.indent"><code>ui.indent</code></a></li>
+<li><a href="#ui.unindent"><code>ui.unindent</code></a></li>
+<li><a href="#ui.dummy"><code>ui.dummy</code></a></li>
+<li><a href="#ui.collapsing"><code>ui.collapsing</code></a></li>
+<li><a href="#ui.tree"><code>ui.tree</code></a></li>
+<li><a href="#ui.tabs"><code>ui.tabs</code></a></li>
+<li><a href="#ui.tab"><code>ui.tab</code></a></li>
+<li><a href="#ui.table"><code>ui.table</code></a></li>
+<li><a href="#ui.nextRow"><code>ui.nextRow</code></a></li>
+<li><a href="#ui.nextColumn"><code>ui.nextColumn</code></a></li>
+<li><a href="#ui.child"><code>ui.child</code></a></li>
+<li><a href="#ui.group"><code>ui.group</code></a></li>
+<li><a href="#ui.id"><code>ui.id</code></a></li>
+<li><a href="#ui.popup"><code>ui.popup</code></a></li>
+<li><a href="#ui.openPopup"><code>ui.openPopup</code></a></li>
+<li><a href="#ui.closePopup"><code>ui.closePopup</code></a></li>
+<li><a href="#ui.tooltip"><code>ui.tooltip</code></a></li>
+<li><a href="#ui.hovered"><code>ui.hovered</code></a></li>
+<li><a href="#ui.clicked"><code>ui.clicked</code></a></li>
+<li><a href="#ui.width"><code>ui.width</code></a></li>
+<li><a href="#ui.scale"><code>ui.scale</code></a></li>
+<li><a href="#ui.available"><code>ui.available</code></a></li>
+<li><a href="#ui.image"><code>ui.image</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="ui.window">
+<h3><a class="hash" href="#ui.window">#</a> <code><span class="fn">ui.window</span>(<span class="p">title</span>, <span class="p">fn</span>, <span class="p opt">options?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A window. Call it from a <code>draw</code> handler every frame it should show. On the PC, from 2.5.0, w and h grow with the game's lettering of the mod screens (about 1.5 times: what fitted in 2.4 still fits), and a window that would reach past the screen's edge is moved in.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>title</code></td><td class="type">string</td><td>window title (also its identity)</td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>draws the widgets</td></tr>
+<tr><td><code>options</code> <span class="optional">optional</span></td><td class="type">table</td><td>x, y, w, h (first placement; with fixed = true every frame), alpha, closable, noTitle, noResize, noMove, noScroll, autoResize, noBackground, noInput, noCollapse, noFocus</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when the player closed it (closable windows)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> shopOpen = <span class="k">true</span>
+<span class="a">on</span>(<span class="s">&quot;draw&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="k">not</span> shopOpen <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  shopOpen = <span class="a">ui</span>.window(<span class="s">&quot;Shop&quot;</span>, <span class="k">function</span>()
+    <span class="a">ui</span>.text(<span class="s">&quot;Credits: 500&quot;</span>)
+    <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Buy ammo&quot;</span>) <span class="k">then</span> buyAmmo() <span class="k">end</span>
+  <span class="k">end</span>, {x = <span class="n">40</span>, y = <span class="n">120</span>, w = <span class="n">260</span>, h = <span class="n">160</span>, closable = <span class="k">true</span>})
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ui.panel">
+<h3><a class="hash" href="#ui.panel">#</a> <code><span class="fn">ui.panel</span>(<span class="p">title</span>, <span class="p">fn</span>)</code></h3>
+<div class="desc"><p>Adds a tab to the mod menu (F1). Call once (e.g. at load); the function runs every frame the tab is shown. Calling again with the same title replaces it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>title</code></td><td class="type">string</td><td>tab title</td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>draws the tab's widgets</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.removePanel">
+<h3><a class="hash" href="#ui.removePanel">#</a> <code><span class="fn">ui.removePanel</span>(<span class="p">title</span>)</code></h3>
+<div class="desc"><p>Removes one of your mod menu tabs.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>title</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.cursor">
+<h3><a class="hash" href="#ui.cursor">#</a> <code><span class="fn">ui.cursor</span>(<span class="p">on</span>)</code></h3>
+<div class="desc"><p>Shows the mouse cursor during a hunt (mouse look pauses) so your windows can be clicked.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code></td><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.toast">
+<h3><a class="hash" href="#ui.toast">#</a> <code><span class="fn">ui.toast</span>(<span class="p">text</span>, <span class="p opt">seconds?</span>, <span class="p opt">color?</span>)</code></h3>
+<div class="desc"><p>A short message at the bottom right.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 4</td></tr>
+<tr><td><code>color</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.menuOpen">
+<h3><a class="hash" href="#ui.menuOpen">#</a> <code><span class="fn">ui.menuOpen</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the mod menu (F1) is open.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.screen">
+<h3><a class="hash" href="#ui.screen">#</a> <code><span class="fn">ui.screen</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>The window size in UI units.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.text">
+<h3><a class="hash" href="#ui.text">#</a> <code><span class="fn">ui.text</span>(<span class="p">...</span>)</code></h3>
+<div class="desc"><p>A line of text.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>...</code></td><td class="type">any</td><td>values joined by spaces</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">ui</span>.text(<span class="s">&quot;Health:&quot;</span>, math.floor(c.health))</code></pre>
+</section>
+<section class="entry" id="ui.textColored">
+<h3><a class="hash" href="#ui.textColored">#</a> <code><span class="fn">ui.textColored</span>(<span class="p">color</span>, <span class="p">text</span>)</code></h3>
+<div class="desc"><p>Coloured text.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>color</code></td><td class="type"><a href="../types.html#Color">Color</a></td><td></td></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.textWrapped">
+<h3><a class="hash" href="#ui.textWrapped">#</a> <code><span class="fn">ui.textWrapped</span>(<span class="p">text</span>)</code></h3>
+<div class="desc"><p>Text wrapped at the window edge.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.textDisabled">
+<h3><a class="hash" href="#ui.textDisabled">#</a> <code><span class="fn">ui.textDisabled</span>(<span class="p">text</span>)</code></h3>
+<div class="desc"><p>Greyed-out text (hints).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.bullet">
+<h3><a class="hash" href="#ui.bullet">#</a> <code><span class="fn">ui.bullet</span>(<span class="p">text</span>)</code></h3>
+<div class="desc"><p>A bullet point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.heading">
+<h3><a class="hash" href="#ui.heading">#</a> <code><span class="fn">ui.heading</span>(<span class="p">text</span>)</code></h3>
+<div class="desc"><p>A separator line with a title.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.button">
+<h3><a class="hash" href="#ui.button">#</a> <code><span class="fn">ui.button</span>(<span class="p">label</span>, <span class="p opt">w?</span>, <span class="p opt">h?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A button.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td>width</td></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td>height</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true the frame it was clicked</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.smallButton">
+<h3><a class="hash" href="#ui.smallButton">#</a> <code><span class="fn">ui.smallButton</span>(<span class="p">label</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A small button that fits into a line of text.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>clicked</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.checkbox">
+<h3><a class="hash" href="#ui.checkbox">#</a> <code><span class="fn">ui.checkbox</span>(<span class="p">label</span>, <span class="p">value</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, boolean</span></code></h3>
+<div class="desc"><p>A checkbox.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">boolean</td><td>current value</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>the value (changed when clicked)</td></tr>
+<tr><td class="type">boolean</td><td>true when it changed</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>enabled = <span class="a">ui</span>.checkbox(<span class="s">&quot;Enabled&quot;</span>, enabled)</code></pre>
+</section>
+<section class="entry" id="ui.radio">
+<h3><a class="hash" href="#ui.radio">#</a> <code><span class="fn">ui.radio</span>(<span class="p">label</span>, <span class="p">active</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A radio button.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>active</code></td><td class="type">boolean</td><td>whether this option is the chosen one</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>clicked</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">ui</span>.radio(<span class="s">&quot;Easy&quot;</span>, level == <span class="n">1</span>) <span class="k">then</span> level = <span class="n">1</span> <span class="k">end</span>
+<span class="a">ui</span>.sameLine()
+<span class="k">if</span> <span class="a">ui</span>.radio(<span class="s">&quot;Hard&quot;</span>, level == <span class="n">2</span>) <span class="k">then</span> level = <span class="n">2</span> <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="ui.slider">
+<h3><a class="hash" href="#ui.slider">#</a> <code><span class="fn">ui.slider</span>(<span class="p">label</span>, <span class="p">value</span>, <span class="p">min</span>, <span class="p">max</span>, <span class="p opt">format?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, boolean</span></code></h3>
+<div class="desc"><p>A slider for numbers.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>min</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>max</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>format</code> <span class="optional">optional</span></td><td class="type">string</td><td>printf format, default "%.2f"</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the value</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>speed = <span class="a">ui</span>.slider(<span class="s">&quot;Speed&quot;</span>, speed, <span class="n">0.5</span>, <span class="n">3</span>)</code></pre>
+</section>
+<section class="entry" id="ui.sliderInt">
+<h3><a class="hash" href="#ui.sliderInt">#</a> <code><span class="fn">ui.sliderInt</span>(<span class="p">label</span>, <span class="p">value</span>, <span class="p">min</span>, <span class="p">max</span>) <span class="arrow">&rarr;</span> <span class="ret">integer, boolean</span></code></h3>
+<div class="desc"><p>A slider for whole numbers.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>min</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>max</code></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>value</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.drag">
+<h3><a class="hash" href="#ui.drag">#</a> <code><span class="fn">ui.drag</span>(<span class="p">label</span>, <span class="p">value</span>, <span class="p opt">speed?</span>, <span class="p opt">min?</span>, <span class="p opt">max?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, boolean</span></code></h3>
+<div class="desc"><p>A number changed by dragging.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>speed</code> <span class="optional">optional</span></td><td class="type">number</td><td>per pixel dragged (default 1)</td></tr>
+<tr><td><code>min</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>max</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>value</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.input">
+<h3><a class="hash" href="#ui.input">#</a> <code><span class="fn">ui.input</span>(<span class="p">label</span>, <span class="p opt">text?</span>, <span class="p opt">hint?</span>) <span class="arrow">&rarr;</span> <span class="ret">string, boolean</span></code></h3>
+<div class="desc"><p>A text field (up to 4095 bytes).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>text</code> <span class="optional">optional</span></td><td class="type">string</td><td>current text</td></tr>
+<tr><td><code>hint</code> <span class="optional">optional</span></td><td class="type">string</td><td>grey text while empty</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>the text</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.inputMultiline">
+<h3><a class="hash" href="#ui.inputMultiline">#</a> <code><span class="fn">ui.inputMultiline</span>(<span class="p">label</span>, <span class="p opt">text?</span>, <span class="p opt">w?</span>, <span class="p opt">h?</span>) <span class="arrow">&rarr;</span> <span class="ret">string, boolean</span></code></h3>
+<div class="desc"><p>A multi-line text field (16 KB).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>text</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string</td><td>text</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.inputNumber">
+<h3><a class="hash" href="#ui.inputNumber">#</a> <code><span class="fn">ui.inputNumber</span>(<span class="p">label</span>, <span class="p">value</span>, <span class="p opt">step?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, boolean</span></code></h3>
+<div class="desc"><p>A number field.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>step</code> <span class="optional">optional</span></td><td class="type">number</td><td>+/- buttons step (default 1)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>value</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.inputInt">
+<h3><a class="hash" href="#ui.inputInt">#</a> <code><span class="fn">ui.inputInt</span>(<span class="p">label</span>, <span class="p">value</span>, <span class="p opt">step?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer, boolean</span></code></h3>
+<div class="desc"><p>A whole-number field.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>value</code></td><td class="type">integer</td><td></td></tr>
+<tr><td><code>step</code> <span class="optional">optional</span></td><td class="type">integer</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>value</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.combo">
+<h3><a class="hash" href="#ui.combo">#</a> <code><span class="fn">ui.combo</span>(<span class="p">label</span>, <span class="p">index</span>, <span class="p">items</span>) <span class="arrow">&rarr;</span> <span class="ret">integer, boolean</span></code></h3>
+<div class="desc"><p>A drop-down list.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>index</code></td><td class="type">integer</td><td>the chosen item, 1-based</td></tr>
+<tr><td><code>items</code></td><td class="type">table</td><td>a list of strings</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td>the chosen index</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>mode = <span class="a">ui</span>.combo(<span class="s">&quot;Mode&quot;</span>, mode, {<span class="s">&quot;Classic&quot;</span>, <span class="s">&quot;Survival&quot;</span>, <span class="s">&quot;Arena&quot;</span>})</code></pre>
+</section>
+<section class="entry" id="ui.selectable">
+<h3><a class="hash" href="#ui.selectable">#</a> <code><span class="fn">ui.selectable</span>(<span class="p">label</span>, <span class="p opt">selected?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A clickable line (lists).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>selected</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>shown highlighted</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>clicked</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.color">
+<h3><a class="hash" href="#ui.color">#</a> <code><span class="fn">ui.color</span>(<span class="p">label</span>, <span class="p">color</span>) <span class="arrow">&rarr;</span> <span class="ret">table, boolean</span></code></h3>
+<div class="desc"><p>A colour picker.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>color</code></td><td class="type"><a href="../types.html#Color">Color</a></td><td>current colour</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{r, g, b, a} 0-1</td></tr>
+<tr><td class="type">boolean</td><td>changed</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.progress">
+<h3><a class="hash" href="#ui.progress">#</a> <code><span class="fn">ui.progress</span>(<span class="p">fraction</span>, <span class="p opt">label?</span>, <span class="p opt">w?</span>)</code></h3>
+<div class="desc"><p>A progress bar.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>fraction</code></td><td class="type">number</td><td>0-1</td></tr>
+<tr><td><code>label</code> <span class="optional">optional</span></td><td class="type">string</td><td>text on the bar</td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td>width</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.separator">
+<h3><a class="hash" href="#ui.separator">#</a> <code><span class="fn">ui.separator</span>()</code></h3>
+<div class="desc"><p>A horizontal line.</p></div>
+</section>
+<section class="entry" id="ui.sameLine">
+<h3><a class="hash" href="#ui.sameLine">#</a> <code><span class="fn">ui.sameLine</span>(<span class="p opt">offset?</span>, <span class="p opt">spacing?</span>)</code></h3>
+<div class="desc"><p>The next widget goes on the same line.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>offset</code> <span class="optional">optional</span></td><td class="type">number</td><td>x position</td></tr>
+<tr><td><code>spacing</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.spacing">
+<h3><a class="hash" href="#ui.spacing">#</a> <code><span class="fn">ui.spacing</span>()</code></h3>
+<div class="desc"><p>A little vertical space.</p></div>
+</section>
+<section class="entry" id="ui.newLine">
+<h3><a class="hash" href="#ui.newLine">#</a> <code><span class="fn">ui.newLine</span>()</code></h3>
+<div class="desc"><p>An empty line.</p></div>
+</section>
+<section class="entry" id="ui.indent">
+<h3><a class="hash" href="#ui.indent">#</a> <code><span class="fn">ui.indent</span>(<span class="p opt">w?</span>)</code></h3>
+<div class="desc"><p>Indents the following widgets.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.unindent">
+<h3><a class="hash" href="#ui.unindent">#</a> <code><span class="fn">ui.unindent</span>(<span class="p opt">w?</span>)</code></h3>
+<div class="desc"><p>Undoes ui.indent.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.dummy">
+<h3><a class="hash" href="#ui.dummy">#</a> <code><span class="fn">ui.dummy</span>(<span class="p">w</span>, <span class="p">h</span>)</code></h3>
+<div class="desc"><p>Empty space of a size.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>w</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>h</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.collapsing">
+<h3><a class="hash" href="#ui.collapsing">#</a> <code><span class="fn">ui.collapsing</span>(<span class="p">label</span>, <span class="p opt">open?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A collapsible section header.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>open</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>open at first</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true while open</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">ui</span>.collapsing(<span class="s">&quot;Advanced&quot;</span>) <span class="k">then</span>
+  debug = <span class="a">ui</span>.checkbox(<span class="s">&quot;Debug&quot;</span>, debug)
+<span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="ui.tree">
+<h3><a class="hash" href="#ui.tree">#</a> <code><span class="fn">ui.tree</span>(<span class="p">label</span>, <span class="p">fn</span>, <span class="p opt">open?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A tree node.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>draws the children</td></tr>
+<tr><td><code>open</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>open at first</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>open</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.tabs">
+<h3><a class="hash" href="#ui.tabs">#</a> <code><span class="fn">ui.tabs</span>(<span class="p">id</span>, <span class="p">fn</span>)</code></h3>
+<div class="desc"><p>A tab bar.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>calls ui.tab for each tab</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">ui</span>.tabs(<span class="s">&quot;main&quot;</span>, <span class="k">function</span>()
+  <span class="a">ui</span>.tab(<span class="s">&quot;Stats&quot;</span>, <span class="k">function</span>() <span class="a">ui</span>.text(<span class="s">&quot;Kills:&quot;</span>, kills) <span class="k">end</span>)
+  <span class="a">ui</span>.tab(<span class="s">&quot;Options&quot;</span>, <span class="k">function</span>() loud = <span class="a">ui</span>.checkbox(<span class="s">&quot;Loud&quot;</span>, loud) <span class="k">end</span>)
+<span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="ui.tab">
+<h3><a class="hash" href="#ui.tab">#</a> <code><span class="fn">ui.tab</span>(<span class="p">label</span>, <span class="p">fn</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>One tab, inside ui.tabs.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>label</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>draws the tab</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true while this tab is shown</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.table">
+<h3><a class="hash" href="#ui.table">#</a> <code><span class="fn">ui.table</span>(<span class="p">id</span>, <span class="p">columns</span>, <span class="p">fn</span>, <span class="p opt">headers?</span>)</code></h3>
+<div class="desc"><p>A table.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>columns</code></td><td class="type">integer</td><td>1-64</td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td>fills it with ui.nextRow / ui.nextColumn</td></tr>
+<tr><td><code>headers</code> <span class="optional">optional</span></td><td class="type">table</td><td>column titles</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">ui</span>.table(<span class="s">&quot;dinos&quot;</span>, <span class="n">2</span>, <span class="k">function</span>()
+  <span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">world</span>.creatures()) <span class="k">do</span>
+    <span class="a">ui</span>.nextRow(); <span class="a">ui</span>.text(c.name)
+    <span class="a">ui</span>.nextColumn(); <span class="a">ui</span>.text(math.floor(c.distance))
+  <span class="k">end</span>
+<span class="k">end</span>, {<span class="s">&quot;Species&quot;</span>, <span class="s">&quot;Distance&quot;</span>})</code></pre>
+</section>
+<section class="entry" id="ui.nextRow">
+<h3><a class="hash" href="#ui.nextRow">#</a> <code><span class="fn">ui.nextRow</span>()</code></h3>
+<div class="desc"><p>Starts a table row (and its first cell).</p></div>
+</section>
+<section class="entry" id="ui.nextColumn">
+<h3><a class="hash" href="#ui.nextColumn">#</a> <code><span class="fn">ui.nextColumn</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Moves to the next cell of the row.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether the cell is visible</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.child">
+<h3><a class="hash" href="#ui.child">#</a> <code><span class="fn">ui.child</span>(<span class="p">id</span>, <span class="p opt">w?</span>, <span class="p opt">h?</span>, <span class="p">fn</span>, <span class="p opt">border?</span>)</code></h3>
+<div class="desc"><p>A scrolling region inside a window.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td>0 = all</td></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td>0 = all</td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td></td></tr>
+<tr><td><code>border</code> <span class="optional">optional</span></td><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.group">
+<h3><a class="hash" href="#ui.group">#</a> <code><span class="fn">ui.group</span>(<span class="p">fn</span>)</code></h3>
+<div class="desc"><p>Groups widgets (so ui.sameLine treats them as one).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.id">
+<h3><a class="hash" href="#ui.id">#</a> <code><span class="fn">ui.id</span>(<span class="p">id</span>, <span class="p">fn</span>)</code></h3>
+<div class="desc"><p>Widgets inside get a separate identity (loops with repeated labels).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">any</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> i, item <span class="k">in</span> ipairs(items) <span class="k">do</span>
+  <span class="a">ui</span>.id(i, <span class="k">function</span>()
+    <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Buy&quot;</span>) <span class="k">then</span> buy(item) <span class="k">end</span>
+  <span class="k">end</span>)
+<span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="ui.popup">
+<h3><a class="hash" href="#ui.popup">#</a> <code><span class="fn">ui.popup</span>(<span class="p">id</span>, <span class="p">fn</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>A popup, opened with ui.openPopup.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>fn</code></td><td class="type">function</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>open</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.openPopup">
+<h3><a class="hash" href="#ui.openPopup">#</a> <code><span class="fn">ui.openPopup</span>(<span class="p">id</span>)</code></h3>
+<div class="desc"><p>Opens a popup.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.closePopup">
+<h3><a class="hash" href="#ui.closePopup">#</a> <code><span class="fn">ui.closePopup</span>()</code></h3>
+<div class="desc"><p>Closes the popup the code runs in.</p></div>
+</section>
+<section class="entry" id="ui.tooltip">
+<h3><a class="hash" href="#ui.tooltip">#</a> <code><span class="fn">ui.tooltip</span>(<span class="p">text</span>)</code></h3>
+<div class="desc"><p>A tooltip for the last widget when hovered.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>text</code></td><td class="type">string</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.hovered">
+<h3><a class="hash" href="#ui.hovered">#</a> <code><span class="fn">ui.hovered</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the mouse is over the last widget.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.clicked">
+<h3><a class="hash" href="#ui.clicked">#</a> <code><span class="fn">ui.clicked</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the last widget was clicked.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.width">
+<h3><a class="hash" href="#ui.width">#</a> <code><span class="fn">ui.width</span>(<span class="p">w</span>)</code></h3>
+<div class="desc"><p>Width of the next widget.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>w</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.scale">
+<h3><a class="hash" href="#ui.scale">#</a> <code><span class="fn">ui.scale</span>(<span class="p">factor</span>)</code></h3>
+<div class="desc"><p>Text size of the current window.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>factor</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="ui.available">
+<h3><a class="hash" href="#ui.available">#</a> <code><span class="fn">ui.available</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>Space left in the window.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>width</td></tr>
+<tr><td class="type">number</td><td>height</td></tr>
+</table>
+</section>
+<section class="entry" id="ui.image">
+<h3><a class="hash" href="#ui.image">#</a> <code><span class="fn">ui.image</span>(<span class="p">file</span>, <span class="p opt">w?</span>, <span class="p opt">h?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>An image as a widget.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a PNG or TGA file of your mod (path in its folder), or a game file by name</td></tr>
+<tr><td><code>w</code> <span class="optional">optional</span></td><td class="type">number</td><td>width (default: the image's)</td></tr>
+<tr><td><code>h</code> <span class="optional">optional</span></td><td class="type">number</td><td>height (default: keeps the shape)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when the image could not be loaded (logged once)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">ui</span>.image(<span class="s">&quot;icons/rex.png&quot;</span>, <span class="n">64</span>)</code></pre>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

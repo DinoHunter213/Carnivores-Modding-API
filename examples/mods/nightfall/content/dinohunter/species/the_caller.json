@@ -1,0 +1,30 @@
+// The Caller: its own model, animations and pictures (caller/caller.glb, made by tools/gltf/make_caller.py), with
+// the Ceratosaurus' AI slots first in caller.cat and its own after them (stalk, unfold, stand, tilt, mimic, flinch,
+// crawl), played by its brain (stalker.lua). The script places it; the hunt never does (the map's dinoCount is 0).
+// Scale 0.86 is its real size: 2.2 m hunched, 3.4 m standing.
+{
+  "id": "the_caller",
+  "ai": "ceratosaurus",
+  "file": "caller",
+  "name": "The Caller",
+  "card": {
+    "length": "???",
+    "weight": "???",
+    "diet": "???",
+    "danger": "Nobody who saw it\ncame back to\ndescribe it."
+  },
+  "maps": ["nightfall"],
+  "huntable": true,
+  "dangerous": true,
+  "health": 16,
+  "score": 60,
+  "price": 0,
+  "scale": [0.86, 0.86],
+  "mass": 0.4,
+  "size": 4.9,
+  "sight": 1.0,
+  "smell": 0.8,
+  "hearing": 1.0,
+  "icon": "caller_icon.tga",
+  "iconLocked": "caller_icon_locked.tga"
+}

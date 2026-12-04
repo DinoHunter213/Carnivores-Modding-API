@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sound - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html" class="current">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>sound</h1>
+<p class="lead">Play sounds, from the game or your mod.</p>
+<div class="intro"><p>Sound files are found by name like every game file: the game's own (e.g. <code>"hwalk1.wav"</code>) or <code>.wav</code> files your mod
+ships (put <code>mysound.wav</code> anywhere in your mod's folder and play <code>"mysound.wav"</code>).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#sound.play"><code>sound.play</code></a></li>
+<li><a href="#sound.playAt"><code>sound.playAt</code></a></li>
+<li><a href="#sound.ambience"><code>sound.ambience</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="sound.play">
+<h3><a class="hash" href="#sound.play">#</a> <code><span class="fn">sound.play</span>(<span class="p">file</span>, <span class="p opt">volume?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Plays a sound for the hunter (not positioned).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td>a .wav file name</td></tr>
+<tr><td><code>volume</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-1 (default 1)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it could not be played</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">sound</span>.play(<span class="s">&quot;bell.wav&quot;</span>, <span class="n">0.8</span>)</code></pre>
+</section>
+<section class="entry" id="sound.playAt">
+<h3><a class="hash" href="#sound.playAt">#</a> <code><span class="fn">sound.playAt</span>(<span class="p">file</span>, <span class="p">x</span>, <span class="p">y</span>, <span class="p">z</span>, <span class="p opt">volume?</span>, <span class="p opt">radius?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Plays a sound at a point of the world.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>file</code></td><td class="type">string</td><td></td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>volume</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>radius</code> <span class="optional">optional</span></td><td class="type">number</td><td>how far it carries (default 8000)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, y, z = c:pos()
+<span class="a">sound</span>.playAt(<span class="s">&quot;roar.wav&quot;</span>, x, y, z, <span class="n">1</span>, <span class="n">20000</span>)</code></pre>
+</section>
+<section class="entry" id="sound.ambience">
+<h3><a class="hash" href="#sound.ambience">#</a> <code><span class="fn">sound.ambience</span>(<span class="p opt">volume?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 5</span>
+<div class="desc"><p>The map's own ambient sounds, louder or quieter: the background loop of the zone the hunter is in and the random sounds around him (birds, insects, frogs). Your mod's sounds, the creatures' and the hunter's are not touched. Without an argument it only returns the factor. A definition: undone when your mod unloads.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>volume</code> <span class="optional">optional</span></td><td class="type">number</td><td>0 silent .. 1 the game's; nil: the game's again</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the factor now</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a silent night for a horror map, the game&#x27;s own everywhere else</span>
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> <span class="a">content</span>.currentMap() == <span class="s">&quot;my_night&quot;</span> <span class="k">then</span> <span class="a">sound</span>.ambience(<span class="n">0</span>) <span class="k">else</span> <span class="a">sound</span>.ambience(<span class="k">nil</span>) <span class="k">end</span>
+<span class="k">end</span>)
+<span class="c">-- a mod that should also run on games before API 5 checks first:</span>
+<span class="k">if</span> <span class="a">sound</span>.ambience <span class="k">then</span> <span class="a">sound</span>.ambience(<span class="n">0.2</span>) <span class="k">end</span></code></pre>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

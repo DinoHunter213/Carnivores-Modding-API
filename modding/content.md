@@ -5,7 +5,7 @@ has a string id. The game's own content comes first (the built-ins); then
 every enabled mod adds entries or changes them with small JSON files. Mods can:
 
 - **add** new dinosaurs (with their own model / animations / sounds, or the game's files reused), new weapons and new
-  maps; they appear in the hunt menu, with licences, prices, cards, calls and trophies; and new [equipment](#equipment)
+  maps; they appear in the hunt menu, with licences, prices, cards, calls and trophies; and new [equipment](#equipment-contentequipmentjson)
   for the hunt menu's option buttons;
 - **change** any field of a built-in or of another mod's entry: stats, prices, names, files, icons, spawning;
 - change **the economy and the hunt rules**: every price, the credits a trophy is worth, spawn counts, bonus species.
@@ -195,6 +195,7 @@ menu lets you pick one weapon per slot).
 | `species` | list | residents that live there in every hunt, whatever the hunter licensed: `[{"id": "velociraptor", "count": [4, 7]}, ...]` or `{"velociraptor": [4, 7]}`. Built-in maps: 5 Brachiosaurus |
 | `huntable` | list of ids | only these species can be picked for this map (empty = any that lives there) |
 | `hunt` | object | hunt rules for this map (as rules.json `hunt`) |
+| `loadout` | object | since API 5 (2.5.0): a fixed hunt, `{"weapons": ["pistol"], "equipment": []}`. NEXT on the map page starts the hunt at once, without the species and weapon pages: the hunter hunts the first `huntable` species, carries only these weapons (ids, one per hunter slot) and has only this equipment on (`camouflage`, `cover_scent`, `tranquilizer`, `radar` or a mod's; empty or left out = none), whatever licences he owns and without paying for them (the map's own licence still counts). Without a `huntable` species or a weapon the menu goes on as usual (the log says why); `null` or `false` takes it away. New maps only (a built-in map ignores it). Older games ignore it too: there the player picks the species and weapons as usual |
 
 ## Rules (`content/rules.json`)
 

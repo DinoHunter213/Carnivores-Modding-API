@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>world - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html" class="current">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>world</h1>
+<p class="lead">Creatures: spawn, find, kill; fights, god mode; the ground.</p>
+<div class="intro"><p>Creature functions work during a hunt; outside one they return nothing (<code>world.spawn</code> returns nil) or do nothing.
+Species are given by id (<code>"trex"</code>, <code>"mammoth"</code>) or by type number (see the species tables below: each game has its own
+species, <code>game.id()</code> tells which game runs). Mod species from content packs have ids too. Spawning, fights, teams and
+possession work with every species of both games except the flyers (no fights, no possession).</p>
+<p>The switches <code>world.fights</code>, <code>world.god</code>, <code>world.invisible</code> and <code>world.frozen</code>, a possession and <code>camera.follow</code> belong to
+the scripts: when they unload or reload (F9, <em>Reload scripts</em>, a mod switched off in the Mods screen, quitting) they go
+back to the game's own (all off, the camera on the hunter).</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#world.weather"><code>world.weather</code></a></li>
+<li><a href="#world.wind"><code>world.wind</code></a></li>
+<li><a href="#world.spawn"><code>world.spawn</code></a></li>
+<li><a href="#world.spawnNear"><code>world.spawnNear</code></a></li>
+<li><a href="#world.inFront"><code>world.inFront</code></a></li>
+<li><a href="#world.creatures"><code>world.creatures</code></a></li>
+<li><a href="#world.nearest"><code>world.nearest</code></a></li>
+<li><a href="#world.count"><code>world.count</code></a></li>
+<li><a href="#world.get"><code>world.get</code></a></li>
+<li><a href="#world.byId"><code>world.byId</code></a></li>
+<li><a href="#world.killAll"><code>world.killAll</code></a></li>
+<li><a href="#world.removeAll"><code>world.removeAll</code></a></li>
+<li><a href="#world.clearBodies"><code>world.clearBodies</code></a></li>
+<li><a href="#world.fights"><code>world.fights</code></a></li>
+<li><a href="#world.clearTeams"><code>world.clearTeams</code></a></li>
+<li><a href="#world.god"><code>world.god</code></a></li>
+<li><a href="#world.invisible"><code>world.invisible</code></a></li>
+<li><a href="#world.frozen"><code>world.frozen</code></a></li>
+<li><a href="#world.possessed"><code>world.possessed</code></a></li>
+<li><a href="#world.unpossess"><code>world.unpossess</code></a></li>
+<li><a href="#world.ground"><code>world.ground</code></a></li>
+<li><a href="#world.water"><code>world.water</code></a></li>
+<li><a href="#world.species"><code>world.species</code></a></li>
+<li><a href="#world.trace"><code>world.trace</code></a></li>
+<li><a href="#world.time"><code>world.time</code></a></li>
+<li><a href="#world.nextTime"><code>world.nextTime</code></a></li>
+<li><a href="#world.randomPoint"><code>world.randomPoint</code></a></li>
+<li><a href="#world.slope"><code>world.slope</code></a></li>
+<li><a href="#world.nearWater"><code>world.nearWater</code></a></li>
+<li><a href="#creature"><b>Creature</b> fields and methods</a></li>
+<li><a href="#species">Species ids</a></li>
+</ul></div>
+<h2>Fields</h2><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="world.weather"><td><code>world.weather</code></td><td class="type"><a href="../types.html#Weather">Weather</a></td><td>read</td><td>The loaded map's weather (fields and methods on the Types page).</td></tr>
+<tr id="world.wind"><td><code>world.wind</code></td><td class="type"><a href="../types.html#Wind">Wind</a></td><td>read</td><td>The wind.</td></tr>
+</table>
+<h2>Functions</h2>
+<section class="entry" id="world.spawn">
+<h3><a class="hash" href="#world.spawn">#</a> <code><span class="fn">world.spawn</span>(<span class="p">species</span>, <span class="p">x</span>, <span class="p">z</span>, <span class="p opt">yaw?</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Adds a creature. Species the hunt did not load are loaded first (a short pause). Fires <code>spawn</code>.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type"><a href="../types.html#Species">Species</a></td><td>species id or type, e.g. "trex"</td></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td>(it stands on the ground)</td></tr>
+<tr><td><code>yaw</code> <span class="optional">optional</span></td><td class="type">number</td><td>heading in degrees (default: facing the hunter)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>the new creature, nil when it could not be added (logged)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+<span class="k">local</span> rex = <span class="a">world</span>.spawn(<span class="s">&quot;trex&quot;</span>, x + <span class="n">3000</span>, z)
+rex.scale = <span class="n">2</span></code></pre>
+</section>
+<section class="entry" id="world.spawnNear">
+<h3><a class="hash" href="#world.spawnNear">#</a> <code><span class="fn">world.spawnNear</span>(<span class="p">species</span>, <span class="p opt">distance?</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Adds a creature in front of the hunter, facing him.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code></td><td class="type"><a href="../types.html#Species">Species</a></td><td>species id or type</td></tr>
+<tr><td><code>distance</code> <span class="optional">optional</span></td><td class="type">number</td><td>units in front of the hunter (default 1500)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">world</span>.spawnNear(<span class="s">&quot;velociraptor&quot;</span>, <span class="n">1200</span>)</code></pre>
+</section>
+<section class="entry" id="world.inFront">
+<h3><a class="hash" href="#world.inFront">#</a> <code><span class="fn">world.inFront</span>(<span class="p opt">distance?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number, number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>The point on the ground in front of the hunter.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>distance</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 1000</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>y (ground)</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="world.creatures">
+<h3><a class="hash" href="#world.creatures">#</a> <code><span class="fn">world.creatures</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Finds creatures: living ones by default; <code>dead = true</code> for bodies only, <code>all = true</code> for both. Distances are from x, z when given, else from the hunter.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Filter">Filter</a></td><td>species id, or {species=, radius=, x=, z=, team=, dead=, all=}</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of Creature, nearest first</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, c <span class="k">in</span> ipairs(<span class="a">world</span>.creatures({radius = <span class="n">5000</span>})) <span class="k">do</span>
+  <span class="a">print</span>(c.name, math.floor(c.distance))
+<span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="world.nearest">
+<h3><a class="hash" href="#world.nearest">#</a> <code><span class="fn">world.nearest</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>The nearest matching creature.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Filter">Filter</a></td><td>as world.creatures</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> rex = <span class="a">world</span>.nearest(<span class="s">&quot;trex&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="world.count">
+<h3><a class="hash" href="#world.count">#</a> <code><span class="fn">world.count</span>(<span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
+<div class="desc"><p>How many living (or matching) creatures there are.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Filter">Filter</a></td><td>as world.creatures</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.get">
+<h3><a class="hash" href="#world.get">#</a> <code><span class="fn">world.get</span>(<span class="p">index</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>The creature in a slot (see Creature.index).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>index</code></td><td class="type">integer</td><td>a character index</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.byId">
+<h3><a class="hash" href="#world.byId">#</a> <code><span class="fn">world.byId</span>(<span class="p">id</span>) <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>Finds a creature again by its id.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code></td><td class="type">integer</td><td>a Creature.id</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>nil when it no longer exists</td></tr>
+</table>
+</section>
+<section class="entry" id="world.killAll">
+<h3><a class="hash" href="#world.killAll">#</a> <code><span class="fn">world.killAll</span>()</code></h3>
+<div class="desc"><p>Every living creature dies.</p></div>
+</section>
+<section class="entry" id="world.removeAll">
+<h3><a class="hash" href="#world.removeAll">#</a> <code><span class="fn">world.removeAll</span>()</code></h3>
+<div class="desc"><p>Every living creature disappears (bodies stay).</p></div>
+</section>
+<section class="entry" id="world.clearBodies">
+<h3><a class="hash" href="#world.clearBodies">#</a> <code><span class="fn">world.clearBodies</span>()</code></h3>
+<div class="desc"><p>Every dead body disappears.</p></div>
+</section>
+<section class="entry" id="world.fights">
+<h3><a class="hash" href="#world.fights">#</a> <code><span class="fn">world.fights</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Creature fights: predators hunt the nearest prey (or other predators), creatures with teams hunt every other team. Bites deal damage over time; <code>creature_damage</code> fires for each.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether creatures fight</td></tr>
+</table>
+</section>
+<section class="entry" id="world.clearTeams">
+<h3><a class="hash" href="#world.clearTeams">#</a> <code><span class="fn">world.clearTeams</span>()</code></h3>
+<div class="desc"><p>Every creature's team back to 0.</p></div>
+</section>
+<section class="entry" id="world.god">
+<h3><a class="hash" href="#world.god">#</a> <code><span class="fn">world.god</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>God mode: the hunter takes no damage and cannot die.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.invisible">
+<h3><a class="hash" href="#world.invisible">#</a> <code><span class="fn">world.invisible</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Creatures do not notice the hunter (no sight, smell or hearing).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.frozen">
+<h3><a class="hash" href="#world.frozen">#</a> <code><span class="fn">world.frozen</span>(<span class="p opt">on?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Every creature stands still; the hunter still moves.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>on</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>switch</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.possessed">
+<h3><a class="hash" href="#world.possessed">#</a> <code><span class="fn">world.possessed</span>() <span class="arrow">&rarr;</span> <span class="ret">Creature|nil</span></code></h3>
+<div class="desc"><p>The creature the player drives (c:possess).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="world.unpossess">
+<h3><a class="hash" href="#world.unpossess">#</a> <code><span class="fn">world.unpossess</span>()</code></h3>
+<div class="desc"><p>Back to the hunter.</p></div>
+</section>
+<section class="entry" id="world.ground">
+<h3><a class="hash" href="#world.ground">#</a> <code><span class="fn">world.ground</span>(<span class="p">x</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Terrain height.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the ground height there</td></tr>
+</table>
+</section>
+<section class="entry" id="world.water">
+<h3><a class="hash" href="#world.water">#</a> <code><span class="fn">world.water</span>(<span class="p">x</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">number?</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Water at a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>the water surface height, nothing on dry land</td></tr>
+</table>
+</section>
+<section class="entry" id="world.species">
+<h3><a class="hash" href="#world.species">#</a> <code><span class="fn">world.species</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|SpeciesHandle</span></code></h3>
+<div class="desc"><p>Every species of this game that can be spawned (content packs' too). Ice Age's list has its animals, Dinosaur Hunter's the dinosaurs (the species tables below). Since API 3, <code>world.species(id)</code> returns the species itself, to read and change (SpeciesHandle).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>id</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>since API 3: one species</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table|<a href="../types.html#SpeciesHandle">SpeciesHandle</a></td><td>without id: a list of {id, type, name, predator, loaded}; with id: the species</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> rex = <span class="a">world</span>.species(<span class="s">&quot;trex&quot;</span>)
+rex.mass = <span class="n">12</span>          <span class="c">-- heavier trophies</span>
+rex.health = <span class="n">3000</span>      <span class="c">-- the next ones spawned</span>
+rex:applyToLiving()    <span class="c">-- and the living ones</span></code></pre>
+</section>
+<section class="entry" id="world.trace">
+<h3><a class="hash" href="#world.trace">#</a> <code><span class="fn">world.trace</span>(<span class="p">x1</span>, <span class="p">y1</span>, <span class="p">z1</span>, <span class="p">x2</span>, <span class="p">y2</span>, <span class="p">z2</span>) <span class="arrow">&rarr;</span> <span class="ret">string?, number?, number?, number?, Creature?</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>What a straight line hits first (the game's own shot tracer): line of sight, explosions, lasers.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z1</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>x2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y2</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z2</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>"terrain", "water", "object" or "creature"; nothing when the line is free</td></tr>
+<tr><td class="type">number?</td><td>x of the point hit</td></tr>
+<tr><td class="type">number?</td><td>y</td></tr>
+<tr><td class="type">number?</td><td>z</td></tr>
+<tr><td class="type"><a href="../api/world.html#creature">Creature?</a></td><td>the creature hit</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- can the T-Rex see the hunter?</span>
+<span class="k">local</span> ex, ey, ez = <span class="a">player</span>.eye()
+<span class="k">local</span> kind = <span class="a">world</span>.trace(rex.x, rex.y + rex.height * <span class="n">0.8</span>, rex.z, ex, ey, ez)
+<span class="k">if</span> <span class="k">not</span> kind <span class="k">then</span> <span class="a">print</span>(<span class="s">&quot;in plain view&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="world.time">
+<h3><a class="hash" href="#world.time">#</a> <code><span class="fn">world.time</span>() <span class="arrow">&rarr;</span> <span class="ret">string?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The loaded map's time of day.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>"dawn", "day" or "night"</td></tr>
+</table>
+</section>
+<section class="entry" id="world.nextTime">
+<h3><a class="hash" href="#world.nextTime">#</a> <code><span class="fn">world.nextTime</span>(<span class="p opt">t?</span>) <span class="arrow">&rarr;</span> <span class="ret">string?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The time of day of the hunts loaded from now on (switching it in a running hunt would need the sky, shadows and sounds loaded again). Kept until your mod unloads.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>t</code> <span class="optional">optional</span></td><td class="type">string</td><td>"dawn", "day", "night"; nil = the hunt menu's choice</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">world</span>.nextTime(<span class="s">&quot;night&quot;</span>)   <span class="c">-- every hunt at night</span></code></pre>
+</section>
+<section class="entry" id="world.randomPoint">
+<h3><a class="hash" href="#world.randomPoint">#</a> <code><span class="fn">world.randomPoint</span>(<span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A random point of the map (or of a zone) that meets the conditions: on land by default, never in water.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>conditions, all optional: <code>zone</code> (a Zone or its name), <code>water = true</code> (in water; default: on land), <code>nearWater</code> / <code>awayFromWater</code> (distances), <code>minHeight</code> / <code>maxHeight</code> (ground height), <code>maxSlope</code>, <code>minHunterDistance</code> / <code>maxHunterDistance</code>, <code>species</code> (a place that species can stand on, the game's own test)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>x</td></tr>
+<tr><td class="type">number?</td><td>z (nothing when no point was found)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> x, z = <span class="a">world</span>.randomPoint({nearWater = <span class="n">2000</span>, minHunterDistance = <span class="n">8000</span>, species = <span class="s">&quot;parasaurolophus&quot;</span>})
+<span class="k">if</span> x <span class="k">then</span> <span class="a">world</span>.spawn(<span class="s">&quot;parasaurolophus&quot;</span>, x, z) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="world.slope">
+<h3><a class="hash" href="#world.slope">#</a> <code><span class="fn">world.slope</span>(<span class="p">x</span>, <span class="p">z</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>How steep the ground is at a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>ground rise per unit (0 flat, 1 = 45 degrees)</td></tr>
+</table>
+</section>
+<section class="entry" id="world.nearWater">
+<h3><a class="hash" href="#world.nearWater">#</a> <code><span class="fn">world.nearWater</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">radius?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether there is water within radius of a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>radius</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 1024</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<h2 id="creature">Creature</h2>
+<div class="intro"><p>A handle to one creature of the hunt. Handles compare equal (<code>==</code>) when they are the same creature and can be table keys. A handle goes stale (<code>c.valid == false</code>) when the creature is removed or a new hunt begins; using a stale handle raises an error.</p></div>
+<h3>Fields</h3><table class="fields"><tr><th>Field</th><th>Type</th><th>Access</th><th></th></tr>
+<tr id="c.index"><td><code>index</code></td><td class="type">integer</td><td>read</td><td>its slot in the game's character list (reused by later creatures; prefer <code>id</code>)</td></tr>
+<tr id="c.id"><td><code>id</code></td><td class="type">integer</td><td>read</td><td>a number unique to this creature while it exists: store it, find it again with world.byId</td></tr>
+<tr id="c.valid"><td><code>valid</code></td><td class="type">boolean</td><td>read</td><td>false once it was removed or a new hunt began (every other field then raises an error)</td></tr>
+<tr id="c.alive"><td><code>alive</code></td><td class="type">boolean</td><td>read</td><td>true while its health is above 0</td></tr>
+<tr id="c.type"><td><code>type</code></td><td class="type">integer</td><td>read</td><td>the game's character type number</td></tr>
+<tr id="c.species"><td><code>species</code></td><td class="type">string</td><td>read</td><td>the species id, e.g. "trex" (see the species table)</td></tr>
+<tr id="c.name"><td><code>name</code></td><td class="type">string</td><td>read</td><td>the species' name in the game's language</td></tr>
+<tr id="c.x"><td><code>x</code></td><td class="type">number</td><td>read / write</td><td>position</td></tr>
+<tr id="c.y"><td><code>y</code></td><td class="type">number</td><td>read / write</td><td>height (its feet)</td></tr>
+<tr id="c.z"><td><code>z</code></td><td class="type">number</td><td>read / write</td><td>position</td></tr>
+<tr id="c.yaw"><td><code>yaw</code></td><td class="type">number</td><td>read / write</td><td>heading in degrees (same convention as player.yaw)</td></tr>
+<tr id="c.health"><td><code>health</code></td><td class="type">number</td><td>read / write</td><td>health in the game's units (a T-Rex has 1024); setting 0 kills it through the game's death path (the kill event, its death animation, a body)</td></tr>
+<tr id="c.maxHealth"><td><code>maxHealth</code></td><td class="type">number</td><td>read</td><td>its species' full health (or more, if it had more)</td></tr>
+<tr id="c.scale"><td><code>scale</code></td><td class="type">number</td><td>read / write</td><td>size factor: 1 = its model's size; trophies and the game's stats use it</td></tr>
+<tr id="c.height"><td><code>height</code></td><td class="type">number</td><td>read</td><td>the height of its model at its scale</td></tr>
+<tr id="c.anim"><td><code>anim</code></td><td class="type">integer</td><td>read / write</td><td>the animation playing (0 = the first one of its model); setting it blends to the new one</td></tr>
+<tr id="c.animTime"><td><code>animTime</code></td><td class="type">number</td><td>read / write</td><td>seconds into the current animation</td></tr>
+<tr id="c.animLength"><td><code>animLength</code></td><td class="type">number</td><td>read</td><td>length of the current animation in seconds</td></tr>
+<tr id="c.animName"><td><code>animName</code></td><td class="type">string</td><td>read</td><td>name of the current animation in its model</td></tr>
+<tr id="c.animCount"><td><code>animCount</code></td><td class="type">integer</td><td>read</td><td>how many animations its model has</td></tr>
+<tr id="c.distance"><td><code>distance</code></td><td class="type">number|nil</td><td>read</td><td>distance to the hunter on the ground (nil outside a hunt)</td></tr>
+<tr id="c.team"><td><code>team</code></td><td class="type">integer</td><td>read / write</td><td>its team for world.fights (0 = none)</td></tr>
+<tr id="c.target"><td><code>target</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>read / write</td><td>the creature it hunts (world fights; or <code>c.target = other</code> / <code>c:attack(other)</code>: it goes after another creature with its own chase and attack, also while <code>world.fights</code> is off; nil stops it)</td></tr>
+<tr id="c.attacking"><td><code>attacking</code></td><td class="type">boolean</td><td>read</td><td>creature fights: attacking right now</td></tr>
+<tr id="c.fleeing"><td><code>fleeing</code></td><td class="type">boolean</td><td>read</td><td>creature fights: running away</td></tr>
+<tr id="c.kills"><td><code>kills</code></td><td class="type">integer</td><td>read</td><td>creature fights: its kills</td></tr>
+<tr id="c.damageDealt"><td><code>damageDealt</code></td><td class="type">number</td><td>read</td><td>creature fights: damage it dealt</td></tr>
+<tr id="c.damageTaken"><td><code>damageTaken</code></td><td class="type">number</td><td>read</td><td>creature fights: damage it took</td></tr>
+<tr id="c.state"><td><code>state</code></td><td class="type">integer</td><td>read / write</td><td>its AI's state number (species-specific; 0 = calm in most)</td></tr>
+<tr id="c.afraid"><td><code>afraid</code></td><td class="type">number</td><td>read / write</td><td>its AI's fear timer in seconds (it flees while above 0)</td></tr>
+<tr id="c.targetX"><td><code>targetX</code></td><td class="type">number</td><td>read / write</td><td>where its AI walks to (x); the AI may change it</td></tr>
+<tr id="c.targetZ"><td><code>targetZ</code></td><td class="type">number</td><td>read / write</td><td>where its AI walks to (z)</td></tr>
+<tr id="c.ai"><td><code>ai</code></td><td class="type">boolean</td><td>read / write</td><td>false = the game's AI no longer runs for it: your script moves and animates it</td></tr>
+<tr id="c.predator"><td><code>predator</code></td><td class="type">boolean</td><td>read</td><td>whether its species hunts</td></tr>
+<tr id="c.possessed"><td><code>possessed</code></td><td class="type">boolean</td><td>read</td><td>whether the player drives it (c:possess())</td></tr>
+<tr id="c.data"><td><code>data</code></td><td class="type">table</td><td>read / write</td><td>a table for your own data about this creature; dropped with the creature</td></tr>
+<tr id="c.tint"><td><code>tint</code></td><td class="type"><a href="../types.html#Color">Color</a>|nil</td><td>read / write</td><td>a colour laid over its model (team colours, glowing bosses); the alpha is the strength; nil = none</td></tr>
+<tr id="c.speed"><td><code>speed</code></td><td class="type">number</td><td>read / write</td><td>its time factor: its AI and animations run this much faster (2) or slower (0.5); 0 freezes it</td></tr>
+<tr id="c.sight"><td><code>sight</code></td><td class="type">number</td><td>read / write</td><td>how well it sees the hunter (1 = its species' normal, 2 = twice as far, 0.5 = half)</td></tr>
+<tr id="c.smell"><td><code>smell</code></td><td class="type">number</td><td>read / write</td><td>how well it smells the hunter</td></tr>
+<tr id="c.hearing"><td><code>hearing</code></td><td class="type">number</td><td>read / write</td><td>how far it hears noises (0 = deaf)</td></tr>
+<tr id="c.visible"><td><code>visible</code></td><td class="type">boolean</td><td>read</td><td>drawn this frame (in view, near enough); the game recomputes it every frame</td></tr>
+<tr id="c.swimming"><td><code>swimming</code></td><td class="type">boolean</td><td>read</td><td>swimming in deep water (its AI's flag)</td></tr>
+<tr id="c.pitch"><td><code>pitch</code></td><td class="type">number</td><td>read</td><td>body pitch in degrees (the ground's slope; recomputed by its AI)</td></tr>
+<tr id="c.roll"><td><code>roll</code></td><td class="type">number</td><td>read</td><td>body roll in degrees (recomputed by its AI)</td></tr>
+<tr id="c.targetYaw"><td><code>targetYaw</code></td><td class="type">number</td><td>read</td><td>the heading its AI turns to (degrees, the yaw convention)</td></tr>
+<tr id="c.velocity"><td><code>velocity</code></td><td class="type">number</td><td>read</td><td>forward speed in units per second (its AI eases it to its animation's speed)</td></tr>
+<tr id="c.turnRate"><td><code>turnRate</code></td><td class="type">number</td><td>read</td><td>turn speed in degrees per second (eased by its AI)</td></tr>
+<tr id="c.stuck"><td><code>stuck</code></td><td class="type">integer</td><td>read</td><td>its blocked-path counter: above 12 it takes a detour</td></tr>
+<tr id="c.cameraDistance"><td><code>cameraDistance</code></td><td class="type">number</td><td>read</td><td>distance to the camera, as the game measured it this frame</td></tr>
+<tr id="c.blend"><td><code>blend</code></td><td class="type">table</td><td>read</td><td>the animation blend: {anim, time, t, active}: the animation it blends from, its time, the blend clock (above 0.25 s the blend ends)</td></tr>
+<tr id="c.huntable"><td><code>huntable</code></td><td class="type">boolean</td><td>read</td><td>its species gives a trophy</td></tr>
+<tr id="c.dangerous"><td><code>dangerous</code></td><td class="type">boolean</td><td>read</td><td>its species is dangerous (a call scares the others)</td></tr>
+<tr id="c.flyer"><td><code>flyer</code></td><td class="type">boolean</td><td>read</td><td>its species flies (a credit per shot, no trophy)</td></tr>
+<tr id="c.locked"><td><code>locked</code></td><td class="type">boolean</td><td>read</td><td>trophy room: this trophy is locked</td></tr>
+<tr id="c.bleeding"><td><code>bleeding</code></td><td class="type">number</td><td>read / write</td><td>seconds of bleeding left (a wound adds 90; the blood trail)</td></tr>
+<tr id="c.targetTime"><td><code>targetTime</code></td><td class="type">number</td><td>read / write</td><td>seconds on its walk target (above 30 its AI picks a new one)</td></tr>
+<tr id="c.skid"><td><code>skid</code></td><td class="type">table</td><td>read / write</td><td>the skid after a hard turn at speed: {time (seconds), x, z} (raptors; Ice Age: Diatryma, Titanis)</td></tr>
+<tr id="c.brain"><td><code>brain</code></td><td class="type">string|function|nil</td><td>read / write</td><td>what runs in place of its species' AI: a species id (that species' own AI, when the animations line up: <code>ai.compatible</code>), <code>"prey"</code>, <code>"predator"</code>, <code>"defender"</code> (Ice Age-style brains for any species) or <code>function(c, dt)</code> (your own, once per frame; the game still bleeds it, scales it by <code>c.speed</code>, runs its fights and <code>creature_after_ai</code>); nil = its own. Dead creatures always use their own death. See the behaviour guide</td></tr>
+<tr id="c.tame"><td><code>tame</code></td><td class="type">boolean</td><td>read / write</td><td>it ignores the hunter: never notices, hunts, flees or attacks him (pets)</td></tr>
+<tr id="c.mood"><td><code>mood</code></td><td class="type">string</td><td>read / write</td><td><code>"calm"</code>, <code>"alert"</code> (it knows about the hunter), <code>"hunt"</code> (it chases him), <code>"flee"</code> (it runs from him) or <code>"dead"</code>. Setting it is the safe way to steer its AI: "calm" calms it, "alert" alarms it as a noise would (it reacts as its species does), "hunt" sends it at the hunter (a plant eater whose AI only flees flees), "flee" makes it run (predators and charging animals run for 12 s)</td></tr>
+<tr id="c.alerted"><td><code>alerted</code></td><td class="type">boolean</td><td>read</td><td>its AI knows about the hunter (alarm state or fear time)</td></tr>
+<tr id="c.huntingPlayer"><td><code>huntingPlayer</code></td><td class="type">boolean</td><td>read</td><td>it chases the hunter right now (its AI's way leads at him)</td></tr>
+<tr id="c.chaser"><td><code>chaser</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>read</td><td>the nearest creature hunting it (fights, <code>c:attack</code>)</td></tr>
+<tr id="c.fightMode"><td><code>fightMode</code></td><td class="type">string|nil</td><td>read</td><td>this frame's fight plan: "attack", "charge", "flank", "flee", "watch"; nil = none</td></tr>
+<tr id="c.jumping"><td><code>jumping</code></td><td class="type">boolean</td><td>read</td><td>the leap of <code>c:jump</code> runs</td></tr>
+<tr id="c.moveSpeed"><td><code>moveSpeed</code></td><td class="type">number</td><td>read / write</td><td>how far its AI moves it per frame (1 = the game's, 0 = on the spot, 2 = twice as far; 0-10)</td></tr>
+<tr id="c.turnSpeed"><td><code>turnSpeed</code></td><td class="type">number</td><td>read / write</td><td>how fast its AI turns it (1 = the game's)</td></tr>
+<tr id="c.animSpeed"><td><code>animSpeed</code></td><td class="type">number</td><td>read / write</td><td>how fast its animations play under its AI (1 = the game's; the movement stays)</td></tr>
+<tr id="c.armor"><td><code>armor</code></td><td class="type">number</td><td>read / write</td><td>the share of every damage it takes (1 = all, 0.5 = half, 0 = none), before the damage event</td></tr>
+<tr id="c.canKillHunter"><td><code>canKillHunter</code></td><td class="type">boolean</td><td>read / write</td><td>false: its attacks on the hunter miss (no creature_attack event)</td></tr>
+</table><h3>Methods</h3>
+<section class="entry" id="c:kill">
+<h3><a class="hash" href="#c:kill">#</a> <code><span class="fn">c:kill</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>It dies: the kill event (no killer), its death animation, a body. <code>c:die</code> names a killer or gives the trophy.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it was not alive</td></tr>
+</table>
+</section>
+<section class="entry" id="c:remove">
+<h3><a class="hash" href="#c:remove">#</a> <code><span class="fn">c:remove</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>It disappears (alive or a body).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="c:teleport">
+<h3><a class="hash" href="#c:teleport">#</a> <code><span class="fn">c:teleport</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">y?</span>)</code></h3>
+<div class="desc"><p>Moves it; its AI's walk target moves along.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>y</code> <span class="optional">optional</span></td><td class="type">number</td><td>height (default: the ground)</td></tr>
+</table>
+</section>
+<section class="entry" id="c:face">
+<h3><a class="hash" href="#c:face">#</a> <code><span class="fn">c:face</span>(<span class="p">x</span>, <span class="p">z</span>)</code></h3>
+<div class="desc"><p>Turns it towards a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="c:move">
+<h3><a class="hash" href="#c:move">#</a> <code><span class="fn">c:move</span>(<span class="p">distance</span>, <span class="p opt">yaw?</span>)</code></h3>
+<div class="desc"><p>Moves it on the ground along its heading: for creatures whose AI you switched off.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>distance</code></td><td class="type">number</td><td>units forward (negative = back)</td></tr>
+<tr><td><code>yaw</code> <span class="optional">optional</span></td><td class="type">number</td><td>direction (default: its heading)</td></tr>
+</table>
+</section>
+<section class="entry" id="c:distanceTo">
+<h3><a class="hash" href="#c:distanceTo">#</a> <code><span class="fn">c:distanceTo</span>(<span class="p">other</span>, <span class="p opt">z?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>Distance to another creature or a point.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>other</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|number</td><td>a creature, or x</td></tr>
+<tr><td><code>z</code> <span class="optional">optional</span></td><td class="type">number</td><td>z, when x was given</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>distance on the ground</td></tr>
+</table>
+</section>
+<section class="entry" id="c:animate">
+<h3><a class="hash" href="#c:animate">#</a> <code><span class="fn">c:animate</span>(<span class="p opt">dt?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Plays its current animation on: for creatures whose AI is off (with the AI on, the AI does this).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>dt</code> <span class="optional">optional</span></td><td class="type">number</td><td>seconds (default: this frame's)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when the animation wrapped around</td></tr>
+</table>
+</section>
+<section class="entry" id="c:anims">
+<h3><a class="hash" href="#c:anims">#</a> <code><span class="fn">c:anims</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>The names of its model's animations.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>names; names[i + 1] is animation i</td></tr>
+</table>
+</section>
+<section class="entry" id="c:findAnim">
+<h3><a class="hash" href="#c:findAnim">#</a> <code><span class="fn">c:findAnim</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">integer|nil</span></code></h3>
+<div class="desc"><p>Finds an animation by name.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>part of an animation name, e.g. "run" (case does not matter)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">integer|nil</td><td>the animation index</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> run = c:findAnim(<span class="s">&quot;run&quot;</span>)
+<span class="k">if</span> run <span class="k">then</span> c.anim = run <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:possess">
+<h3><a class="hash" href="#c:possess">#</a> <code><span class="fn">c:possess</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>The player drives it: W/S, A/D turn, Shift runs, click attacks, Space jumps. Ends with world.unpossess() or its death.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it cannot be possessed (dead, a flyer, not in a hunt)</td></tr>
+</table>
+</section>
+<section class="entry" id="c:follow">
+<h3><a class="hash" href="#c:follow">#</a> <code><span class="fn">c:follow</span>(<span class="p opt">distance?</span>)</code></h3>
+<div class="desc"><p>The camera follows it (camera.follow).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>distance</code> <span class="optional">optional</span></td><td class="type">number</td><td>camera distance</td></tr>
+</table>
+</section>
+<section class="entry" id="c:alert">
+<h3><a class="hash" href="#c:alert">#</a> <code><span class="fn">c:alert</span>(<span class="p opt">seconds?</span>)</code></h3>
+<div class="desc"><p>It notices danger (flees or attacks, as its species does).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>seconds</code> <span class="optional">optional</span></td><td class="type">number</td><td>how long it stays alarmed (default 20)</td></tr>
+</table>
+</section>
+<section class="entry" id="c:sound">
+<h3><a class="hash" href="#c:sound">#</a> <code><span class="fn">c:sound</span>(<span class="p">n</span>, <span class="p opt">volume?</span>)</code></h3>
+<div class="desc"><p>Plays one of its species' sounds where it stands.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>n</code></td><td class="type">integer</td><td>the sound number in its model (0 = first)</td></tr>
+<tr><td><code>volume</code> <span class="optional">optional</span></td><td class="type">number</td><td>0-1</td></tr>
+</table>
+</section>
+<section class="entry" id="c:screen">
+<h3><a class="hash" href="#c:screen">#</a> <code><span class="fn">c:screen</span>() <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<div class="desc"><p>Where its head is on the screen, for labels.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>screen x of the top of its head (nothing when behind the camera)</td></tr>
+<tr><td class="type">number?</td><td>screen y</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> sx, sy = c:screen()
+<span class="k">if</span> sx <span class="k">then</span> <span class="a">draw</span>.text(sx, sy - <span class="n">20</span>, c.name, <span class="s">&quot;white&quot;</span>, <span class="n">18</span>, <span class="s">&quot;center&quot;</span>) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:pos">
+<h3><a class="hash" href="#c:pos">#</a> <code><span class="fn">c:pos</span>() <span class="arrow">&rarr;</span> <span class="ret">number, number, number</span></code></h3>
+<div class="desc"><p>Its position in one call.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x</td></tr>
+<tr><td class="type">number</td><td>y</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="c:fields">
+<h3><a class="hash" href="#c:fields">#</a> <code><span class="fn">c:fields</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Every member of the creature's struct. The raw layer: every member of the game's struct by its friendly alias (<code>velocity</code>), or by the internal name <code>fields()</code> lists for members without one. <code>fields()</code> describes them (FieldInfo): name, alias, type, access (<code>r</code>, <code>rw</code>, or <code>rw!</code> = writable but the game recomputes or eases it), offset, min, max, recomputed (what overwrites it), note, games. Writes are checked: type, range and the field's own rule (an animation of its species, a time inside it ...); a bad value raises an error and changes nothing.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>a list of FieldInfo</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, d <span class="k">in</span> ipairs(c:fields()) <span class="k">do</span> <span class="a">print</span>(d.name, d.alias, d.access, c:get(d.name)) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:get">
+<h3><a class="hash" href="#c:get">#</a> <code><span class="fn">c:get</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">any</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Reads one member as the game stores it (radians, units per ms ...).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>an alias ("velocity") or an internal name from fields()</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">any</td><td>its raw value</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="a">print</span>(c:get(<span class="s">&quot;bleeding&quot;</span>))  <span class="c">-- ms of bleeding left</span></code></pre>
+</section>
+<section class="entry" id="c:set">
+<h3><a class="hash" href="#c:set">#</a> <code><span class="fn">c:set</span>(<span class="p">name</span>, <span class="p">value</span>)</code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Writes one member. Fields the game recomputes every frame are read-only (<code>r</code>); <code>rw!</code> ones take the value, but the game eases them back (an impulse). Health goes through <code>c.health</code> (the death path).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a member or its alias</td></tr>
+<tr><td><code>value</code></td><td class="type">any</td><td>checked: type, range, the field's rule</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>c:set(<span class="s">&quot;noFind&quot;</span>, <span class="n">0</span>)           <span class="c">-- aim at the target again now</span>
+c:set(<span class="s">&quot;velocity&quot;</span>, <span class="n">0.002</span>)     <span class="c">-- a push forward</span></code></pre>
+</section>
+<section class="entry" id="c:walkTo">
+<h3><a class="hash" href="#c:walkTo">#</a> <code><span class="fn">c:walkTo</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One frame of walking toward a point the way the game's AIs walk: way finding around trees, rocks and water (LookForAWay; when the way stays blocked, by a cliff or a slope too steep, it turns aside for a moment before aiming at the point again, as the AIs do), turning, speeding up and slowing down, the terrain collision and tilt, its walk animation with its sound. Call it every frame (from a brain or a <code>frame</code> handler) for a creature whose AI you replaced.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td><code>arrive</code> (the radius it stops within, default 300), <code>speed</code> (units per second, default its species' walk), <code>water</code> (true: it may walk into water)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>distance left</td></tr>
+<tr><td class="type">boolean</td><td>arrived (it stands there, playing its idles)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>pet.brain = <span class="k">function</span>(c, dt)
+  <span class="k">local</span> x, _, z = <span class="a">player</span>.pos()
+  c:walkTo(x, z, {arrive = <span class="n">600</span>})
+<span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:runTo">
+<h3><a class="hash" href="#c:runTo">#</a> <code><span class="fn">c:runTo</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>As <code>c:walkTo</code>, running.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td>as c:walkTo</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>distance left</td></tr>
+<tr><td class="type">boolean</td><td>arrived</td></tr>
+</table>
+</section>
+<section class="entry" id="c:idle">
+<h3><a class="hash" href="#c:idle">#</a> <code><span class="fn">c:idle</span>()</code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One frame standing: it slows down and plays its calm idles (another one now and then, with its sound); species without idles finish their step and hold it (<code>ai.setIdles</code> names some for them).</p></div>
+</section>
+<section class="entry" id="c:turnToward">
+<h3><a class="hash" href="#c:turnToward">#</a> <code><span class="fn">c:turnToward</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">degreesPerSecond?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Turns it toward a point by at most this frame's share.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>degreesPerSecond</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 180</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>degrees still to turn</td></tr>
+</table>
+</section>
+<section class="entry" id="c:senses">
+<h3><a class="hash" href="#c:senses">#</a> <code><span class="fn">c:senses</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean, boolean, number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The game's own test (AI_CheckAfraid) for this creature now: the distance, where it looks, the wind, cover between them, camouflage and cover scent, its species' senses and <code>c.sight</code> / <code>c.smell</code>. It changes nothing.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>it sees the hunter</td></tr>
+<tr><td class="type">boolean</td><td>it smells him</td></tr>
+<tr><td class="type">number</td><td>the sight measure (below 1 = noticed)</td></tr>
+<tr><td class="type">number</td><td>the smell measure</td></tr>
+</table>
+</section>
+<section class="entry" id="c:sees">
+<h3><a class="hash" href="#c:sees">#</a> <code><span class="fn">c:sees</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether it sees the hunter now (c:senses).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="c:smells">
+<h3><a class="hash" href="#c:smells">#</a> <code><span class="fn">c:smells</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether it smells the hunter now (c:senses).</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="c:hears">
+<h3><a class="hash" href="#c:hears">#</a> <code><span class="fn">c:hears</span>(<span class="p">radius</span>, <span class="p opt">x?</span>, <span class="p opt">y?</span>, <span class="p opt">z?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether a noise reaches it (the game's test for shots, with <code>c.hearing</code>).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>radius</code></td><td class="type">number</td><td>how far the noise carries (a rifle shot: about 14600)</td></tr>
+<tr><td><code>x</code> <span class="optional">optional</span></td><td class="type">number</td><td>where the noise is (default: the hunter)</td></tr>
+<tr><td><code>y</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code> <span class="optional">optional</span></td><td class="type">number</td><td></td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="c:attackHunter">
+<h3><a class="hash" href="#c:attackHunter">#</a> <code><span class="fn">c:attackHunter</span>(<span class="p opt">force?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The game's attack: when the hunter is within reach of its mouth it turns to him, plays its attack and kills him (AddDeadBody: <code>creature_attack</code> and <code>player_death</code> fire; god mode and <code>c.canKillHunter</code> apply).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>force</code> <span class="optional">optional</span></td><td class="type">boolean</td><td>true: from any distance</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when it attacked (he was within reach)</td></tr>
+</table>
+</section>
+<section class="entry" id="c:attack">
+<h3><a class="hash" href="#c:attack">#</a> <code><span class="fn">c:attack</span>(<span class="p">other</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>It goes after another creature with its own chase and attack (the fights' code), also while <code>world.fights</code> is off; the victim reacts as in fights (flees, fights back). It ends when either dies or is removed. The same as <code>c.target = other</code>; it works for creatures run by their AI or by a brain that calls <code>c:stockAI()</code>.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>other</code></td><td class="type"><a href="../api/world.html#creature">Creature</a>|nil</td><td>the victim; nil stops</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when one of them cannot fight</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> rex = <span class="a">world</span>.nearest(<span class="s">&quot;trex&quot;</span>)
+<span class="k">local</span> raptor = <span class="a">world</span>.nearest(<span class="s">&quot;velociraptor&quot;</span>)
+raptor:attack(rex)</code></pre>
+</section>
+<section class="entry" id="c:bite">
+<h3><a class="hash" href="#c:bite">#</a> <code><span class="fn">c:bite</span>(<span class="p">other</span>, <span class="p opt">damage?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>A bite from a script, for creatures you drive: its attack animation now and the damage at once (creature_attack, creature_damage, damage, kill).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>other</code></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td>the victim</td></tr>
+<tr><td><code>damage</code> <span class="optional">optional</span></td><td class="type">number</td><td>default: a strong bite of its species</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when the victim was within reach of its mouth</td></tr>
+</table>
+</section>
+<section class="entry" id="c:hurt">
+<h3><a class="hash" href="#c:hurt">#</a> <code><span class="fn">c:hurt</span>(<span class="p">amount</span>, <span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>It takes a hit as from a shot: the damage event, its health, the alarm (it flees or attacks as its species does) and a blood trail; at 0 it dies through the death path.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>amount</code></td><td class="type">number</td><td>damage in the game's health units</td></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td><code>attacker</code> (a Creature), <code>byHunter</code> (the hunter's kill: trophy), <code>calm</code> (no alarm), <code>bleed</code> (default true: a blood trail)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the damage it took (after c.armor and the damage event)</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>c:hurt(<span class="n">3</span>, {calm = <span class="k">true</span>})</code></pre>
+</section>
+<section class="entry" id="c:die">
+<h3><a class="hash" href="#c:die">#</a> <code><span class="fn">c:die</span>(<span class="p opt">opts?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>It dies through the game's path: the kill event, its death animation, a body; the hunter's kill takes the trophy (the drop ship comes, <code>trophy</code> fires).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>opts</code> <span class="optional">optional</span></td><td class="type">table</td><td><code>killer</code> (a Creature), <code>byHunter</code> (the hunter's kill: trophy, credits, statistics), <code>trophy</code> (the trophy whoever killed it)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it was not alive</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>boss:die({byHunter = <span class="k">true</span>})</code></pre>
+</section>
+<section class="entry" id="c:wander">
+<h3><a class="hash" href="#c:wander">#</a> <code><span class="fn">c:wander</span>(<span class="p opt">radius?</span>) <span class="arrow">&rarr;</span> <span class="ret">number?, number?</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Picks a new walk target the way its AI does (a good place within the radius: no steep slope, trees or water).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>radius</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 8048</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number?</td><td>x of its new walk target</td></tr>
+<tr><td class="type">number?</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="c:fleeFrom">
+<h3><a class="hash" href="#c:fleeFrom">#</a> <code><span class="fn">c:fleeFrom</span>(<span class="p">x</span>, <span class="p">z</span>, <span class="p opt">distance?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Sets its walk target that far away from a point, as the AIs flee. With its own AI combine it with <code>c.mood = "flee"</code>; a brain then runs there with <code>c:runTo(c.targetX, c.targetZ)</code>.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>x</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>z</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>distance</code> <span class="optional">optional</span></td><td class="type">number</td><td>default 2048</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>x of its walk target</td></tr>
+<tr><td class="type">number</td><td>z</td></tr>
+</table>
+</section>
+<section class="entry" id="c:nearby">
+<h3><a class="hash" href="#c:nearby">#</a> <code><span class="fn">c:nearby</span>(<span class="p">radius</span>, <span class="p opt">filter?</span>) <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>The creatures near it.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>radius</code></td><td class="type">number</td><td></td></tr>
+<tr><td><code>filter</code> <span class="optional">optional</span></td><td class="type">string|table</td><td>a species id, or {species =, predator = true / false, dead = true}</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>the creatures around it (not itself), nearest first</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">for</span> _, o <span class="k">in</span> ipairs(c:nearby(<span class="n">4000</span>, {predator = <span class="k">true</span>})) <span class="k">do</span> <span class="a">print</span>(o.name) <span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:jump">
+<h3><a class="hash" href="#c:jump">#</a> <code><span class="fn">c:jump</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Its jump / lunge animation with a leap forward (raptors, the Allosaurus, the Spinosaurus, Ice Age's Diatryma ...). Its AI, or c:walkTo / c:runTo, carry the leap on.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when its species has no jump</td></tr>
+</table>
+</section>
+<section class="entry" id="c:roar">
+<h3><a class="hash" href="#c:roar">#</a> <code><span class="fn">c:roar</span>(<span class="p opt">face?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Its roar animation and sound (its AI pauses meanwhile); species without a roar call out with a sound of their own.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>face</code> <span class="optional">optional</span></td><td class="type"><a href="../api/world.html#creature">Creature</a></td><td>turn to this creature while roaring</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>false when it has neither a roar nor a call sound</td></tr>
+</table>
+</section>
+<section class="entry" id="c:stockAI">
+<h3><a class="hash" href="#c:stockAI">#</a> <code><span class="fn">c:stockAI</span>(<span class="p opt">species?</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>One frame of its species' own AI, from inside a brain: the game drives it when your brain has nothing better to do (its fights work then too).</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>species</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>another species whose AI it runs (the animations must line up)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>c.brain = <span class="k">function</span>(c, dt)
+  <span class="k">if</span> c.target <span class="k">then</span> <span class="k">return</span> c:stockAI() <span class="k">end</span>   <span class="c">-- its own chase and bite</span>
+  c:walkTo(homeX, homeZ)
+<span class="k">end</span></code></pre>
+</section>
+<section class="entry" id="c:threat">
+<h3><a class="hash" href="#c:threat">#</a> <code><span class="fn">c:threat</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>What it means to the hunter now.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{predator, attacks, hunting, alerted, mood, distance, heading (1 = it faces the hunter), closing (units per second toward him), eta (seconds, while closing)}</td></tr>
+</table>
+</section>
+<section class="entry" id="c:awareOfHunter">
+<h3><a class="hash" href="#c:awareOfHunter">#</a> <code><span class="fn">c:awareOfHunter</span>() <span class="arrow">&rarr;</span> <span class="ret">string?</span></code></h3>
+<span class="badge since">since API 3</span>
+<div class="desc"><p>Whether it knows about the hunter, and what told it.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">string?</td><td>"sight", "smell", "hearing", "shot", "hurt", "attack", "near", "script" or "unknown"; nothing while it is calm</td></tr>
+</table>
+</section>
+<h2 id="species">Species ids</h2><p>Each game has its own species (<code>game.id()</code> tells which game a mod runs in). <b>Hunts</b>: hunts other creatures when fights are on. <b>Animations</b>: the animation numbers its AI uses (for <code>c.anim</code>).</p>
+<h3 id="species-dinohunter">Dinosaur Hunter (<code>game.id() == "dinohunter"</code>)</h3>
+<table class="fields"><tr><th>id</th><th>type</th><th>Species</th><th>Hunts</th><th>Animations</th></tr>
+<tr><td><code>moschops</code></td><td>7</td><td>Moschops</td><td></td><td>walk 1, run 0, idle 3 4</td></tr>
+<tr><td><code>gallimimus</code></td><td>8</td><td>Gallimimus</td><td></td><td>walk 1, run 0, idle 4 5</td></tr>
+<tr><td><code>dimorphodon</code></td><td>9</td><td>Dimorphodon (flyer)</td><td></td><td>fly 1, 0</td></tr>
+<tr><td><code>pteranodon</code></td><td>10</td><td>Pteranodon (flyer)</td><td></td><td>fly 1, 0</td></tr>
+<tr><td><code>dimetrodon</code></td><td>11</td><td>Dimetrodon</td><td></td><td>walk 0, run 1, idle 2 3</td></tr>
+<tr><td><code>brachiosaurus</code></td><td>12</td><td>Brachiosaurus (cannot die)</td><td></td><td>walk 0, idle 1 2 3</td></tr>
+<tr><td><code>parasaurolophus</code></td><td>16</td><td>Parasaurolophus</td><td></td><td>walk 0, run 1, idle 2 3</td></tr>
+<tr><td><code>ankylosaurus</code></td><td>17</td><td>Ankylosaurus</td><td></td><td>walk 1, run 0, idle 2 3</td></tr>
+<tr><td><code>stegosaurus</code></td><td>18</td><td>Stegosaurus</td><td></td><td>walk 1, run 0, idle 3 4</td></tr>
+<tr><td><code>allosaurus</code></td><td>19</td><td>Allosaurus</td><td>yes</td><td>walk 1, run 0, attack 6, lunge 4</td></tr>
+<tr><td><code>chasmosaurus</code></td><td>20</td><td>Chasmosaurus</td><td></td><td>walk 1, run 0, idle 2 3 4</td></tr>
+<tr><td><code>velociraptor</code></td><td>21</td><td>Velociraptor</td><td>yes</td><td>walk 1, run 0, attack 6, lunge 4</td></tr>
+<tr><td><code>spinosaurus</code></td><td>22</td><td>Spinosaurus</td><td>yes</td><td>walk 1, run 0, idle 3 4, attack 7, lunge 5</td></tr>
+<tr><td><code>ceratosaurus</code></td><td>23</td><td>Ceratosaurus</td><td>yes</td><td>walk 0, run 1, idle 2 3 4, attack 7</td></tr>
+<tr><td><code>trex</code></td><td>24</td><td>Tyrannosaurus rex</td><td>yes</td><td>walk 1, run 0, idle 4 6, roar 2, attack 9</td></tr>
+<tr><td><code>pachycephalosaurus</code></td><td>25</td><td>Pachycephalosaurus</td><td></td><td>walk 0, run 1, idle 4 5</td></tr>
+<tr><td><code>amargasaurus</code></td><td>26</td><td>Amargasaurus</td><td></td><td>walk 1, run 0, idle 3 4 5</td></tr>
+<tr><td><code>oviraptor</code></td><td>27</td><td>Oviraptor</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>troodon</code></td><td>28</td><td>Troodon</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>utahraptor</code></td><td>29</td><td>Utahraptor</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>carnotaurus</code></td><td>30</td><td>Carnotaurus</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>gigantoraptor</code></td><td>31</td><td>Gigantoraptor</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>coelophysis</code></td><td>32</td><td>Coelophysis</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>iguanodon</code></td><td>33</td><td>Iguanodon</td><td></td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+<tr><td><code>dilophosaurus</code></td><td>35</td><td>Dilophosaurus (unreleased in the original; its files ship with the game)</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 7, lunge 9</td></tr>
+</table>
+<h3 id="species-iceage">Ice Age (<code>game.id() == "iceage"</code>)</h3>
+<table class="fields"><tr><th>id</th><th>type</th><th>Species</th><th>Hunts</th><th>Animations</th></tr>
+<tr><td><code>pig</code></td><td>107</td><td>Pig</td><td></td><td>walk 0, run 1, idle 2 3 4</td></tr>
+<tr><td><code>archaeopteryx</code></td><td>108</td><td>Archaeopteryx (flyer)</td><td></td><td>fly 1, 0</td></tr>
+<tr><td><code>brontoteriy</code></td><td>116</td><td>Brontoteriy</td><td></td><td>walk 0, run 1, idle 2 3 4, attack 7</td></tr>
+<tr><td><code>wildboar</code></td><td>117</td><td>Wild Boar</td><td></td><td>walk 0, run 1, idle 2 3 4, attack 7</td></tr>
+<tr><td><code>wolf</code></td><td>118</td><td>Wolf</td><td>yes</td><td>walk 0, run 1, idle 2 3 4, attack 8</td></tr>
+<tr><td><code>rhinoceros</code></td><td>119</td><td>Wooly Rhinoceros</td><td></td><td>walk 0, run 1, idle 2 3 4, attack 7</td></tr>
+<tr><td><code>diatryma</code></td><td>120</td><td>Diatryma</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 8, lunge 4</td></tr>
+<tr><td><code>deer</code></td><td>121</td><td>Megaloceros</td><td></td><td>walk 0, run 1, idle 2 3, attack 6</td></tr>
+<tr><td><code>smilodon</code></td><td>122</td><td>Smilodon</td><td>yes</td><td>walk 0, run 1, idle 2 3 4, attack 8</td></tr>
+<tr><td><code>mammoth</code></td><td>123</td><td>Mammoth</td><td></td><td>walk 0, run 1, idle 2 3, attack 6</td></tr>
+<tr><td><code>bear</code></td><td>124</td><td>Bear</td><td>yes</td><td>walk 0, run 1, idle 2 3 4, attack 7</td></tr>
+<tr><td><code>indricothere</code></td><td>125</td><td>Indricotherium</td><td></td><td>walk 0, run 1, idle 2 3 4 8 10, attack 7, lunge 11</td></tr>
+<tr><td><code>hyaenodon</code></td><td>126</td><td>Hyaenodon</td><td>yes</td><td>walk 0, run 1, idle 2 3, attack 6</td></tr>
+<tr><td><code>bigfoot</code></td><td>127</td><td>The Yeti</td><td>yes</td><td>walk 0, run 1, idle 3 2 4, attack 7</td></tr>
+<tr><td><code>doedicurus</code></td><td>128</td><td>Doedicurus</td><td></td><td>walk 0, run 1, idle 2 3 7 9, attack 10</td></tr>
+<tr><td><code>andrewsarchus</code></td><td>129</td><td>Andrewsarchus</td><td>yes</td><td>walk 0, run 1, idle 2 3 7 9, attack 6, lunge 10</td></tr>
+<tr><td><code>titanis</code></td><td>130</td><td>Titanis</td><td>yes</td><td>walk 0, run 1, idle 2 3 7 9, attack 6, lunge 10</td></tr>
+</table></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

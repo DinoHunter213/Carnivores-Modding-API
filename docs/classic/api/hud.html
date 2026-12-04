@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hud - Lua API</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html" class="current">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1>hud</h1>
+<p class="lead">The game's own HUD: hide, move or resize its parts, open and close the hunt's menu.</p>
+<div class="intro"><p>The game draws its HUD itself: the MENU tab, the health bar, the ammo count, the compass and the rest. <code>hud</code> hides,
+moves and resizes those parts, so a mod can make them bigger, put them elsewhere, replace them with its own drawing
+(<code>draw.*</code>) or clear the screen. Hidden parts stay
+hidden until a mod shows them again, or the scripts reload (F9).</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>What it is</th>
+<th>Move / resize</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>menu</code></td>
+<td>the MENU tab at the top, and the click on it; the menu still opens with Esc or <code>hud.openMenu</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>health</code></td>
+<td>the health bar (shown while hurt)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>ammo</code></td>
+<td>the ammo count and "out of ammo"</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>credits</code></td>
+<td>the credits earned in this hunt</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>compass</code></td>
+<td>the compass</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>trophy</code></td>
+<td>the trophy info window (after a kill, in the trophy room)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>survive</code></td>
+<td>Survive mode's time, score and wave</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>evacuation</code></td>
+<td>the evacuation / relocation countdown</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>keyhints</code></td>
+<td>the key hints (resupply, trophy room keys)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>binoculars</code></td>
+<td>the binoculars' sight and their target's name, weight and distance</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Offsets are in the same units as <code>draw</code> (pixels of the draw event, x to the right, y down); sizes are factors of the
+game's own size (1 = normal, 0.25 to 4). Esc reaches mods first, as
+the <code>back</code> event, which a mod may cancel.</p></div>
+<div class="toc"><h4>On this page</h4><ul>
+<li><a href="#hud.hide"><code>hud.hide</code></a></li>
+<li><a href="#hud.show"><code>hud.show</code></a></li>
+<li><a href="#hud.shown"><code>hud.shown</code></a></li>
+<li><a href="#hud.offset"><code>hud.offset</code></a></li>
+<li><a href="#hud.scale"><code>hud.scale</code></a></li>
+<li><a href="#hud.elements"><code>hud.elements</code></a></li>
+<li><a href="#hud.reset"><code>hud.reset</code></a></li>
+<li><a href="#hud.openMenu"><code>hud.openMenu</code></a></li>
+<li><a href="#hud.closeMenu"><code>hud.closeMenu</code></a></li>
+<li><a href="#hud.menuOpen"><code>hud.menuOpen</code></a></li>
+</ul></div>
+<h2>Functions</h2>
+<section class="entry" id="hud.hide">
+<h3><a class="hash" href="#hud.hide">#</a> <code><span class="fn">hud.hide</span>(<span class="p">name</span>, <span class="p">...</span>)</code></h3>
+<div class="desc"><p>Hides parts of the game's HUD.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>an element, or "all"</td></tr>
+<tr><td><code>...</code></td><td class="type">string</td><td>more elements</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- no MENU tab: Esc opens the menu</span>
+<span class="a">hud</span>.hide(<span class="s">&quot;menu&quot;</span>)
+<span class="c">-- a clean screen for a cinematic</span>
+<span class="a">hud</span>.hide(<span class="s">&quot;all&quot;</span>)</code></pre>
+</section>
+<section class="entry" id="hud.show">
+<h3><a class="hash" href="#hud.show">#</a> <code><span class="fn">hud.show</span>(<span class="p">name</span>, <span class="p">...</span>)</code></h3>
+<div class="desc"><p>Shows hidden parts again.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>an element, or "all"</td></tr>
+<tr><td><code>...</code></td><td class="type">string</td><td>more elements</td></tr>
+</table>
+</section>
+<section class="entry" id="hud.shown">
+<h3><a class="hash" href="#hud.shown">#</a> <code><span class="fn">hud.shown</span>(<span class="p">name</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether a part is shown.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>an element</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section>
+<section class="entry" id="hud.offset">
+<h3><a class="hash" href="#hud.offset">#</a> <code><span class="fn">hud.offset</span>(<span class="p">name</span>, <span class="p opt">dx?</span>, <span class="p opt">dy?</span>) <span class="arrow">&rarr;</span> <span class="ret">number, number</span></code></h3>
+<div class="desc"><p>Moves a part of the HUD by dx, dy from its own place (0, 0 puts it back); without dx, dy it only returns the offset.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a movable element</td></tr>
+<tr><td><code>dx</code> <span class="optional">optional</span></td><td class="type">number</td><td>to the right</td></tr>
+<tr><td><code>dy</code> <span class="optional">optional</span></td><td class="type">number</td><td>down</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>dx</td></tr>
+<tr><td class="type">number</td><td>dy</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- the compass a bit higher, the health bar to the bottom</span>
+<span class="a">hud</span>.offset(<span class="s">&quot;compass&quot;</span>, <span class="n">0</span>, -<span class="n">40</span>)
+<span class="k">local</span> w, h = <span class="a">draw</span>.screen()
+<span class="a">hud</span>.offset(<span class="s">&quot;health&quot;</span>, <span class="n">0</span>, h - <span class="n">80</span>)</code></pre>
+</section>
+<section class="entry" id="hud.scale">
+<h3><a class="hash" href="#hud.scale">#</a> <code><span class="fn">hud.scale</span>(<span class="p">name</span>, <span class="p opt">factor?</span>) <span class="arrow">&rarr;</span> <span class="ret">number</span></code></h3>
+<div class="desc"><p>Makes a part of the HUD bigger or smaller; without a factor it only returns it. The compass grows away from its corner, texts and bars around their own place.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>name</code></td><td class="type">string</td><td>a movable element</td></tr>
+<tr><td><code>factor</code> <span class="optional">optional</span></td><td class="type">number</td><td>its size: 1 = normal (0.25 to 4)</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">number</td><td>the factor</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- a compass twice as big, a bigger health bar</span>
+<span class="a">hud</span>.scale(<span class="s">&quot;compass&quot;</span>, <span class="n">2</span>)
+<span class="a">hud</span>.scale(<span class="s">&quot;health&quot;</span>, <span class="n">1.5</span>)</code></pre>
+</section>
+<section class="entry" id="hud.elements">
+<h3><a class="hash" href="#hud.elements">#</a> <code><span class="fn">hud.elements</span>() <span class="arrow">&rarr;</span> <span class="ret">table</span></code></h3>
+<div class="desc"><p>Every element, for menus that list them.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">table</td><td>{{name, description, movable, shown, scale}, ...}</td></tr>
+</table>
+</section>
+<section class="entry" id="hud.reset">
+<h3><a class="hash" href="#hud.reset">#</a> <code><span class="fn">hud.reset</span>()</code></h3>
+<div class="desc"><p>Shows every part, normal size, in its own place.</p></div>
+</section>
+<section class="entry" id="hud.openMenu">
+<h3><a class="hash" href="#hud.openMenu">#</a> <code><span class="fn">hud.openMenu</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<span class="badge">hunt only</span>
+<div class="desc"><p>Opens the hunt's menu (ESCAPE / RESTART / OPTIONS), like Esc. Not while the hunter is dead or being evacuated.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether the menu is open now</td></tr>
+</table>
+</section>
+<section class="entry" id="hud.closeMenu">
+<h3><a class="hash" href="#hud.closeMenu">#</a> <code><span class="fn">hud.closeMenu</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Closes the hunt's menu.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>whether it was open</td></tr>
+</table>
+</section>
+<section class="entry" id="hud.menuOpen">
+<h3><a class="hash" href="#hud.menuOpen">#</a> <code><span class="fn">hud.menuOpen</span>() <span class="arrow">&rarr;</span> <span class="ret">boolean</span></code></h3>
+<div class="desc"><p>Whether the hunt's menu is open.</p></div>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td></td></tr>
+</table>
+</section></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

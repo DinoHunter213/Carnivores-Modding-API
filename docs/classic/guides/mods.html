@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mod folders, load order, file mods</title>
+<script>try { if (localStorage.getItem("docs-style") === "new") { var r = new URL("../" || "./", location.href).href;
+  if (location.href.indexOf(r) === 0) location.replace(new URL("../", r).href + location.href.slice(r.length)); } } catch (e) {}</script>
+<link rel="stylesheet" href="../style.css"></head>
+<body><aside id="side"><div class="brand"><a href="../index.html">Carnivores <span>modding</span></a></div>
+<input id="search" type="search" placeholder="Search the API (/)" autocomplete="off">
+<ul id="results"></ul>
+<nav id="nav">
+<h4>Guides</h4><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../guides/getting-started.html">Getting started</a></li>
+<li><a href="../guides/mods.html" class="current">Mod folders, load order, file mods</a></li>
+<li><a href="../guides/scripting.html">Scripting basics</a></li>
+<li><a href="../guides/examples.html">Examples</a></li>
+<li><a href="../guides/behaviour.html">Creature behaviour and AI</a></li>
+<li><a href="../guides/content.html">Content packs: species, weapons, maps, prices</a></li>
+<li><a href="../guides/menus.html">Menus and pages in the game&#x27;s style</a></li>
+<li><a href="../guides/data.html">Game data: every field from Lua</a></li>
+<li><a href="../guides/shaders.html">Shaders: the picture from Lua</a></li>
+<li><a href="../guides/gltf.html">Models from Blender: glTF</a></li>
+<li><a href="../guides/network.html">Multiplayer and networking</a></li>
+<li><a href="../guides/world.html">Zones, populations, herds and packs</a></li>
+<li><a href="../guides/weather.html">Weather: rain, storms, snow and fog</a></li>
+<li><a href="../guides/formats.html">Data file formats</a></li>
+<li><a href="../guides/files.html">The game&#x27;s files</a></li>
+<li><a href="../guides/troubleshooting.html">Troubleshooting</a></li>
+</ul><h4>Lua API</h4><ul>
+<li><a href="../events.html">Events</a></li>
+<li><a href="../api/globals.html">Globals and the sandbox</a></li>
+<li><a href="../api/events.html">events (on, emit)</a></li>
+<li><a href="../api/game.html">game</a></li>
+<li><a href="../api/player.html">player</a></li>
+<li><a href="../api/world.html">world</a></li>
+<li><a href="../api/camera.html">camera</a></li>
+<li><a href="../api/ui.html">ui</a></li>
+<li><a href="../api/draw.html">draw</a></li>
+<li><a href="../api/hud.html">hud</a></li>
+<li><a href="../api/sound.html">sound</a></li>
+<li><a href="../api/keys.html">keys</a></li>
+<li><a href="../api/touch.html">touch</a></li>
+<li><a href="../api/timer.html">timer</a></li>
+<li><a href="../api/mod.html">mod</a></li>
+<li><a href="../api/mods.html">mods</a></li>
+<li><a href="../api/net.html">net</a></li>
+<li><a href="../api/content.html">content</a></li>
+<li><a href="../api/json.html">json</a></li>
+<li><a href="../api/extras.html">math, string, table extras</a></li>
+<li><a href="../api/weapons.html">weapons</a></li>
+<li><a href="../api/equipment.html">equipment</a></li>
+<li><a href="../api/hunt.html">hunt</a></li>
+<li><a href="../api/profile.html">profile</a></li>
+<li><a href="../api/ai.html">ai</a></li>
+<li><a href="../api/menu.html">menu</a></li>
+<li><a href="../api/zone.html">zone</a></li>
+<li><a href="../api/group.html">group</a></li>
+<li><a href="../api/population.html">population</a></li>
+<li><a href="../api/shader.html">shader</a></li>
+<li><a href="../api/weather.html">weather</a></li>
+<li><a href="../types.html">Types (Creature, Color ...)</a></li>
+</ul><h4>Downloads</h4><ul>
+<li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
+</ul></nav></aside><main><article><h1 id="mod-folders-load-order-file-mods">Mod folders, load order, file mods</h1>
+<h2 id="where-mods-live">Where mods live</h2>
+<p>Every mod is a <strong>folder</strong> or a <strong>.zip file</strong> in the <code>mods</code> folder next to the game's executable. Both games of the PC
+port, Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, share this one folder; each game loads only the mods made
+for it (<a href="#games">Games</a>):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>carnivores.exe            (or carnivores on Linux)
+data/                     Dinosaur Hunter&#x27;s own files (made by the first-run setup from your APK)
+data-iceage/              Ice Age&#x27;s own files
+mods/
+  modlist.txt             the load order (the game writes it)
+  hello/                  a mod as a folder
+    mod.json
+    main.lua
+  RaptorPack.zip          a mod as a zip (the same files inside)
+</code></pre>
+<p>A zip is unpacked by the game into <code>mods/.unpacked/</code> (again whenever the zip is newer). Its id is the zip's file name,
+<code>RaptorPack.zip</code>. Inside the zip, <code>mod.json</code> and <code>main.lua</code> sit at the top, or in the one folder that holds the whole
+mod (a zip made from the mod's folder): the game then reads the mod from that folder. A folder that holds nothing but
+the mod's own folder (<code>mods/hello/hello/mod.json</code>) is read the same way. The game files a mod replaces may sit in any
+folder inside it.</p>
+<p>To delete a mod, select it in the Mods screen and press <strong>Remove...</strong>: its folder (or zip) goes, its saved data and
+settings stay. A mod that came from the phone's <em>Use a folder</em> folder is deleted there instead.</p>
+<h3 id="from-the-community-site">From the community site</h3>
+<p>The Mods screen's <strong>Community mods</strong> tab (from 2.5.0) lists the mods submitted to the
+<a href="https://dinohunter213.github.io/Carnivores-Community-Mods/">community site</a> that run in your game and its version:
+Ice Age mods in Ice Age, nothing that needs a newer game (<strong>All games and versions</strong> shows the rest). <strong>Install</strong>
+downloads a mod, checks it against the site's checksum and puts it into <code>mods/&lt;id&gt;/</code> (a folder named by its id on the
+site), switched on at the end of the load order; the mods it requires come with it. <strong>Update</strong> appears when the site
+has a newer version, <strong>Remove</strong> deletes it (its saved data and settings stay). The game contacts the site only once
+you open the tab. On Linux it uses the system's libcurl, which nearly every desktop has.</p>
+<p>When something keeps a mod from working, the Mods screen shows its name in orange; select it to read why (a <code>main.lua</code>
+saved as <code>main.lua.txt</code>, a <code>mod.json</code> that is not valid JSON, the mod's folder buried deeper inside, a mod with nothing
+but <code>mod.json</code>). The log says the same in lines starting <code>mods: &lt;id&gt;:</code>.</p>
+<h3 id="on-an-android-phone">On an Android phone</h3>
+<p>The Android edition keeps its mods folder in <code>Android/data/io.github.dinohunter213.carnivores/files/mods</code>, which file
+managers cannot open on Android 11 and later (a computer over USB can). Three ways to get mods there:</p>
+<ul>
+<li><strong>Import mod (.zip)</strong> in the MODS screen (Installed tab): pick the zip with the system's file picker.</li>
+<li><strong>Open with</strong> / <strong>Share</strong>: tap a downloaded mod zip (in the browser's downloads or a file manager) and choose
+  <em>Carnivores (Modded)</em>; the MODS screen opens and imports it.</li>
+<li><strong>Use a folder...</strong> (for modders), in the same tab: pick a folder of your phone, e.g. <code>Download/mods</code>. Its mods
+  (sub-folders and zips) are copied into the app's mods folder at every start and on <em>Reload scripts</em>: new and changed
+  files are copied, files you deleted there are deleted from the copy. Keep the mods in that folder: a mod you delete
+  there is deleted from the game too. Edit a mod's Lua in any editor app, then tap <em>Reload scripts</em>. <em>Stop using this
+  folder</em> keeps the copies as they are.</li>
+</ul>
+<p>An imported zip must be a mod: <code>mod.json</code> at its top (the zip is used as it is), or inside the one folder that holds
+the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an
+import, <em>Apply</em> loads it.</p>
+<h2 id="modjson">mod.json</h2>
+<p>Optional, but every published mod should have one:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{
+  &quot;name&quot;: &quot;Raptor Pack&quot;,
+  &quot;version&quot;: &quot;1.2.0&quot;,
+  &quot;author&quot;: &quot;Nedry&quot;,
+  &quot;description&quot;: &quot;Smarter raptors that hunt in packs, and two new raptor species.&quot;,
+  &quot;games&quot;: [&quot;dinohunter&quot;],
+  &quot;main&quot;: &quot;main.lua&quot;,
+  &quot;api&quot;: 1,
+  &quot;requires&quot;: [&quot;uilib&quot;],
+  &quot;optional&quot;: [&quot;scoreboard&quot;]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>shown in the Mods screen and the mod menu (default: the id)</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>any text; shown next to the name</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>shown in the Mods screen</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>shown in the Mods screen</td>
+</tr>
+<tr>
+<td><code>games</code></td>
+<td>the games the mod is made for: <code>["dinohunter"]</code>, <code>["iceage"]</code> or <code>["dinohunter", "iceage"]</code>; without it, Dinosaur Hunter only (<a href="#games">Games</a>)</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>the Lua file that starts the mod (default <code>main.lua</code>); no main file = not a script mod</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>the lowest modding API version the mod needs (<code>game.apiVersion()</code>); an older game shows the mod as failed with the reason instead of running it</td>
+</tr>
+<tr>
+<td><code>requires</code></td>
+<td>ids of mods it cannot work without: it loads after them, and does not run when one is missing, off or failed</td>
+</tr>
+<tr>
+<td><code>optional</code></td>
+<td>ids of mods it uses when they are there: it loads after them</td>
+</tr>
+</tbody>
+</table>
+<p>JSON comments (<code>//</code>) and trailing commas are allowed in every JSON file the mod loader and the Lua API read.</p>
+<h2 id="games">Games</h2>
+<p>The PC port runs two games: Carnivores: Dinosaur Hunter HD (<code>"dinohunter"</code>) and Carnivores: Ice Age (<code>"iceage"</code>).
+Each is its own copy of the game; one <code>mods</code> folder serves both, and mod.json <code>"games"</code> says which game a mod is for:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{ &quot;name&quot;: &quot;Creature Labels&quot;, &quot;games&quot;: [&quot;dinohunter&quot;, &quot;iceage&quot;] }
+</code></pre>
+<ul>
+<li>A mod <strong>without <code>"games"</code></strong> (or without a mod.json) is a Dinosaur Hunter mod: the mods made before Ice Age came keep
+  working as they are, and Ice Age leaves them alone.</li>
+<li>Each game <strong>sees only its own mods</strong>: the Mods screen lists them, only they load (files, content packs, scripts),
+  <code>mods.list()</code> returns them. The other game's mods stay in the folder and in <code>modlist.txt</code>, untouched; the mod menu's
+  <strong>Installed</strong> tab (F1) lists every mod with its games.</li>
+<li>A mod for both games runs the same scripts in each; <code>game.id()</code> tells it which game it is in, so it can pick species
+  (<code>"trex"</code> or <code>"mammoth"</code>), texts or maps. The species of each game are in the
+  <a href="../api/world.html#species">species tables</a>.</li>
+<li>File mods and content packs name game files and species, which differ between the games (Ice Age has its own
+  animals, five maps, its own texts: <a href="files.html#ice-age">The game's files</a>), so most of them are made for one game.</li>
+</ul>
+<h2 id="load-order">Load order</h2>
+<p>The Mods screen (main menu → <strong>MODS</strong>) lists every mod with a checkbox (on / off) and arrows (order). <strong>Apply</strong> saves
+the order to <code>mods/modlist.txt</code> and reloads the scripts. The file is plain text: one mod id per line, top first,
+<code>-</code> in front of a switched-off mod:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code># Load order: later lines win. A leading &#x27;-&#x27; switches a mod off.
+# One list for both games: each game loads the mods whose mod.json &quot;games&quot; names it.
+HuntersPack.zip
+hello
+-old_test_mod
+</code></pre>
+<p><strong>Later wins.</strong> When two mods have a file with the same name, the one lower in the list is used; the Mods screen shows
+these conflicts. Scripts (<code>.lua</code>) and content packs' <code>.json</code> files are read from each mod's own folder, so every script
+mod's <code>main.lua</code> is its own and never a conflict. Script mods load in list order too, and content packs apply in list order (a later pack overrides
+the same entry of an earlier one). New mods are added at the end, switched on.</p>
+<h2 id="file-mods-replacing-and-adding-game-files">File mods: replacing and adding game files</h2>
+<p>The game opens its files <strong>by file name only</strong>: the folders inside <code>data/</code> do not matter for lookups. So a mod file
+named like a game file replaces it, wherever it sits in the mod:</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>mods/BlueRex/tirex.cat        replaces the T-Rex (model, animations and sounds)
+mods/QuietGun/shot1.wav       replaces a gunshot sound (example name)
+</code></pre>
+<p>A file with a new name is simply added; content packs and scripts use added files (new models, sounds, maps).</p>
+<p>What can be replaced, and the formats: <a href="files.html">The game's files</a> lists every file group, and
+<a href="formats.html">Data file formats</a> documents each format byte by byte.</p>
+<p><strong>When changes apply:</strong> files are looked up again when you press Apply or Look again in the Mods screen. Files the
+game already loaded (the menu art, the current map, species already in memory) change after a restart or the next
+time the game loads them (the next hunt, for maps and creatures).</p>
+<p>Files a mod's scripts read with <code>mod.read</code>, or sounds it plays with <code>sound.play</code>, are found the same way, so a
+script mod can ship its own <code>.wav</code> files and JSON data.</p>
+<h2 id="mod-data-and-settings">Mod data and settings</h2>
+<p>Script mods save their data with <code>mod.save</code> into the game's save folder, <code>moddata/&lt;id&gt;.json</code>; settings declared with
+<code>mod.setting</code> go to <code>moddata/&lt;id&gt;.settings.json</code>. The save folder is <code>%APPDATA%\carnivores</code> on Windows and
+<code>~/.local/share/carnivores</code> on Linux; Ice Age has its own, <code>carnivores-iceage</code>, so a mod for both games keeps separate
+data and settings in each. Deleting a mod's files there resets it.</p>
+<h2 id="publishing-a-mod">Publishing a mod</h2>
+<ul>
+<li>Zip the mod's folder contents (or the folder) as <code>YourMod.zip</code>; players drop it into <code>mods</code>.</li>
+<li>Or submit it to the <a href="https://dinohunter213.github.io/Carnivores-Community-Mods/">community site</a> (<strong>Submit a mod</strong>):
+  once it is approved, players find it in the game's Community mods tab and install it with one tap.</li>
+<li>Never include the game's own files unchanged: players have them already, and they are Tatem's. Ship only your own
+  or changed files.</li>
+<li>Give the mod a <code>mod.json</code> with a version and its <code>"games"</code>, and say in the description which other mods it needs.</li>
+</ul></article>
+<footer>Carnivores: Dinosaur Hunter HD &amp; Ice Age &mdash; Modding API reference, for Windows, Linux and Android. The games and
+their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.
+<br><a class="style-switch" data-to="new" href="../../index.html">Switch to the new style</a></footer></main>
+<script>var ROOT = "../";</script><script src="../search-index.js"></script><script src="../site.js"></script>
+</body></html>

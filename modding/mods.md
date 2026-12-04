@@ -27,6 +27,16 @@ folder inside it.
 To delete a mod, select it in the Mods screen and press **Remove...**: its folder (or zip) goes, its saved data and
 settings stay. A mod that came from the phone's *Use a folder* folder is deleted there instead.
 
+### From the community site
+
+The Mods screen's **Community mods** tab (from 2.5.0) lists the mods submitted to the
+[community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) that run in your game and its version:
+Ice Age mods in Ice Age, nothing that needs a newer game (**All games and versions** shows the rest). **Install**
+downloads a mod, checks it against the site's checksum and puts it into `mods/<id>/` (a folder named by its id on the
+site), switched on at the end of the load order; the mods it requires come with it. **Update** appears when the site
+has a newer version, **Remove** deletes it (its saved data and settings stay). The game contacts the site only once
+you open the tab. On Linux it uses the system's libcurl, which nearly every desktop has.
+
 When something keeps a mod from working, the Mods screen shows its name in orange; select it to read why (a `main.lua`
 saved as `main.lua.txt`, a `mod.json` that is not valid JSON, the mod's folder buried deeper inside, a mod with nothing
 but `mod.json`). The log says the same in lines starting `mods: <id>:`.
@@ -152,6 +162,8 @@ data and settings in each. Deleting a mod's files there resets it.
 ## Publishing a mod
 
 - Zip the mod's folder contents (or the folder) as `YourMod.zip`; players drop it into `mods`.
+- Or submit it to the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) (**Submit a mod**):
+  once it is approved, players find it in the game's Community mods tab and install it with one tap.
 - Never include the game's own files unchanged: players have them already, and they are Tatem's. Ship only your own
   or changed files.
 - Give the mod a `mod.json` with a version and its `"games"`, and say in the description which other mods it needs.

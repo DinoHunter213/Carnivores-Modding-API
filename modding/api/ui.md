@@ -24,7 +24,7 @@ the same label in one window need `ui.id` or a `"label##unique"` suffix (ImGui s
 
 ### `ui.window(title, fn, options?)` &rarr; `boolean`
 
-A window. Call it from a `draw` handler every frame it should show.
+A window. Call it from a `draw` handler every frame it should show. On the PC, from 2.5.0, w and h grow with the game's lettering of the mod screens (about 1.5 times: what fitted in 2.4 still fits), and a window that would reach past the screen's edge is moved in.
 
 | Parameter | Type | |
 |---|---|---|

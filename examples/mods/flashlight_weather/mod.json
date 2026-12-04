@@ -1,0 +1,8 @@
+{
+  "name": "Flashlight & Weather",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "Nightfall's flashlight in every hunt: F (phone: the flashlight button) turns it on and off. And the hunt's weather from the mod menu's Weather tab: rain, thunderstorms, fog, clouds, snow and Nightfall's black rainy night, set to stay for your next hunts.",
+  "games": ["dinohunter", "iceage"],
+  "api": 4
+}

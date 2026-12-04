@@ -1,0 +1,23 @@
+// Manya Jungle under a new name, at night only. Nothing else lives here tonight: no residents, no animals (an
+// empty jungle is half the fear). The script makes the rest. From API 5 the map starts its hunt from the map page, for
+// The Caller, with the pistol only and no equipment ("loadout"); older games skip the field and show the usual pages.
+{
+  "id": "nightfall",
+  "terrain": "area4",
+  "name": "Nightfall",
+  "info": "Manya Jungle after dark. The survey team\nwent silent here three nights ago.\n\nPickup at dawn.",
+  "times": ["night"],
+  "price": 0,
+  "icon": "button_area_active_4",
+  "iconLocked": "button_area_inactive_4",
+  "iconColor": [150, 160, 190],
+  "species": [],
+  "huntable": ["the_caller"],
+  "loadout": {"weapons": ["pistol"], "equipment": []},
+  "hunt": {
+    "ambientCount": [0, 0],
+    "dinoCount": [0, 0],
+    "bonus": {"count": 0, "spawns": 0},
+    "nearPlayer": false
+  }
+}

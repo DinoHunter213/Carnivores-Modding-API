@@ -21,11 +21,11 @@ reloaded (F9, Reload scripts).
 
 *Since API 3.*
 
-Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge.
+Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge. An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.
 
 | Parameter | Type | |
 |---|---|---|
-| `options` | `table` | label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always") |
+| `options` | `table` | label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always"); since API 5: icon (an image of the mod: the button is then drawn the game's way: its yellow disc with the picture cut out of it), replace ("binoculars", "call", "weapon", "fire" or "resupply": the game's button of that name makes way, and this one takes its place and size while the game shows it) |
 
 | Returns | |
 |---|---|
@@ -36,6 +36,24 @@ keys.bind("B", spawnBoss)
 touch.button({label = "BOSS", key = "B"})            -- or: keys.bind("B", spawnBoss, {touch = {label = "BOSS"}})
 
 touch.button({label = "FLARE", x = -100, y = -260, size = 80, onTap = function() fireFlare() end})
+
+-- API 5: a flashlight in the binoculars' place, drawn like the game's buttons
+touch.button({label = "LIGHT", icon = "hud/light.png", replace = "binoculars", onTap = toggleLight})
+```
+
+### `touch.icon(id, file)`
+
+*Since API 5.*
+
+Changes a button's icon (a toggle can show its state).
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `integer` | a button id |
+| `file` | `string` | an image of the mod |
+
+```lua
+touch.icon(lightButton, on and "hud/light_on.png" or "hud/light.png")
 ```
 
 ### `touch.remove(id)` &rarr; `boolean`
