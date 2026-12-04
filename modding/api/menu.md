@@ -270,6 +270,27 @@ on("menu_action", function(e)
 end)
 ```
 
+### `menu.startHunt(options)` &rarr; `boolean, string?`
+
+*Since API 6.*
+
+Starts a hunt from the menus as if the player had chosen this in the hunt menu and pressed HUNT: at least one species, a weapon unless in observer mode, one weapon per slot, a map's `huntable` species only; in Dinosaur Hunter the map, the species and the weapons need their licences (observer mode: none) and the ammunition is paid from the credits as the menu pays it. The choice stays the hunt menu's, so Again starts the same hunt; Done goes back to the main menu (not to the game's hunt menu). A mod's own hunt screen uses it; mods for older games check `if menu.startHunt then`.
+
+| Parameter | Type | |
+|---|---|---|
+| `options` | `table` | map (an id), time ("dawn", "day" or "night", default day), observer (true: the camera, no weapons), species = {ids}, weapons = {ids}, equipment = {ids} |
+
+| Returns | |
+|---|---|
+| `boolean` | true when the hunt starts |
+| `string?` | why not |
+
+```lua
+local ok, why = menu.startHunt({map = "area1", time = "dawn", species = {"parasaurolophus", "stegosaurus"},
+                                weapons = {"shotgun"}, equipment = {"camouflage"}})
+if not ok then game.message(why) end
+```
+
 ### `menu.loadSprites(file)` &rarr; `integer`
 
 *Since API 3.*

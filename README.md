@@ -15,10 +15,14 @@ everything.**
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
 ![Dinosaur Hunter HD + Ice Age](https://img.shields.io/badge/games-Dinosaur%20Hunter%20HD%20%2B%20Ice%20Age-2f7f8f)
 ![Lua 5.4 mods](https://img.shields.io/badge/mods-Lua%205.4-4a4aa8)
-![Version](https://img.shields.io/badge/version-2.5.0-a33a2a)
+![Version](https://img.shields.io/badge/version-2.6.0-a33a2a)
+[![Downloads](https://img.shields.io/github/downloads/DinoHunter213/Carnivores-Modding-API/total?label=downloads)](https://github.com/DinoHunter213/Carnivores-Modding-API/releases)
 ![Docs and examples: MIT](https://img.shields.io/badge/docs%20%26%20examples-MIT-555)
 
 </div>
+
+> **This project has served its purpose.** It's finished, and I've stepped back from it. Everything stays up
+> and keeps working. [A note from the developer](A-NOTE-FROM-THE-DEVELOPER.md)
 
 ---
 
@@ -40,9 +44,9 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 | System | File |
 |---|---|
-| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.5.0-windows-x64.zip` |
-| **Linux** x86-64 | `carnivores-pc-2.5.0-linux-x64.tar.gz` |
-| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.5.0.apk` |
+| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.6.0-windows-x64.zip` |
+| **Linux** x86-64 | `carnivores-pc-2.6.0-linux-x64.tar.gz` |
+| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.6.0.apk` |
 
 ## Features
 
@@ -52,7 +56,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 | 🔀 **Switch anytime** | **More → Switch to Ice Age / Dinosaur Hunter** on the main menu restarts in the other game. Not set up yet? The setup asks for it first. |
 | 🦖 **Dinosaur Hunter HD** | All hunting areas, dinosaurs and weapons of 2.0.1, Hunt and Survive, the trophy room and the camera. |
 | 🦣 **Ice Age** | Its 5 hunting areas and 17 animals (15 to hunt): mammoth, smilodon, woolly rhinoceros, bear, wolf, the yeti and more, its weapons and the trophy room. |
-| 🖱️ **On the PC** | Mouse look, every key and mouse button rebindable, fullscreen or any window size, two-column main menus with Quit. Native Windows and Linux builds. |
+| 🖱️ **On the PC** | Mouse look, every key and mouse button rebindable, game controllers and the Steam Deck, fullscreen or any window size, two-column main menus with Quit. Native Windows and Linux builds. |
 | 👆 **On the phone** | The games' own touch controls and phone layout, lefty mode and firing options, landscape clear of the camera cutout. One-tap setup from the installed game; long-press the app icon to start either game. |
 | 🚫 **No store, no ads** | No in-app purchases, ads, video unlocks, accounts or "Pro" upgrade in either game. Credits come from hunting, as in the original full games. |
 | 🧩 **Community mods** | **MODS → Community mods** lists the mods shared on the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) that run in your game: install, update or remove one with a tap. Share your own there too. |
@@ -89,7 +93,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Windows and Linux
 
-1. **Download** `carnivores-pc-2.5.0-windows-x64.zip` or `carnivores-pc-2.5.0-linux-x64.tar.gz` from the
+1. **Download** `carnivores-pc-2.6.0-windows-x64.zip` or `carnivores-pc-2.6.0-linux-x64.tar.gz` from the
    [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest).
 2. **Unpack** it anywhere and start `carnivores.exe` (Windows) or `./carnivores` (Linux).
 3. **Drop the 2.0.1 APK** of Carnivores: Dinosaur Hunter HD or of Carnivores: Ice Age onto the setup window (an
@@ -99,7 +103,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Android
 
-1. **Download** `carnivores-android-2.5.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
+1. **Download** `carnivores-android-2.6.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
 2. **Open it.** Android asks once to allow installing apps from your browser or file manager.
 3. **Start Carnivores (Modded).** If the original game (2.0.1) is installed, tap **Use the installed …**; otherwise
    choose the 2.0.1 APK of Carnivores: Dinosaur Hunter HD or Carnivores: Ice Age (an `.apk`, or an `.xapk` / `.apks`
@@ -132,6 +136,23 @@ own touch controls.
 | <kbd>R</kbd> | weapon out / away | <kbd>M</kbd> / <kbd>Tab</kbd> | map |
 | <kbd>C</kbd> | call (hold: pick the species) | <kbd>Q</kbd> | resupply |
 | <kbd>Esc</kbd> | the in-hunt menu, back | <kbd>Alt</kbd>+<kbd>F4</kbd> | quit |
+
+**With a controller** — Xbox, PlayStation, Switch Pro and most other pads, and the Steam Deck (as it is, or as a
+non-Steam game through Steam Input); plug one in or pair it at any time:
+
+| Button | Action | Button | Action |
+|---|---|---|---|
+| left stick | move (a light push walks, a full one runs) | L3 | run (hold) |
+| right stick | look | RT | fire / take the picture |
+| LT (hold) | binoculars | R3 | binoculars on / off |
+| A | jump | X | weapon out / away |
+| Y | call (hold: pick the species) | LB / RB | previous / next weapon |
+| D-pad down | resupply | Back / View | map (held: the mod menu) |
+| Start / Menu | the in-hunt menu, back | | |
+
+In the menus the left stick moves a cursor, the D-pad jumps it from button to button, A clicks and B goes back. The
+hunt buttons can be changed like keys (Options → Controls, Controller column); the Controller tab has the deadzone,
+look speed, invert Y, vibration and gyro aiming.
 
 Saves and settings live in `%APPDATA%\carnivores` (Windows) or `~/.local/share/carnivores` (Linux), Ice Age's in
 `carnivores-iceage`; on Android in the app's own storage, one set per game.

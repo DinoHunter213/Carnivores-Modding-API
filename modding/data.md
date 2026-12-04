@@ -126,7 +126,7 @@ shot miss at a distance is the weapon's spread and the kick of the shot before: 
 
 ## The hunter
 
-Read-outs: `player.velocity()`, `player.swimming()`, `player.underwater()`, `player.inWater()`, `player.breath()`,
+Read-outs: `player.velocity()`, `player.worldVelocity()` (API 6), `player.swimming()`, `player.underwater()`, `player.inWater()`, `player.breath()`,
 `player.scoped()`, `player.scanned()` (the creature in the binoculars), `player.killer()`, `player.evacuating()`,
 `player.relocating()`. Impulses: `player.kick(amount)` (a recoil kick of the camera), `player.jump([speed])`.
 
@@ -139,8 +139,29 @@ Overrides (each kept until your mod unloads; `nil` puts the game's value back):
 | `player.jumpPower(k)` | factor 1 on jumps (800 + forward speed x 800) |
 | `player.gravity(g)` | 3000 units/s² |
 | `player.eyeHeight(h)` | 256 (180 or lower is a crouch: creatures see him worse, by the game's own rule) |
+| `player.headBob(k)` (API 6) | factor 1 on the view's bob and roll (0: a steady view; the steps still sound) |
+| `player.aimTurn(k)` (API 6) | 0.5: he turns at half the mouse with a weapon up |
+| `player.mouseSmoothing(n)` (API 6) | 2 frames of mouse look averaged (1: raw) |
 | `player.regenRate(r)`, `player.drownRate(r)`, `player.fogRate(r)` | 4, 12, 64 health per second |
 | `player.maxHealth(h)` | 128 (each hunt starts with it) |
+
+### Walking of your own
+
+The game walks the hunter without momentum: his speed is what the keys ask for, and he stops when they let go. The
+`move` event (API 6) hands his walking to a mod every frame: the keys (`forward`, `strafe`, `run`, `jump`), whether he
+is on the ground, his heading (`fx, fz` forward, `rx, rz` right) and his velocity (`vx, vz`: what he really moved last
+frame, `vy`: his vertical speed). Cancel it and set `vx`, `vz`, and he moves with them; the game's own steps still
+move him, so trees, rocks, slopes and the map's edge stop him as always, and the next frame's `vx`, `vz` say what he
+really did. Set `vy` to jump. Momentum, ice, mud, air control, a jetpack or a grappling hook fit in it.
+
+```lua
+-- ice: he keeps sliding, the keys only push a little
+on("move", function(e)
+  e.vx = e.vx * 0.99 + (e.fx * e.forward + e.rx * e.strafe) * 600 * e.dt
+  e.vz = e.vz * 0.99 + (e.fz * e.forward + e.rz * e.strafe) * 600 * e.dt
+  e.cancelled = true
+end)
+```
 
 The game's own ways out, with their costs and counts: `player.evacuate()`, `player.relocate(x, z)` (the cooldown and,
 in Dinosaur Hunter, a relocation of the profile), `player.resupply()` (one of the hunt's resupplies). Each returns

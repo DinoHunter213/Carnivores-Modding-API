@@ -912,6 +912,11 @@ function player.setWeapon(n) end
 ---@return number # sideways
 ---@return number # vertical
 function player.velocity() end
+--- His velocity in the world: what he really moved in his last step (walls and slopes count), and his vertical speed. The move event's vx, vz.
+---@return number # vx (units/s)
+---@return number # vy (vertical)
+---@return number # vz
+function player.worldVelocity() end
 --- Swimming.
 ---@return boolean # 
 function player.swimming() end
@@ -966,6 +971,18 @@ function player.gravity(g) end
 ---@param h? number 16-2048
 ---@return number # 
 function player.eyeHeight(h) end
+--- A factor on the view's bob and roll as he walks or swims (1). The steps' sounds keep their rhythm. Kept until your mod unloads (every hunt); nil puts the game's value back.
+---@param k? number 0-4 (0: a steady view)
+---@return number # 
+function player.headBob(k) end
+--- How fast he turns with a weapon up, against the mouse (0.5: half; 1: as without a weapon). Kept until your mod unloads (every hunt); nil puts the game's value back.
+---@param k? number 0-2
+---@return number # 
+function player.aimTurn(k) end
+--- The mouse look averaged over this many frames (2). Kept until your mod unloads (every hunt); nil puts the game's value back.
+---@param frames? integer 1-32 (1: raw)
+---@return number # 
+function player.mouseSmoothing(frames) end
 --- Regeneration (4/s). Kept until your mod unloads (every hunt); nil puts the game's value back.
 ---@param r? number health per second
 ---@return number # 
@@ -1556,13 +1573,13 @@ function sound.ambience(volume) end
 
 keys = {}
 --- Calls fn when the key goes down. The game does not see the key, unless fn returns false. With touch, a phone shows an on-screen button for the key (see touch.button); the PC only has the key.
----@param key string key name
+---@param key string key name, or a controller's button ("Pad Y", since 2.6.0)
 ---@param fn function fn(e), the key event
 ---@param options? integer|table a priority, or a table: priority, touch (a touch.button options table: on a phone a button that presses this key; since API 3)
 ---@return integer # listener id (events.off)
 function keys.bind(key, fn, options) end
---- Whether a key is held right now.
----@param key string key name
+--- Whether a key (or a controller's button) is held right now.
+---@param key string key name, or a controller's button ("Pad RT", since 2.6.0)
 ---@return boolean # true while held
 function keys.down(key) end
 --- Mouse position and buttons.
@@ -2389,6 +2406,11 @@ function menu.screen() end
 --- The hunt menu's choice as it stands: what the next hunt would be. price: licences (Dinosaur Hunter) or what the hunt costs against the credits (Ice Age); ammoPrice: paid when the hunt starts (Dinosaur Hunter: ammunition and equipment).
 ---@return table # {map, time ("dawn" "day" "night"), observer, species = {ids}, weapons = {ids}, equipment = {ids}, price, ammoPrice}
 function menu.selection() end
+--- Starts a hunt from the menus as if the player had chosen this in the hunt menu and pressed HUNT: at least one species, a weapon unless in observer mode, one weapon per slot, a map's huntable species only; in Dinosaur Hunter the map, the species and the weapons need their licences (observer mode: none) and the ammunition is paid from the credits as the menu pays it. The choice stays the hunt menu's, so Again starts the same hunt; Done goes back to the main menu (not to the game's hunt menu). A mod's own hunt screen uses it; mods for older games check if menu.startHunt then.
+---@param options table map (an id), time ("dawn", "day" or "night", default day), observer (true: the camera, no weapons), species = {ids}, weapons = {ids}, equipment = {ids}
+---@return boolean # true when the hunt starts
+---@return string? # why not
+function menu.startHunt(options) end
 --- Loads your own sprites (a texture and the rectangles in it, as the game's ui/.cfg); then they are known by name to menu.image, draw.sprite, sprite = options ([the format](../guides/formats.html#menu-and-hud-art-sprite-cfg)).
 ---@param file string a sprite file (.cfg, the game's format) of your mod
 ---@return integer # how many sprites it added

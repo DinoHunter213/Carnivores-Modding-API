@@ -337,6 +337,11 @@ that needs newer functions puts <code>"api": N</code> into its mod.json: older g
 <td>2.5.0</td>
 <td><code>sound.ambience</code>: the map's own ambient sounds louder, quieter or off; a map's <code>loadout</code> in content packs (its hunt starts from the map page with fixed weapons and equipment, <a href="content.html#maps-contentmapsjson">Content packs</a>), <code>loadout</code> in <code>content.maps()</code> entries; touch buttons drawn like the game's (<code>touch.button</code>'s <code>icon</code> and <code>replace</code>, <code>touch.icon</code>)</td>
 </tr>
+<tr>
+<td>6</td>
+<td>2.6.0</td>
+<td><code>menu.startHunt</code>: a hunt started from the menus with a choice of its own, as the hunt menu starts it (licences, ammunition); the <code>move</code> event: the hunter's walking by a mod (momentum, air control), <code>player.worldVelocity</code>, <code>player.headBob</code>, <code>player.aimTurn</code>, <code>player.mouseSmoothing</code></td>
+</tr>
 </tbody>
 </table>
 <p>A mod that uses something newer but should still run on older games checks for it instead of asking for the newer

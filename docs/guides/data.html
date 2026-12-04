@@ -239,7 +239,7 @@ s.cooldown = <span class="n">0</span>                <span class="c">-- fire aga
 shot miss at a distance is the weapon's spread and the kick of the shot before: set <code>weapons.spreadScale(0)</code> and
 <code>weapons.recoilScale(0)</code> while a script aims.</p>
 <h2 id="the-hunter">The hunter</h2>
-<p>Read-outs: <code>player.velocity()</code>, <code>player.swimming()</code>, <code>player.underwater()</code>, <code>player.inWater()</code>, <code>player.breath()</code>,
+<p>Read-outs: <code>player.velocity()</code>, <code>player.worldVelocity()</code> (API 6), <code>player.swimming()</code>, <code>player.underwater()</code>, <code>player.inWater()</code>, <code>player.breath()</code>,
 <code>player.scoped()</code>, <code>player.scanned()</code> (the creature in the binoculars), <code>player.killer()</code>, <code>player.evacuating()</code>,
 <code>player.relocating()</code>. Impulses: <code>player.kick(amount)</code> (a recoil kick of the camera), <code>player.jump([speed])</code>.</p>
 <p>Overrides (each kept until your mod unloads; <code>nil</code> puts the game's value back):</p>
@@ -272,6 +272,18 @@ shot miss at a distance is the weapon's spread and the kick of the shot before: 
 <td>256 (180 or lower is a crouch: creatures see him worse, by the game's own rule)</td>
 </tr>
 <tr>
+<td><code>player.headBob(k)</code> (API 6)</td>
+<td>factor 1 on the view's bob and roll (0: a steady view; the steps still sound)</td>
+</tr>
+<tr>
+<td><code>player.aimTurn(k)</code> (API 6)</td>
+<td>0.5: he turns at half the mouse with a weapon up</td>
+</tr>
+<tr>
+<td><code>player.mouseSmoothing(n)</code> (API 6)</td>
+<td>2 frames of mouse look averaged (1: raw)</td>
+</tr>
+<tr>
 <td><code>player.regenRate(r)</code>, <code>player.drownRate(r)</code>, <code>player.fogRate(r)</code></td>
 <td>4, 12, 64 health per second</td>
 </tr>
@@ -281,6 +293,20 @@ shot miss at a distance is the weapon's spread and the kick of the shot before: 
 </tr>
 </tbody>
 </table>
+<h3 id="walking-of-your-own">Walking of your own</h3>
+<p>The game walks the hunter without momentum: his speed is what the keys ask for, and he stops when they let go. The
+<code>move</code> event (API 6) hands his walking to a mod every frame: the keys (<code>forward</code>, <code>strafe</code>, <code>run</code>, <code>jump</code>), whether he
+is on the ground, his heading (<code>fx, fz</code> forward, <code>rx, rz</code> right) and his velocity (<code>vx, vz</code>: what he really moved last
+frame, <code>vy</code>: his vertical speed). Cancel it and set <code>vx</code>, <code>vz</code>, and he moves with them; the game's own steps still
+move him, so trees, rocks, slopes and the map's edge stop him as always, and the next frame's <code>vx</code>, <code>vz</code> say what he
+really did. Set <code>vy</code> to jump. Momentum, ice, mud, air control, a jetpack or a grappling hook fit in it.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- ice: he keeps sliding, the keys only push a little</span>
+<span class="a">on</span>(<span class="s">&quot;move&quot;</span>, <span class="k">function</span>(e)
+  e.vx = e.vx * <span class="n">0.99</span> + (e.fx * e.forward + e.rx * e.strafe) * <span class="n">600</span> * e.dt
+  e.vz = e.vz * <span class="n">0.99</span> + (e.fz * e.forward + e.rz * e.strafe) * <span class="n">600</span> * e.dt
+  e.cancelled = <span class="k">true</span>
+<span class="k">end</span>)
+</code></pre>
 <p>The game's own ways out, with their costs and counts: <code>player.evacuate()</code>, <code>player.relocate(x, z)</code> (the cooldown and,
 in Dinosaur Hunter, a relocation of the profile), <code>player.resupply()</code> (one of the hunt's resupplies). Each returns
 <code>true</code>, or <code>false</code> and the reason, and fires the <code>request</code> event like the game's buttons (<a href="behaviour.html">Creature behaviour</a>),

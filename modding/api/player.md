@@ -320,6 +320,25 @@ How fast he moves (the game's own velocities).
 | `number` | sideways |
 | `number` | vertical |
 
+### `player.worldVelocity()` &rarr; `number, number, number`
+
+*Hunt only.*
+
+*Since API 6.*
+
+His velocity in the world: what he really moved in his last step (walls and slopes count), and his vertical speed. The `move` event's vx, vz.
+
+| Returns | |
+|---|---|
+| `number` | vx (units/s) |
+| `number` | vy (vertical) |
+| `number` | vz |
+
+```lua
+local x, _, z = player.worldVelocity()
+print(math.sqrt(x * x + z * z))
+```
+
 ### `player.swimming()` &rarr; `boolean`
 
 *Hunt only.*
@@ -518,6 +537,48 @@ His standing eye height (256). 180 or lower is a crouch: creatures see him worse
 | Parameter | Type | |
 |---|---|---|
 | `h` *(optional)* | `number` | 16-2048 |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.headBob(k?)` &rarr; `number`
+
+*Since API 6.*
+
+A factor on the view's bob and roll as he walks or swims (1). The steps' sounds keep their rhythm. Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `k` *(optional)* | `number` | 0-4 (0: a steady view) |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.aimTurn(k?)` &rarr; `number`
+
+*Since API 6.*
+
+How fast he turns with a weapon up, against the mouse (0.5: half; 1: as without a weapon). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `k` *(optional)* | `number` | 0-2 |
+
+| Returns | |
+|---|---|
+| `number` |  |
+
+### `player.mouseSmoothing(frames?)` &rarr; `number`
+
+*Since API 6.*
+
+The mouse look averaged over this many frames (2). Kept until your mod unloads (every hunt); nil puts the game's value back.
+
+| Parameter | Type | |
+|---|---|---|
+| `frames` *(optional)* | `integer` | 1-32 (1: raw) |
 
 | Returns | |
 |---|---|

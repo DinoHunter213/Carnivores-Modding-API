@@ -3,7 +3,65 @@
 Windows, Linux and Android share one version number: every release has all three builds. Up to 2.3.0 the Android app
 had a repository of its own (Carnivores-Android); its changes are listed here under **Android**.
 
-## 2.5.0
+## 2.6.0 — the final version: controller support and longevity polish
+
+### Game controllers
+
+- **Play with a controller**: Xbox, PlayStation, Switch Pro and most other pads, plugged in or paired at any time, and
+  the **Steam Deck**, with its own controls or with Steam Input's controller when the game is added to Steam as a
+  non-Steam game. Windows and Linux.
+- **In a hunt**: the left stick moves (a light push walks, a full one runs; L3 runs), the right stick looks (a deadzone,
+  slow for small pushes so you can aim, and the game's own sensitivity and invert options), RT fires, LT holds the
+  binoculars, A jumps, X takes the weapon out or puts it away, LB / RB change weapons, Y calls (hold it, then pick the
+  species with the D-pad and A), D-pad down resupplies, Back opens the map and Start the in-hunt menu. It rumbles when
+  you shoot and when you are bitten. In the trophy room Y shows the photos, X locks a trophy, D-pad down deletes it.
+- **In the menus** a cursor: the left stick moves it, the D-pad jumps it from button to button, A clicks (held: drags,
+  for the sliders), B goes back. The Mods screen, the mod menu (hold Back), the console and the key bindings move with
+  the D-pad, A selects and B goes back.
+- **Options → Controls**: a Controller column to change the hunt's buttons like keys, and a Controller tab with the
+  stick deadzone, the look speed, invert Y, vibration and **gyro aiming** (PlayStation and Switch Pro controllers, the
+  Steam Deck without Steam Input; always, or with the binoculars up). The on-screen hints show the controller's buttons
+  while you play with one.
+- On a Steam Deck a text field (the console, the search of the community mods) opens Steam's on-screen keyboard.
+- Keyboard, mouse and touch play exactly as before.
+- **For mods**: a controller's buttons are `key` events named by position, `"Pad A"` (the bottom button, Cross on a
+  PlayStation pad), `"Pad B"`, `"Pad X"`, `"Pad Y"`, `"Pad LB"`, `"Pad RB"`, `"Pad LT"`, `"Pad RT"`, `"Pad L3"`,
+  `"Pad R3"`, `"Pad Back"`, `"Pad Start"`, `"Pad Up"`, `"Pad Down"`, `"Pad Left"`, `"Pad Right"` (the D-pad) and the
+  back paddles `"Pad L4"` … `"Pad R5"`; `keys.bind("Pad Y", fn)` and `keys.down("Pad RT")` take them too. Two new game
+  actions for `keys.binding`: `nextweapon` and `prevweapon`.
+
+### Modding API 6
+
+- **`menu.startHunt{map, time, observer, species, weapons, equipment}`**: a mod starts a hunt from the menus with a
+  choice of its own, as if the player had picked it in the hunt menu and pressed HUNT (the same licences and checks,
+  the ammunition paid the same way). A mod can draw a whole hunt screen of its own and start the hunt from it; Done
+  after that hunt goes back to the main menu.
+- **The `move` event**: a mod walks the hunter itself. Every frame it gets the keys, whether he is on the ground, his
+  heading and his velocity, and gives back the velocity he moves with; the game's collisions, slopes and gravity
+  still apply. Momentum, ice, air control, a jetpack: whatever walking a mod wants. **`player.worldVelocity()`** reads
+  his velocity at any time.
+- **`player.headBob(k)`**, **`player.aimTurn(k)`**, **`player.mouseSmoothing(n)`**: the view's bob (0: steady), how
+  fast he turns with a weapon up (the game: half), and the mouse look's smoothing (1: raw).
+
+### Longevity polish
+
+- Mods' files are loaded more robustly: a damaged or malformed model, animation, picture or map in a mod is left out
+  with a line in the log (a species then falls back to its base's files), and the game's own files load as before.
+- A mod that gets stuck in a loop is now always stopped after a few seconds, wherever in its script it is stuck.
+- Mods stay out of each other's way: one mod can no longer change the string functions or the menu items another mod
+  uses.
+
+### Fixes
+
+- The Mods screen's details panel (a mod's page in Community mods and in Installed) no longer shakes when its page
+  only just fits: its scrollbar came and went every frame. The scrollbar now always shows there.
+- A hunt with more than 32 kills (only mods' hunts get there, e.g. a horde of spawned dinosaurs) no longer crashes:
+  the game's list of the hunt's trophies holds 32, and the kills after that ran over memory beyond it. Later kills
+  still pay their credits; the drop ship's queue holds 250.
+- `game.screen()` and `ui.screen()` give the window's size from the first frame on: they gave -1 until the port had
+  drawn a frame of its own (a mod's window, the mod menu, a `draw` handler), for instance on the main menu.
+
+## 2.5.0 — community mods in the game, the game's own look, Nightfall
 
 ### Community mods in the game
 
