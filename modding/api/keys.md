@@ -11,7 +11,16 @@ mod menu, reload and console.
 Players choose their own keys for the game's actions (Options → **[CONTROLS]**); by default W A S D move, Shift runs,
 Space jumps, the mouse fires and holds the binoculars, R / B / M / C / Q / 1-9 do the rest. Bind your mod's keys to
 something else, and show the player's own key for a game action with `keys.binding`: the actions are `forward back
-left right run jump fire zoom binoculars weapon slot1`-`slot9` `map call resupply cameraroll trophylock trophydelete`.
+left right run jump fire zoom binoculars weapon slot1`-`slot9` `map call resupply cameraroll trophylock trophydelete
+nextweapon prevweapon`.
+
+A game controller's buttons are keys too, named by their place on the pad (since 2.6.0): `"Pad A"` (the bottom button,
+Cross on a PlayStation pad), `"Pad B"`, `"Pad X"`, `"Pad Y"`, `"Pad LB"`, `"Pad RB"`, `"Pad LT"`, `"Pad RT"` (the
+triggers, pulled), `"Pad L3"`, `"Pad R3"` (the sticks pressed), `"Pad Back"`, `"Pad Start"`, `"Pad Guide"`, the D-pad's
+`"Pad Up"`, `"Pad Down"`, `"Pad Left"`, `"Pad Right"`, and `"Pad Misc"`, `"Pad Touchpad"`, the back paddles `"Pad L4"`,
+`"Pad R4"`, `"Pad L5"`, `"Pad R5"`. Players have the left stick, the right stick, Start (back) and a long press of Back
+(the mod menu) to themselves; the hunt's other buttons are bindings like keys (`keys.binding` gives the keys only). A
+mod that binds `"Pad Up"`, `"Pad Left"` or `"Pad Right"` takes buttons that are free in a hunt.
 
 ## Functions
 
@@ -21,7 +30,7 @@ Calls fn when the key goes down. The game does not see the key, unless fn return
 
 | Parameter | Type | |
 |---|---|---|
-| `key` | `string` | key name |
+| `key` | `string` | key name, or a controller's button ("Pad Y", since 2.6.0) |
 | `fn` | `function` | fn(e), the key event |
 | `options` *(optional)* | `integer` \| `table` | a priority, or a table: priority, touch (a touch.button options table: on a phone a button that presses this key; since API 3) |
 
@@ -41,11 +50,11 @@ keys.bind("H", toggleGod, {touch = {label = "GOD"}})
 
 ### `keys.down(key)` &rarr; `boolean`
 
-Whether a key is held right now.
+Whether a key (or a controller's button) is held right now.
 
 | Parameter | Type | |
 |---|---|---|
-| `key` | `string` | key name |
+| `key` | `string` | key name, or a controller's button ("Pad RT", since 2.6.0) |
 
 | Returns | |
 |---|---|

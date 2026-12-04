@@ -354,6 +354,7 @@ ui.panel("Weather", function()
 end)
 ```
 
+
 ## Creature Labels
 
 A name, distance and health bar over every creature near the hunter, with three settings in the mod menu. A line above

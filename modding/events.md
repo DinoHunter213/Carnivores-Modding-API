@@ -26,7 +26,7 @@ Custom events work the same way: `events.emit("mymod:boss_spawned", {creature = 
 | [`player_death`](#player_death) | The hunter is about to die. | yes |
 | [`creature_ai`](#creature_ai) | Every frame, for every creature, before its AI runs. | yes |
 | [`creature_after_ai`](#creature_after_ai) | Every frame, for every creature, after its AI (and the world API's fights / possession) ran. |  |
-| [`key`](#key) | A key went down or up (menus and hunts; not while the mod menu or the console is open). | yes |
+| [`key`](#key) | A key or a game controller's button went down or up (menus and hunts; not while the mod menu or the console is open). | yes |
 | [`back`](#back) | Esc was pressed: the game's back key (menus: back; hunt: the menu opens, or closes when it is open). | yes |
 | [`draw`](#draw) | Every frame while some mod listens, inside the UI frame. |  |
 | [`notice`](#notice) | A creature notices the hunter: it sees him, smells him, or hears a noise he made. | yes |
@@ -35,6 +35,7 @@ Custom events work the same way: `events.emit("mymod:boss_spawned", {creature = 
 | [`call`](#call) | The hunter used the call (decoy). | yes |
 | [`weapon_change`](#weapon_change) | The hunter changes weapons. | yes |
 | [`player_damage`](#player_damage) | The hunter loses health to poisonous fog or drowning (every frame it goes on). | yes |
+| [`move`](#move) | The hunter walks: every frame of a hunt, before his steps (not while he swims or the game is paused). | yes |
 | [`mouse`](#mouse) | A mouse button went down or up, or the wheel turned (not while the mod menu or the console is open). | yes |
 | [`net_joined`](#net_joined) | A player joined the session (see Multiplayer). |  |
 | [`net_left`](#net_left) | A player left the session. |  |
@@ -328,14 +329,14 @@ Correct or hold what its AI did (positions, animations).
 on("key", function(e) ... end)
 ```
 
-**When:** A key went down or up (menus and hunts; not while the mod menu or the console is open).
+**When:** A key or a game controller's button went down or up (menus and hunts; not while the mod menu or the console is open).
 
 F1, F9 and `` ` `` are taken by the mod menu, reload and the console. `keys.bind` is the easy way to react to one key. Esc comes here first, then as the `back` event.
 
 | `e.` | Type | Access | |
 |---|---|---|---|
-| `key` | `string` | read | the key name, e.g. "G", "Space", "F5" (see Keys) |
-| `scancode` | `integer` | read | the SDL scancode |
+| `key` | `string` | read | the key name, e.g. "G", "Space", "F5", or a controller's button, e.g. "Pad A", "Pad RT" (see Keys) |
+| `scancode` | `integer` | read | the SDL scancode (a controller's button: 2000 + its SDL gamepad button, 2064 / 2065 the triggers) |
 | `down` | `boolean` | read | true when pressed, false when released |
 
 **`e.cancelled = true`:** (key down) the game does not see the key
@@ -502,6 +503,47 @@ A creature's attack kills at once, unless a mod gives `creature_attack` a `damag
 | `cause` | `string` | read | "fog", "drowning", or "creature" (a bite made non-lethal with `creature_attack`, since API 3) |
 
 **`e.cancelled = true`:** no damage this frame
+
+## move
+
+```lua
+on("move", function(e) ... end)
+```
+
+**When:** The hunter walks: every frame of a hunt, before his steps (not while he swims or the game is paused).
+
+Cancel it and set `vx`, `vz` to walk the hunter yourself: momentum, friction, air control, ice, a jetpack. The game still moves him in its own steps, so trees, objects, slopes and the map's edge stop him as always; the next event's `vx`, `vz` are what he really moved. Without a cancel `vy` still counts (a jump of your own on any key). A Counter-Strike unit is about 4 of the game's (the hunter's eyes: 256 against 64).
+
+| `e.` | Type | Access | |
+|---|---|---|---|
+| `dt` | `number` | read | seconds this step (the game's time: slow motion counts) |
+| `forward` | `number` | read | the keys or the stick: -1 back to 1 forward (before the walk / run scale) |
+| `strafe` | `number` | read | -1 left to 1 right |
+| `run` | `boolean` | read | the run key held (touch controls: always) |
+| `jump` | `boolean` | read | jump was pressed this frame (the game jumped already if it could: see vy) |
+| `onGround` | `boolean` | read | on the ground (or less than 16 units above it, not rising) |
+| `inWater` | `boolean` | read | standing in water |
+| `height` | `number` | read | his feet above the ground, units (0 standing; running down a slope lifts him a little: a negative vy pulls him back down) |
+| `yaw` | `number` | read | his heading, degrees |
+| `fx` | `number` | read | forward on the ground: a unit vector (fx, fz) |
+| `fz` | `number` | read |  |
+| `rx` | `number` | read | right on the ground: a unit vector (rx, rz) |
+| `rz` | `number` | read |  |
+| `walkSpeed` | `number` | read | the game's top walking speed now, units/s (700; less with the weapon up) |
+| `vx` | `number` | read / write | his velocity in the world, units/s: what he really moved last frame (walls, trees and slopes count); with the event cancelled, the velocity he moves with |
+| `vz` | `number` | read / write |  |
+| `vy` | `number` | read / write | his vertical speed (+ up); set it to jump or to stop a fall. Gravity (`player.gravity`) then pulls him as always |
+
+**`e.cancelled = true`:** his walking: he moves with `vx`, `vz` instead
+
+```lua
+-- ice: he keeps sliding, the keys only push a little
+on("move", function(e)
+  e.vx = e.vx * 0.99 + (e.fx * e.forward + e.rx * e.strafe) * 600 * e.dt
+  e.vz = e.vz * 0.99 + (e.fz * e.forward + e.rz * e.strafe) * 600 * e.dt
+  e.cancelled = true
+end)
+```
 
 ## mouse
 

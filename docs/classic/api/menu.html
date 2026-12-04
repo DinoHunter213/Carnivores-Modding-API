@@ -107,6 +107,7 @@ from the <code>menu_ready</code> event on.</p></div>
 <li><a href="#menu.reset"><code>menu.reset</code></a></li>
 <li><a href="#menu.screen"><code>menu.screen</code></a></li>
 <li><a href="#menu.selection"><code>menu.selection</code></a></li>
+<li><a href="#menu.startHunt"><code>menu.startHunt</code></a></li>
 <li><a href="#menu.loadSprites"><code>menu.loadSprites</code></a></li>
 <li><a href="#menu.spriteSize"><code>menu.spriteSize</code></a></li>
 <li><a href="#menu.textSize"><code>menu.textSize</code></a></li>
@@ -283,6 +284,21 @@ shop:button(<span class="s">&quot;BUY AMMO&quot;</span>, buyAmmo)
     e.cancelled = <span class="k">true</span>
   <span class="k">end</span>
 <span class="k">end</span>)</code></pre>
+</section>
+<section class="entry" id="menu.startHunt">
+<h3><a class="hash" href="#menu.startHunt">#</a> <code><span class="fn">menu.startHunt</span>(<span class="p">options</span>) <span class="arrow">&rarr;</span> <span class="ret">boolean, string?</span></code></h3>
+<span class="badge since">since API 6</span>
+<div class="desc"><p>Starts a hunt from the menus as if the player had chosen this in the hunt menu and pressed HUNT: at least one species, a weapon unless in observer mode, one weapon per slot, a map's <code>huntable</code> species only; in Dinosaur Hunter the map, the species and the weapons need their licences (observer mode: none) and the ammunition is paid from the credits as the menu pays it. The choice stays the hunt menu's, so Again starts the same hunt; Done goes back to the main menu (not to the game's hunt menu). A mod's own hunt screen uses it; mods for older games check <code>if menu.startHunt then</code>.</p></div>
+<table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
+<tr><td><code>options</code></td><td class="type">table</td><td>map (an id), time ("dawn", "day" or "night", default day), observer (true: the camera, no weapons), species = {ids}, weapons = {ids}, equipment = {ids}</td></tr>
+</table>
+<table class="params"><tr><th>Returns</th><th></th></tr>
+<tr><td class="type">boolean</td><td>true when the hunt starts</td></tr>
+<tr><td class="type">string?</td><td>why not</td></tr>
+</table>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> ok, why = <span class="a">menu</span>.startHunt({map = <span class="s">&quot;area1&quot;</span>, time = <span class="s">&quot;dawn&quot;</span>, species = {<span class="s">&quot;parasaurolophus&quot;</span>, <span class="s">&quot;stegosaurus&quot;</span>},
+                                <span class="a">weapons</span> = {<span class="s">&quot;shotgun&quot;</span>}, <span class="a">equipment</span> = {<span class="s">&quot;camouflage&quot;</span>}})
+<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="a">game</span>.message(why) <span class="k">end</span></code></pre>
 </section>
 <section class="entry" id="menu.loadSprites">
 <h3><a class="hash" href="#menu.loadSprites">#</a> <code><span class="fn">menu.loadSprites</span>(<span class="p">file</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>

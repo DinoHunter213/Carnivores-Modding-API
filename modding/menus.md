@@ -173,6 +173,19 @@ Nothing changes: the mods' buttons are the game's GUI controls, so taps reach th
 layout (480 units wide) has the same names and the automatic places follow it. A three-finger tap still opens the mod
 menu; a page closes with the back button.
 
+## A hunt screen of your own
+
+A mod can replace the whole hunt menu: hide the main menu's HUNT (or cancel it in `menu_action`), draw its own screen
+(a page, or the `gui` event), and start the hunt with `menu.startHunt` (since API 6). It takes the choice as
+`menu.selection()` gives it back, checks it as the hunt menu does (licences, one weapon per slot, the map's `huntable`
+species) and pays the ammunition the same way; the choice then stays the hunt menu's, so Again repeats the hunt.
+Done after such a hunt goes back to the main menu, where your screen opens from, not to the game's hunt menu.
+
+```lua
+local ok, why = menu.startHunt({map = "area1", time = "dawn", species = {"parasaurolophus"}, weapons = {"shotgun"}})
+if not ok then game.message(why) end      -- "no licence for shotgun", "the ammunition costs 40 credits" ...
+```
+
 ## Limits
 
 - The hunt menu's map, species and weapon cells come from the [content registry](content.md), not from `menu.*`: a

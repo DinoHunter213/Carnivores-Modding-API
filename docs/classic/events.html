@@ -86,7 +86,7 @@ order they were added; later handlers see what earlier ones changed.</p>
 <tr><td><a href="#ev-player_death"><code>player_death</code></a></td><td>The hunter is about to die.</td><td>yes</td></tr>
 <tr><td><a href="#ev-creature_ai"><code>creature_ai</code></a></td><td>Every frame, for every creature, before its AI runs.</td><td>yes</td></tr>
 <tr><td><a href="#ev-creature_after_ai"><code>creature_after_ai</code></a></td><td>Every frame, for every creature, after its AI (and the world API's fights / possession) ran.</td><td></td></tr>
-<tr><td><a href="#ev-key"><code>key</code></a></td><td>A key went down or up (menus and hunts; not while the mod menu or the console is open).</td><td>yes</td></tr>
+<tr><td><a href="#ev-key"><code>key</code></a></td><td>A key or a game controller's button went down or up (menus and hunts; not while the mod menu or the console is open).</td><td>yes</td></tr>
 <tr><td><a href="#ev-back"><code>back</code></a></td><td>Esc was pressed: the game's back key (menus: back; hunt: the menu opens, or closes when it is open).</td><td>yes</td></tr>
 <tr><td><a href="#ev-draw"><code>draw</code></a></td><td>Every frame while some mod listens, inside the UI frame.</td><td></td></tr>
 <tr><td><a href="#ev-notice"><code>notice</code></a></td><td>A creature notices the hunter: it sees him, smells him, or hears a noise he made.</td><td>yes</td></tr>
@@ -95,6 +95,7 @@ order they were added; later handlers see what earlier ones changed.</p>
 <tr><td><a href="#ev-call"><code>call</code></a></td><td>The hunter used the call (decoy).</td><td>yes</td></tr>
 <tr><td><a href="#ev-weapon_change"><code>weapon_change</code></a></td><td>The hunter changes weapons.</td><td>yes</td></tr>
 <tr><td><a href="#ev-player_damage"><code>player_damage</code></a></td><td>The hunter loses health to poisonous fog or drowning (every frame it goes on).</td><td>yes</td></tr>
+<tr><td><a href="#ev-move"><code>move</code></a></td><td>The hunter walks: every frame of a hunt, before his steps (not while he swims or the game is paused).</td><td>yes</td></tr>
 <tr><td><a href="#ev-mouse"><code>mouse</code></a></td><td>A mouse button went down or up, or the wheel turned (not while the mod menu or the console is open).</td><td>yes</td></tr>
 <tr><td><a href="#ev-net_joined"><code>net_joined</code></a></td><td>A player joined the session (see Multiplayer).</td><td></td></tr>
 <tr><td><a href="#ev-net_left"><code>net_left</code></a></td><td>A player left the session.</td><td></td></tr>
@@ -249,10 +250,10 @@ order they were added; later handlers see what earlier ones changed.</p>
 </table>
 </section>
 <section class="entry" id="ev-key"><h3><a class="hash" href="#ev-key">#</a> <code>on("key", function(e) ... end)</code></h3>
-<div class="desc"><p><b>When:</b> A key went down or up (menus and hunts; not while the mod menu or the console is open).</p><p>F1, F9 and <code>`</code> are taken by the mod menu, reload and the console. <code>keys.bind</code> is the easy way to react to one key. Esc comes here first, then as the <code>back</code> event.</p></div>
+<div class="desc"><p><b>When:</b> A key or a game controller's button went down or up (menus and hunts; not while the mod menu or the console is open).</p><p>F1, F9 and <code>`</code> are taken by the mod menu, reload and the console. <code>keys.bind</code> is the easy way to react to one key. Esc comes here first, then as the <code>back</code> event.</p></div>
 <table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
-<tr><td><code>key</code></td><td class="type">string</td><td>read</td><td>the key name, e.g. "G", "Space", "F5" (see Keys)</td></tr>
-<tr><td><code>scancode</code></td><td class="type">integer</td><td>read</td><td>the SDL scancode</td></tr>
+<tr><td><code>key</code></td><td class="type">string</td><td>read</td><td>the key name, e.g. "G", "Space", "F5", or a controller's button, e.g. "Pad A", "Pad RT" (see Keys)</td></tr>
+<tr><td><code>scancode</code></td><td class="type">integer</td><td>read</td><td>the SDL scancode (a controller's button: 2000 + its SDL gamepad button, 2064 / 2065 the triggers)</td></tr>
 <tr><td><code>down</code></td><td class="type">boolean</td><td>read</td><td>true when pressed, false when released</td></tr>
 </table>
 <p class="cancel"><b>e.cancelled = true:</b> (key down) the game does not see the key</p>
@@ -339,6 +340,36 @@ order they were added; later handlers see what earlier ones changed.</p>
 <tr><td><code>cause</code></td><td class="type">string</td><td>read</td><td>"fog", "drowning", or "creature" (a bite made non-lethal with <code>creature_attack</code>, since API 3)</td></tr>
 </table>
 <p class="cancel"><b>e.cancelled = true:</b> no damage this frame</p>
+</section>
+<section class="entry" id="ev-move"><h3><a class="hash" href="#ev-move">#</a> <code>on("move", function(e) ... end)</code></h3>
+<span class="badge since">since API 6</span>
+<div class="desc"><p><b>When:</b> The hunter walks: every frame of a hunt, before his steps (not while he swims or the game is paused).</p><p>Cancel it and set <code>vx</code>, <code>vz</code> to walk the hunter yourself: momentum, friction, air control, ice, a jetpack. The game still moves him in its own steps, so trees, objects, slopes and the map's edge stop him as always; the next event's <code>vx</code>, <code>vz</code> are what he really moved. Without a cancel <code>vy</code> still counts (a jump of your own on any key). A Counter-Strike unit is about 4 of the game's (the hunter's eyes: 256 against 64).</p></div>
+<table class="params"><tr><th>e.</th><th>Type</th><th>Access</th><th></th></tr>
+<tr><td><code>dt</code></td><td class="type">number</td><td>read</td><td>seconds this step (the game's time: slow motion counts)</td></tr>
+<tr><td><code>forward</code></td><td class="type">number</td><td>read</td><td>the keys or the stick: -1 back to 1 forward (before the walk / run scale)</td></tr>
+<tr><td><code>strafe</code></td><td class="type">number</td><td>read</td><td>-1 left to 1 right</td></tr>
+<tr><td><code>run</code></td><td class="type">boolean</td><td>read</td><td>the run key held (touch controls: always)</td></tr>
+<tr><td><code>jump</code></td><td class="type">boolean</td><td>read</td><td>jump was pressed this frame (the game jumped already if it could: see vy)</td></tr>
+<tr><td><code>onGround</code></td><td class="type">boolean</td><td>read</td><td>on the ground (or less than 16 units above it, not rising)</td></tr>
+<tr><td><code>inWater</code></td><td class="type">boolean</td><td>read</td><td>standing in water</td></tr>
+<tr><td><code>height</code></td><td class="type">number</td><td>read</td><td>his feet above the ground, units (0 standing; running down a slope lifts him a little: a negative vy pulls him back down)</td></tr>
+<tr><td><code>yaw</code></td><td class="type">number</td><td>read</td><td>his heading, degrees</td></tr>
+<tr><td><code>fx</code></td><td class="type">number</td><td>read</td><td>forward on the ground: a unit vector (fx, fz)</td></tr>
+<tr><td><code>fz</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>rx</code></td><td class="type">number</td><td>read</td><td>right on the ground: a unit vector (rx, rz)</td></tr>
+<tr><td><code>rz</code></td><td class="type">number</td><td>read</td><td></td></tr>
+<tr><td><code>walkSpeed</code></td><td class="type">number</td><td>read</td><td>the game's top walking speed now, units/s (700; less with the weapon up)</td></tr>
+<tr><td><code>vx</code></td><td class="type">number</td><td>read / write</td><td>his velocity in the world, units/s: what he really moved last frame (walls, trees and slopes count); with the event cancelled, the velocity he moves with</td></tr>
+<tr><td><code>vz</code></td><td class="type">number</td><td>read / write</td><td></td></tr>
+<tr><td><code>vy</code></td><td class="type">number</td><td>read / write</td><td>his vertical speed (+ up); set it to jump or to stop a fall. Gravity (<code>player.gravity</code>) then pulls him as always</td></tr>
+</table>
+<p class="cancel"><b>e.cancelled = true:</b> his walking: he moves with <code>vx</code>, <code>vz</code> instead</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- ice: he keeps sliding, the keys only push a little</span>
+<span class="a">on</span>(<span class="s">&quot;move&quot;</span>, <span class="k">function</span>(e)
+  e.vx = e.vx * <span class="n">0.99</span> + (e.fx * e.forward + e.rx * e.strafe) * <span class="n">600</span> * e.dt
+  e.vz = e.vz * <span class="n">0.99</span> + (e.fz * e.forward + e.rz * e.strafe) * <span class="n">600</span> * e.dt
+  e.cancelled = <span class="k">true</span>
+<span class="k">end</span>)</code></pre>
 </section>
 <section class="entry" id="ev-mouse"><h3><a class="hash" href="#ev-mouse">#</a> <code>on("mouse", function(e) ... end)</code></h3>
 <div class="desc"><p><b>When:</b> A mouse button went down or up, or the wheel turned (not while the mod menu or the console is open).</p><p>In a hunt the left button fires and the right one holds the binoculars.</p></div>

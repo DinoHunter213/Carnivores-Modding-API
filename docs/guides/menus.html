@@ -265,6 +265,15 @@ plays any sound at any time.</p>
 <p>Nothing changes: the mods' buttons are the game's GUI controls, so taps reach them like the game's, the game's tablet
 layout (480 units wide) has the same names and the automatic places follow it. A three-finger tap still opens the mod
 menu; a page closes with the back button.</p>
+<h2 id="a-hunt-screen-of-your-own">A hunt screen of your own</h2>
+<p>A mod can replace the whole hunt menu: hide the main menu's HUNT (or cancel it in <code>menu_action</code>), draw its own screen
+(a page, or the <code>gui</code> event), and start the hunt with <code>menu.startHunt</code> (since API 6). It takes the choice as
+<code>menu.selection()</code> gives it back, checks it as the hunt menu does (licences, one weapon per slot, the map's <code>huntable</code>
+species) and pays the ammunition the same way; the choice then stays the hunt menu's, so Again repeats the hunt.
+Done after such a hunt goes back to the main menu, where your screen opens from, not to the game's hunt menu.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> ok, why = <span class="a">menu</span>.startHunt({map = <span class="s">&quot;area1&quot;</span>, time = <span class="s">&quot;dawn&quot;</span>, species = {<span class="s">&quot;parasaurolophus&quot;</span>}, <span class="a">weapons</span> = {<span class="s">&quot;shotgun&quot;</span>}})
+<span class="k">if</span> <span class="k">not</span> ok <span class="k">then</span> <span class="a">game</span>.message(why) <span class="k">end</span>      <span class="c">-- &quot;no licence for shotgun&quot;, &quot;the ammunition costs 40 credits&quot; ...</span>
+</code></pre>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>The hunt menu's map, species and weapon cells come from the <a href="content.html">content registry</a>, not from <code>menu.*</code>: a
