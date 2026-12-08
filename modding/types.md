@@ -45,6 +45,27 @@ A species of the game (`world.species(id)`, since API 3): its definition, live. 
 | `dangerous` | boolean | read / write | flag 2 |
 | `flyer` | boolean | read / write | flag 4 |
 | `callVariants` | integer | read / write | call sound variants a / b / c (1-3) |
+| `bloodColor` | string? | read / write | "#rrggbb": its blood trail in full light (nil: the game's red). Set a Color; nil = the definition's again |
+| `radar` | boolean? | read / write | true: on the radar map whenever the radar is on; false: never; nil: the game's rule, the hunt's licensed species |
+| `radarColor` | string? | read / write | "#rrggbb" of its radar mark (nil: the game's yellow dot); set a Color |
+| `radarMark` | string? | read / write | a text the radar map draws instead of its dot, e.g. "?" |
+| `scannable` | boolean | read / write | false: the binoculars and the viewfinder show nothing for it |
+| `trophyPose` | table? | read / write | its trophy-room poses, a list of {anim, time, loop, yaw, pitch, roll, offset, scaleOffset} (content.md); set a pose or a list; the next visit to the trophy room  |
+| `walkSpeed` | number? | read / write | units per ms (x scale) while it walks: its own, else its AI's; set a number, nil = the definition's again |
+| `runSpeed` | number? | read / write | the same while it runs |
+| `jumpSpeed` | number? | read / write | the same while it leaps |
+| `swimSpeed` | number? | read / write | the same while it swims (the predators' swim animation) |
+| `flySpeed` | number? | read / write | the same while a flyer flies |
+| `glideSpeed` | number? | read / write | the same while a flyer glides |
+| `fleeTurnSpeed` | number | read / write | its turning while alarmed, times its AI's (1) |
+| `killRadius` | number? | read / write | its AI kills the hunter this close (nil: its AI's own reach; 0: never) |
+| `answersCalls` | table? | read / write | species ids whose decoy call it answers (nil: its own species') |
+| `fearsCalls` | table? | read / write | species ids whose call alarms it (nil: the game's rule) |
+| `charge` | number? | read / write | a fleeing plant eater runs at an alarming hunter this close instead (nil: it flees) |
+| `chargeWhen` | string | read / write | "always", "hurt" (only once hurt) or "unhurt" |
+| `animSets` | table? | read / write | its animation sets {idles, deaths, kills, look, smell, roar} (content.md; nil: its AI's own); set a table of the same shape (an idle group's end chance is ["end"]) |
+| `killCamera` | table? | read / write | the death camera of its kills {height, distance, waterHeight, waterDistance, waterDepth} (nil: the game's) |
+| `hunterModel` | table? | read / write | species ids whose model the hunter's body has in its kills, the first one living on the hunt's map (nil: the game's hunter); set a list or one id |
 
 | Method | Returns | |
 |---|---|---|
@@ -96,7 +117,9 @@ One of the hunter's 8 weapon slots in this hunt (`player.slot(n)`, `player.weapo
 | `id` | string | read | its weapon's id |
 | `current` | boolean | read | the weapon in hand |
 | `available` | boolean | read / write | the hunter carries it this hunt; true gives it (its model loads, full ammunition), false takes it away |
-| `state` | string | read | "hidden", "ready", "firing", "reloading", "taking", "hiding" |
+| `state` | string | read | "hidden", "ready", "firing", "reloading", "taking", "hiding", "racking", "switching" (the last two: weapons with `rack` / `fireModes`) |
+| `fireMode` | string? | read | "semi" or "auto": the fire mode it is in (nil: a weapon without `fireModes`) |
+| `chambered` | boolean | read | a round in the chamber (false: a weapon with `rack` that must be racked) |
 | `ammo` | integer | read / write | rounds left (the loaded ones included) |
 | `loaded` | integer | read / write | rounds loaded (0 to the magazine; 0 with rounds left reloads) |
 | `magazine` | integer | read | its definition's magazine |
@@ -109,7 +132,9 @@ One of the hunter's 8 weapon slots in this hunt (`player.slot(n)`, `player.weapo
 |---|---|---|
 | `slot:take()` |  | Takes it out (another weapon in hand is put away first: the game's own change, with its `weapon_change` event). |
 | `slot:hide()` |  | Puts it away (the weapon in hand only). |
-| `slot:reload()` | boolean | Reloads the weapon in hand now (the game's reload, with its animation). |
+| `slot:reload()` | boolean | Reloads the weapon in hand now (the game's reload, with its animation; a weapon with `autoReload`: its reload action, partial or full). |
+| `slot:rack()` | boolean | Racks the weapon in hand (a weapon with `rack`, as the rack action: a loaded one throws its round out). |
+| `slot:switchMode()` | boolean | Switches the weapon in hand to its next fire mode (with its `mode` animation). |
 | `slot:fire()` | boolean | Fires the weapon in hand through the game's Weapon_Fire: its rate, ammunition, recoil and `shot` event. The shot goes from the hunter's eyes along `player.yaw()` / `player.pitch()` as they are now, so `player.setYaw` / `setPitch` just before it in the same frame count; it spreads as the weapon does, and the kick of the shot before lifts it for a moment (`weapons.spreadScale(0)`, `weapons.recoilScale(0)` for exact scripted shots). |
 | `slot:fields()` | table | The members of its Weapon struct (the raw layer). |
 | `slot:get(name)` | any | One member. |
@@ -129,7 +154,7 @@ The loaded map's weather (`world.weather`, since API 3). Writes are journaled fo
 | `skyPlaneColor` | Color | read / write | the sky plane's colour and opacity (maps with a sky sphere); reads {r, g, b, a} |
 | `cloudsSpeed` | number | read / write | clouds speed factor |
 | `snow` | number | read / write | snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it) |
-| `viewDistance` | number | read / write | how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads |
+| `viewDistance` | number | read / write | how far the world is drawn (the ground, objects, creatures; the player's VIEW DISTANCE option: 19456 = the game's 76 cells, up to 58368). 512 to 58368; the map's fog stays where the option put it (move fogStart / fogEnd with it); nil = the option's. Kept for later hunts until your mod unloads |
 | `time` | string | read | "dawn", "day" or "night" (chosen when the map loads: world.nextTime) |
 | `fogCount` | integer | read | the map's fog volumes |
 | `waterCount` | integer | read | the map's water types |

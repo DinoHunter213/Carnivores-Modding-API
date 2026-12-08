@@ -1,6 +1,6 @@
 # Example mods
 
-Twenty-three complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part
+Twenty-four complete mods for Carnivores: Dinosaur Hunter HD and Carnivores: Ice Age, each showing a different part
 of the modding API. Every one is tested in the game, and all but five run in both games: the Hunting Lodge is for Ice
 Age, the Swiftclaw, Extra Dinos, Extra Guns and Nightfall are for Dinosaur Hunter.
 
@@ -111,6 +111,14 @@ F1. **Shows:** the game data API: `world.species`, `weapons`, `player.slot`, the
 A mod-menu tab with seven pages: spawning and world switches, a live creature table with each animal's brain, mood,
 tameness and armour, species, weapons, weather, the hunter, and a list of everything mods have changed.
 **Keys:** F1. **Shows:** `ui.*`, the game data API, `ai.brains`, `game.changes()`.
+
+### [Credits & Relocations](mods/credits_relocations)
+
+<img src="screenshots/credits_relocations.jpg" alt="The Credits tab of the mod menu with the account, credit buttons and relocations" width="640">
+
+Your credits at any amount, relocations without the 60-second wait, and extra relocations (or never run out), from a
+mod-menu tab and its settings. Ice Age does not count relocations: there it removes the wait. **Keys:** F1.
+**Shows:** `profile.credits`, `profile.relocations`, `hunt.rules.relocateDelay`, `mod.setting`, `ui.inputInt`.
 
 ### [Perk Shop](mods/perk_shop)
 

@@ -119,7 +119,7 @@ local function drawWorld()
   if changed then w.skyColor = color end
   color, changed = ui.color("Sun light", w.sunColor)
   if changed then w.sunColor = color end
-  v = slider("View distance", w.viewDistance, 2000, 19456, "%.0f")
+  v = slider("View distance", w.viewDistance, 2000, 58368, "%.0f")
   if v then w.viewDistance = v end
   if w.snow then
     v = slider("Snow", w.snow, 0, 1)

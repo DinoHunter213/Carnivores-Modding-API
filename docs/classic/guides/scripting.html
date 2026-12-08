@@ -218,6 +218,19 @@ one with a key, a function, or both. On the PC nothing changes (the buttons neve
 covers the 3D view (<code>when = "menus"</code> or <code>"always"</code> for elsewhere). The finger on a button never reaches the game. Other
 phone notes: Back is the game's back key (the <code>back</code> event), the mod menu and the console are tabs of the MODS screen,
 and <code>game.platform()</code> is <code>"android"</code>. <code>touch.available()</code> tells whether buttons show.</p>
+<p><strong>Many mods, one MODS button.</strong> Ten mods with two buttons each would cover the screen, so where buttons go is the
+player's choice, per mod. By default a button you place yourself (<code>x</code> / <code>y</code>, or <code>replace</code>) stays where you put it,
+and the ones lined up on the right edge stay while there are a few; when the mods have more than four of those
+together, they move into the tray of one <strong>MODS</strong> button on the right, grouped under each mod's name, in pages. The
+mod menu's <strong>Buttons</strong> tab (also <strong>ARRANGE</strong> in the tray) puts a mod's buttons in the mod's own place, in the tray or
+nowhere, orders the mods and sets how many lined-up buttons stay on the screen (or hides the MODS button and the
+tray's buttons with it). Nothing changes in your calls, and
+every API version has it: a quick button without a place is fine (the tray tidies it away when there are many), a
+polished one gets its own <code>x</code> / <code>y</code> or <code>icon</code>; give each a short <code>label</code> (its name in the tray too). When the player
+hides your buttons, a <code>replace</code> button gives the game's own back.</p>
+<p><strong>Trying it on the PC:</strong> start the game with <code>--touch</code>; it then plays as on a phone (the game's touch controls, the
+left mouse button is the finger, the mods' buttons and the MODS tray, <code>touch.available()</code> is <code>true</code>). Add
+<code>--phone --windowed --width 1045 --height 470</code> for a phone's screen size.</p>
 <h2 id="sharing-between-mods">Sharing between mods</h2>
 <ul>
 <li><strong>Exports:</strong> put functions in <code>mod.exports</code>; other mods call <code>mods.get("yourid")</code> (in or after <code>mods_loaded</code>).</li>
@@ -334,6 +347,11 @@ that needs newer functions puts <code>"api": N</code> into its mod.json: older g
 <td>6</td>
 <td>2.6.0</td>
 <td><code>menu.startHunt</code>: a hunt started from the menus with a choice of its own, as the hunt menu starts it (licences, ammunition); the <code>move</code> event: the hunter's walking by a mod (momentum, air control), <code>player.worldVelocity</code>, <code>player.headBob</code>, <code>player.aimTurn</code>, <code>player.mouseSmoothing</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>2.7.0</td>
+<td>species fields for looks (<code>bloodColor</code>, <code>radar</code>, <code>radarColor</code>, <code>radarMark</code>, <code>scannable</code>, <code>trophyPose</code>), motion (<code>walkSpeed</code> ... <code>glideSpeed</code>, <code>fleeTurnSpeed</code>, <code>killRadius</code>, <code>answersCalls</code>, <code>fearsCalls</code>, <code>charge</code>, <code>chargeWhen</code>) and kills (<code>animSets</code>, <code>killCamera</code>, <code>hunterModel</code>); <code>slot:rack</code>, <code>slot:switchMode</code>, <code>slot.fireMode</code>, <code>slot.chambered</code>; <code>weather.viewDistance</code> up to 58368 (the player's VIEW DISTANCE option). Content packs: the swimming AIs (<code>"ai": "fish"</code>, <code>"mosasaurus"</code>, <code>"seabird"</code>), Ice Age's animal AIs in Dinosaur Hunter, weapon handling keys (<a href="content.html">Content</a>)</td>
 </tr>
 </tbody>
 </table>

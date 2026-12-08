@@ -73,7 +73,14 @@
 <div class="intro"><p>A phone has no keyboard: a mod that reacts to keys can put a button on the screen that presses its key, or calls a
 function. Buttons show on Android only, drawn over the game's HUD in its colours (a dark disc, a yellow ring and label,
 lit while pressed); the finger that presses one never reaches the game (no shot, no turn). On the PC they never show:
-the keys are there. So one mod works on both, unchanged on the PC.</p>
+the keys are there. So one mod works on both, unchanged on the PC. (To try the phone's buttons on the PC, start the
+game with <code>--touch</code>: it plays as on a phone, the left mouse button is the finger.)</p>
+<p><strong>Where they go is the player's.</strong> With many mods the screen would fill up, so the player arranges the buttons per mod
+(the mod menu's Buttons tab). By default a button placed with <code>x</code> / <code>y</code> (or <code>replace</code>) stays where the mod put it;
+the ones lined up on the right edge stay while there are a few, and when the mods have more than four of those they
+move into the tray of one <strong>MODS</strong> button, grouped under each mod's name, in pages. The player can also keep a mod's
+buttons in its own place, always in the tray, or hidden. The calls stay the same: give each button a short <code>label</code>
+(its name in the tray too).</p>
 <p>Places and sizes are in <strong>mod pixels</strong>, like <code>draw</code> (on a phone the screen's density makes them the same physical size
 as on a PC screen). <code>x</code> / <code>y</code> below 0 count from the right / bottom edge, so <code>x = -100</code> stays 100 mod pixels from the
 right on every screen. Without <code>x</code> / <code>y</code>, buttons line up along the right edge under the game's own buttons.</p>
@@ -91,7 +98,7 @@ reloaded (F9, Reload scripts).</p></div>
 <section class="entry" id="touch.button">
 <h3><a class="hash" href="#touch.button">#</a> <code><span class="fn">touch.button</span>(<span class="p">options</span>) <span class="arrow">&rarr;</span> <span class="ret">integer</span></code></h3>
 <span class="badge since">since API 3</span>
-<div class="desc"><p>Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge. An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.</p></div>
+<div class="desc"><p>Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full; with many such buttons they go into the MODS button's tray); x / y below 0 count from the right / bottom edge. The player may move any button into the tray, or hide it (above). An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>options</code></td><td class="type">table</td><td>label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always"); since API 5: icon (an image of the mod: the button is then drawn the game's way: its yellow disc with the picture cut out of it), replace ("binoculars", "call", "weapon", "fire" or "resupply": the game's button of that name makes way, and this one takes its place and size while the game shows it)</td></tr>
 </table>
@@ -148,7 +155,7 @@ button = <span class="a">touch</span>.button({label = <span class="s">&quot;GOD:
 <span class="badge since">since API 3</span>
 <div class="desc"><p>Whether touch buttons show here.</p></div>
 <table class="params"><tr><th>Returns</th><th></th></tr>
-<tr><td class="type">boolean</td><td>true on a phone, where the buttons show</td></tr>
+<tr><td class="type">boolean</td><td>true on a phone, where the buttons show (also the PC's --touch)</td></tr>
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">if</span> <span class="a">touch</span>.available() <span class="k">then</span> <span class="a">game</span>.message(<span class="s">&quot;Tap BOSS to call the boss&quot;</span>) <span class="k">else</span> <span class="a">game</span>.message(<span class="s">&quot;Press B to call the boss&quot;</span>) <span class="k">end</span></code></pre>
 </section></article>

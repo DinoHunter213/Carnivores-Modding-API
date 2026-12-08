@@ -1,6 +1,6 @@
 # Examples
 
-Twenty-three complete mods, each showing a different part of the API. They are in the download's `examples/mods/`
+Twenty-four complete mods, each showing a different part of the API. They are in the download's `examples/mods/`
 folder (the repository's `examples/` folder also has a gallery with a screenshot of each): copy one into your `mods`
 folder to try it, then change it. Every one of them is tested in the game, and all but five run in both games
 (`"games": ["dinohunter", "iceage"]` in their mod.json): the Hunting Lodge is for Ice Age, the Swiftclaw, Extra Dinos,
@@ -30,6 +30,7 @@ keep what differs between the games in `content/dinohunter/` and `content/iceage
 | [Nightfall](#nightfall) | F, C, E, F1 (phone: the flashlight button, USE) | a whole horror mode on the API: a map and a species (content pack, a glTF model), a Lua brain that stalks the hunter, `shader.world` and `shader.screen` grades with a post shader for the flashlight's beam, weather fades and lightning, the hunter's view moved by the script, its own HUD and scenes; `sound.ambience` and a map's `loadout` when the game has them (API 4, uses API 5 when there) |
 | [Flashlight & Weather](#flashlight-weather) | F, F1 (phone: the flashlight button, Mod menu) | a flashlight as a post shader whose uniforms follow the view (`shader.post`), the world graded darker (`shader.world`), the weather set from a mod menu tab (`weather.set`, `ui.panel`), choices kept with `mod.save`, a touch button drawn like the game's (`touch.button{icon}`, API 5) |
 | [Sandbox Panel](#sandbox-panel) | F6, F1 (phone: SANDBOX) | the data layer (API 3): species, creature fields, weapons and slots, the hunter's overrides, weather and wind; all undone when the mod is off |
+| [Credits & Relocations](#credits-relocations) | F1 (phone: Mod menu) | the saved profile (`profile.credits`, `profile.relocations`), a hunt rule for the session (`hunt.rules.relocateDelay`), `hunt.relocateCooldown`, `mod.setting` and the `setting` event, a mod menu tab with `ui.inputInt` (API 3) |
 | [Content packs for both games](#content-packs-for-both-games) | | `content/dinohunter/` and `content/iceage/`: Alpha T-Rex (a new species in each game, and a script for its armour and roar), Cheap Hunting (rules), Elephant Gun (a weapon) |
 
 ## Nightfall
@@ -874,7 +875,7 @@ end
 local WEATHER_FIELDS = {
   { "fogStart", "Fog starts at", 0, 20000, "%.0f" },
   { "fogEnd", "Fog complete at", 500, 25000, "%.0f" },
-  { "viewDistance", "View distance (lower only)", 2000, 19456, "%.0f" },
+  { "viewDistance", "View distance", 2000, 58368, "%.0f" },
   { "cloudsSpeed", "Clouds speed", 0, 10, "%.1f" },
 }
 local WIND_FIELDS = {
@@ -2403,7 +2404,7 @@ local function drawWorld()
   if changed then w.skyColor = color end
   color, changed = ui.color("Sun light", w.sunColor)
   if changed then w.sunColor = color end
-  v = slider("View distance", w.viewDistance, 2000, 19456, "%.0f")
+  v = slider("View distance", w.viewDistance, 2000, 58368, "%.0f")
   if v then w.viewDistance = v end
   if w.snow then
     v = slider("Snow", w.snow, 0, 1)
@@ -2462,6 +2463,134 @@ on("unload", function()
       c.ai = o.ai
     end
   end
+end)
+```
+
+## Credits & Relocations
+
+Your account's credits at any amount, relocations without the wait, and more of them. The mod menu's **Credits** tab
+(F1; on a phone MODS, then Mod menu) shows the account: type an amount and **Set**, or add 1,000 to 1,000,000 with one
+tap; **Add** gives you relocations (in Dinosaur Hunter each relocation uses one of the profile's, which the shop sells).
+Two settings in the mod menu's Settings tab: the wait between relocations, none by default (the game waits 60 seconds
+after each one), and *Never run out of relocations*, which gives back every relocation you use. Ice Age does not count
+relocations, so there only the wait applies.
+
+Credits and relocations are the saved profile (`profile.credits`, `profile.relocations`): changed like a purchase, they
+stay when the mod is switched off, and every change is logged. The wait is a session rule (`hunt.rules.relocateDelay`),
+so the game's 60 seconds are back as soon as the mod is off; a wait already running is cut short with
+`hunt.relocateCooldown`. Needs API 3.
+
+```lua
+-- Credits & Relocations: your account's credits set to any amount, relocations without the wait, and as many of them
+-- as you like.
+--
+-- The mod menu's Credits tab (F1; a phone: MODS, Mod menu) sets the credits and adds relocations. The Settings tab has
+-- the wait between relocations (0: none; the game waits 60 seconds) and, in Dinosaur Hunter, a switch that gives back
+-- every relocation you use. Ice Age does not count relocations (they are free there): only the wait applies.
+--
+-- Shows: the saved profile (profile.credits, profile.relocations: written like a purchase, every write logged), a hunt
+-- rule as a session value (hunt.rules.relocateDelay: the game's own again when the mod is off), hunt.relocateCooldown,
+-- mod.setting and the setting event, ui.panel with ui.inputInt (API 3).
+
+local IA = game.id() == "iceage"
+local MAX_CREDITS, MAX_RELOCATIONS = 999999999, 999999
+
+mod.setting("wait", 0, {label = "Seconds between relocations", min = 0, max = 60,
+  help = "How long the map's RELOCATE waits after a relocation. 0: not at all; 60: the game's own wait."})
+if not IA then
+  mod.setting("keep", false, {label = "Never run out of relocations",
+    help = "Every relocation you use is given back, so the count never goes down."})
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- the wait: a session rule the game uses for every relocation from now on; switched off, the mod leaves the game's
+
+local function applyWait()
+  hunt.rules.relocateDelay = mod.settings.wait
+  if game.inHunt() and hunt.relocateCooldown() > mod.settings.wait then
+    hunt.relocateCooldown(mod.settings.wait)  -- (a wait already running is cut short too)
+  end
+end
+
+applyWait()
+on("hunt_start", applyWait)
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- relocations (Dinosaur Hunter): the profile's count, which every relocation lowers by one
+
+local keepAt = nil  -- "never run out": the count to keep (at least 1, or the map's RELOCATE refuses)
+
+local function startKeeping()
+  keepAt = (not IA and mod.settings.keep) and math.max(1, profile.relocations()) or nil
+end
+
+local function addRelocations(n)
+  local count = math.min(MAX_RELOCATIONS, profile.relocations() + n)
+  profile.relocations(count)
+  if keepAt then keepAt = math.max(keepAt, count) end
+end
+
+startKeeping()
+on("setting", function(e)
+  if e.mod ~= mod.id then return end
+  if e.key == "wait" then applyWait() end
+  if e.key == "keep" then startKeeping() end
+end)
+
+on("frame", function()
+  if keepAt and game.inHunt() and profile.relocations() < keepAt then
+    profile.relocations(keepAt)  -- (a relocation was used: given back)
+  end
+end)
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- the mod menu's tab
+
+local function thousands(n)
+  local s = tostring(math.floor(n))
+  return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
+local function setCredits(n)
+  profile.credits(math.max(0, math.min(MAX_CREDITS, math.floor(n))))
+end
+
+local amount, adding = nil, 10  -- the fields: the credits SET gives (it starts at the account's), relocations to add
+
+ui.panel("Credits", function()
+  local have = profile.credits()
+  ui.heading("Credits")
+  ui.text("Your account: " .. thousands(have) .. " credits")
+  local typed = ui.inputInt("Credits##amount", amount or have, 1000)
+  amount = math.max(0, math.min(MAX_CREDITS, typed))
+  ui.sameLine()
+  if ui.button("Set") then setCredits(amount) end
+  for i, step in ipairs({1000, 10000, 100000, 1000000}) do
+    if i > 1 then ui.sameLine() end
+    if ui.button("+" .. thousands(step)) then
+      setCredits(have + step)
+      amount = profile.credits()
+    end
+  end
+
+  ui.heading("Relocations")
+  if IA then
+    ui.textWrapped("Ice Age does not count relocations: the map's RELOCATE is free in every hunt.")
+  else
+    ui.text("You have " .. thousands(profile.relocations()) .. " relocations.")
+    local typed = ui.inputInt("Relocations##add", adding)
+    adding = math.max(1, math.min(MAX_RELOCATIONS, typed))
+    ui.sameLine()
+    if ui.button("Add") then addRelocations(adding) end
+    if keepAt then ui.textDisabled("Never running out: every relocation you use is given back.") end
+  end
+  local wait = mod.settings.wait
+  ui.text("Wait between relocations: " .. (wait == 0 and "none" or (wait .. " seconds")))
+  if game.inHunt() and hunt.relocateCooldown() > 0 then
+    ui.sameLine()
+    ui.textDisabled(string.format("(the next in %.0f s)", hunt.relocateCooldown()))
+  end
+  ui.textDisabled("The wait" .. (IA and "" or " and \"never run out\"") .. ": the Settings tab.")
 end)
 ```
 

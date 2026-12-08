@@ -206,7 +206,7 @@ end
 local WEATHER_FIELDS = {
   { "fogStart", "Fog starts at", 0, 20000, "%.0f" },
   { "fogEnd", "Fog complete at", 500, 25000, "%.0f" },
-  { "viewDistance", "View distance (lower only)", 2000, 19456, "%.0f" },
+  { "viewDistance", "View distance", 2000, 58368, "%.0f" },
   { "cloudsSpeed", "Clouds speed", 0, 10, "%.1f" },
 }
 local WIND_FIELDS = {

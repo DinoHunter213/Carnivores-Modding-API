@@ -90,6 +90,8 @@ animation ...). A bad value raises an error and changes nothing. Health is only 
 | `carryHeight` | the drop ship's next pickup |
 | `health`, `scaleMin`, `scaleRange` | creatures spawned from now on; `s:applyToLiving()` for the living ones |
 | `callVariants` | the next call (1-3) |
+| `bloodColor`, `radar`, `radarColor`, `radarMark`, `scannable` (API 7) | at once: the next blood drops, the radar map, the binoculars ([content.md](content.md#looks-blood-radar-binoculars-trophy-pose)); colours as `"#rrggbb"`, set any Color; `nil` gives the species' own value back |
+| `trophyPose` (API 7) | the next visit to the trophy room: a list of poses `{anim, time, loop, yaw, pitch, roll, offset, scaleOffset}` |
 
 ```lua
 local raptor = world.species("velociraptor")
@@ -181,7 +183,12 @@ mid-hunt changes the score bonus of the trophies taken after it.
 hunter's light follows the sun and shadow colours), `cloudsSpeed`, `snow` (Ice Age; since API 4 Dinosaur Hunter too:
 [Weather](weather.md)), the map's fog volumes
 (`weather:fog(i)`, `weather:setFog(i, altitude, poisonous)`) and waters (`weather:water(i)`, `weather:setWater(i,
-color, opacity)`), and `viewDistance` (it can only be lowered: set `fogEnd` below it to hide the edge).
+color, opacity)`), and `viewDistance`: how far the world is drawn, in units. It reads the player's VIEW DISTANCE option
+(Options: Normal 19456 = the game's 76 cells, Far 29184, Very far 38912, Extreme 58368) unless a script set it; a
+script may set 512 up to 58368 (the farthest option), and `nil` gives the option's back. The map's fog follows the
+option, not `viewDistance`: when you raise it, push `fogStart` / `fogEnd` out too (or nothing new shows behind the fog);
+when you lower it, set `fogEnd` at or below it. Raising it costs frame time on phones (the option says what the player
+chose).
 `world.weather:reset()` puts the map's own weather back while your mod keeps running (every script's weather changes on
 this map are undone, as when the scripts unload).
 

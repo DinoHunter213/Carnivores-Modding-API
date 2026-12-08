@@ -9,7 +9,7 @@ The run-time side of [Content packs](../content.md): the same registry and the s
 
 ### `content.species(id?)` &rarr; `table|nil`
 
-Species of the registry. `price` is the licence price the menu shows: after the rules' `priceScale` (as `content.price`).
+Species of the registry. `price` is the licence price the menu shows: after the rules' `priceScale` (as `content.price`). `ai`: the id of the species whose AI drives it, a swimming AI (`"fish"` ...) or, in Dinosaur Hunter, an Ice Age animal's (`"wolf"` ...). Since API 7 the list holds the hunt choices too: `choice` = true for a hunt-menu entry that is no creature (a licence and a decoy call; nothing of it is placed: `world.species()` leaves them out).
 
 | Parameter | Type | |
 |---|---|---|
@@ -25,7 +25,7 @@ for _, s in ipairs(content.species()) do if s.hunt then print(s.id, s.price) end
 
 ### `content.weapons(id?)` &rarr; `table|nil`
 
-Weapons of the registry. `price` and `ammoPrice` are what the menu shows: after the rules' `priceScale` / `ammoScale`.
+Weapons of the registry. `price` and `ammoPrice` are what the menu shows: after the rules' `priceScale` / `ammoScale`. Since 2.7.0 also the handling keys the weapon sets (fireModes, rateFromAnimation, autoReload, rack, animations, projectileSpeed, projectileDrop, projectileModel, retrieve, retrieveRadius, recoil, sway, swayGrowth, aimZoom, aimOnlyReady, canRun, muzzleFlash, muzzleFlashModel, crosshair, crosshairColor, mortalHits, tracker, trackerColor) and mapFiles: [Content packs](content.md), Weapons.
 
 | Parameter | Type | |
 |---|---|---|
@@ -77,7 +77,7 @@ The economy and hunt rules.
 
 ### `content.define(kind, fields)` &rarr; `string|nil`
 
-Adds or changes an entry at run time (new ones appear in the hunt menu).
+Adds or changes an entry at run time (new ones appear in the hunt menu). A Dinosaur Hunter species may name an Ice Age animal's AI in `ai` (`"wolf"`, `"mammoth"`, `"bear"` ..., Ice Age's ids and aliases; a new one starts with Ice Age's values of the animal). A species entry with `choice = true` is a hunt choice (content.md "Hunt choices"): a new id only, with the menu's fields (name, info, price, icon, maps, calls, senses).
 
 | Parameter | Type | |
 |---|---|---|

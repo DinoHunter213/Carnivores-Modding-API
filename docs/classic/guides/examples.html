@@ -62,7 +62,7 @@
 </ul><h4>Downloads</h4><ul>
 <li><a href="../carnivores.d.lua" download>carnivores.d.lua</a> <small>(VS Code autocompletion)</small></li>
 </ul></nav></aside><main><article><h1 id="examples">Examples</h1>
-<p>Twenty-three complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code>
+<p>Twenty-four complete mods, each showing a different part of the API. They are in the download's <code>examples/mods/</code>
 folder (the repository's <code>examples/</code> folder also has a gallery with a screenshot of each): copy one into your <code>mods</code>
 folder to try it, then change it. Every one of them is tested in the game, and all but five run in both games
 (<code>"games": ["dinohunter", "iceage"]</code> in their mod.json): the Hunting Lodge is for Ice Age, the Swiftclaw, Extra Dinos,
@@ -173,6 +173,11 @@ keep what differs between the games in <code>content/dinohunter/</code> and <cod
 <td><a href="#sandbox-panel">Sandbox Panel</a></td>
 <td>F6, F1 (phone: SANDBOX)</td>
 <td>the data layer (API 3): species, creature fields, weapons and slots, the hunter's overrides, weather and wind; all undone when the mod is off</td>
+</tr>
+<tr>
+<td><a href="#credits-relocations">Credits &amp; Relocations</a></td>
+<td>F1 (phone: Mod menu)</td>
+<td>the saved profile (<code>profile.credits</code>, <code>profile.relocations</code>), a hunt rule for the session (<code>hunt.rules.relocateDelay</code>), <code>hunt.relocateCooldown</code>, <code>mod.setting</code> and the <code>setting</code> event, a mod menu tab with <code>ui.inputInt</code> (API 3)</td>
 </tr>
 <tr>
 <td><a href="#content-packs-for-both-games">Content packs for both games</a></td>
@@ -1000,7 +1005,7 @@ the camera. Needs API 3.</p>
 <span class="k">local</span> WEATHER_FIELDS = {
   { <span class="s">&quot;fogStart&quot;</span>, <span class="s">&quot;Fog starts at&quot;</span>, <span class="n">0</span>, <span class="n">20000</span>, <span class="s">&quot;%.0f&quot;</span> },
   { <span class="s">&quot;fogEnd&quot;</span>, <span class="s">&quot;Fog complete at&quot;</span>, <span class="n">500</span>, <span class="n">25000</span>, <span class="s">&quot;%.0f&quot;</span> },
-  { <span class="s">&quot;viewDistance&quot;</span>, <span class="s">&quot;View distance (lower only)&quot;</span>, <span class="n">2000</span>, <span class="n">19456</span>, <span class="s">&quot;%.0f&quot;</span> },
+  { <span class="s">&quot;viewDistance&quot;</span>, <span class="s">&quot;View distance&quot;</span>, <span class="n">2000</span>, <span class="n">58368</span>, <span class="s">&quot;%.0f&quot;</span> },
   { <span class="s">&quot;cloudsSpeed&quot;</span>, <span class="s">&quot;Clouds speed&quot;</span>, <span class="n">0</span>, <span class="n">10</span>, <span class="s">&quot;%.1f&quot;</span> },
 }
 <span class="k">local</span> WIND_FIELDS = {
@@ -2483,7 +2488,7 @@ the <code>unload</code> handler gives the creatures it resized their size and AI
   <span class="k">if</span> changed <span class="k">then</span> w.skyColor = color <span class="k">end</span>
   color, changed = <span class="a">ui</span>.color(<span class="s">&quot;Sun light&quot;</span>, w.sunColor)
   <span class="k">if</span> changed <span class="k">then</span> w.sunColor = color <span class="k">end</span>
-  v = slider(<span class="s">&quot;View distance&quot;</span>, w.viewDistance, <span class="n">2000</span>, <span class="n">19456</span>, <span class="s">&quot;%.0f&quot;</span>)
+  v = slider(<span class="s">&quot;View distance&quot;</span>, w.viewDistance, <span class="n">2000</span>, <span class="n">58368</span>, <span class="s">&quot;%.0f&quot;</span>)
   <span class="k">if</span> v <span class="k">then</span> w.viewDistance = v <span class="k">end</span>
   <span class="k">if</span> w.snow <span class="k">then</span>
     v = slider(<span class="s">&quot;Snow&quot;</span>, w.snow, <span class="n">0</span>, <span class="n">1</span>)
@@ -2542,6 +2547,129 @@ the <code>unload</code> handler gives the creatures it resized their size and AI
       c.<span class="a">ai</span> = o.<span class="a">ai</span>
     <span class="k">end</span>
   <span class="k">end</span>
+<span class="k">end</span>)
+</code></pre>
+<h2 id="credits-relocations">Credits &amp; Relocations</h2>
+<p>Your account's credits at any amount, relocations without the wait, and more of them. The mod menu's <strong>Credits</strong> tab
+(F1; on a phone MODS, then Mod menu) shows the account: type an amount and <strong>Set</strong>, or add 1,000 to 1,000,000 with one
+tap; <strong>Add</strong> gives you relocations (in Dinosaur Hunter each relocation uses one of the profile's, which the shop sells).
+Two settings in the mod menu's Settings tab: the wait between relocations, none by default (the game waits 60 seconds
+after each one), and <em>Never run out of relocations</em>, which gives back every relocation you use. Ice Age does not count
+relocations, so there only the wait applies.</p>
+<p>Credits and relocations are the saved profile (<code>profile.credits</code>, <code>profile.relocations</code>): changed like a purchase, they
+stay when the mod is switched off, and every change is logged. The wait is a session rule (<code>hunt.rules.relocateDelay</code>),
+so the game's 60 seconds are back as soon as the mod is off; a wait already running is cut short with
+<code>hunt.relocateCooldown</code>. Needs API 3.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code><span class="c">-- Credits &amp; Relocations: your account&#x27;s credits set to any amount, relocations without the wait, and as many of them</span>
+<span class="c">-- as you like.</span>
+<span class="c">--</span>
+<span class="c">-- The mod menu&#x27;s Credits tab (F1; a phone: MODS, Mod menu) sets the credits and adds relocations. The Settings tab has</span>
+<span class="c">-- the wait between relocations (0: none; the game waits 60 seconds) and, in Dinosaur Hunter, a switch that gives back</span>
+<span class="c">-- every relocation you use. Ice Age does not count relocations (they are free there): only the wait applies.</span>
+<span class="c">--</span>
+<span class="c">-- Shows: the saved profile (profile.credits, profile.relocations: written like a purchase, every write logged), a hunt</span>
+<span class="c">-- rule as a session value (hunt.rules.relocateDelay: the game&#x27;s own again when the mod is off), hunt.relocateCooldown,</span>
+<span class="c">-- mod.setting and the setting event, ui.panel with ui.inputInt (API 3).</span>
+
+<span class="k">local</span> IA = <span class="a">game</span>.id() == <span class="s">&quot;iceage&quot;</span>
+<span class="k">local</span> MAX_CREDITS, MAX_RELOCATIONS = <span class="n">999999999</span>, <span class="n">999999</span>
+
+<span class="a">mod</span>.setting(<span class="s">&quot;wait&quot;</span>, <span class="n">0</span>, {label = <span class="s">&quot;Seconds between relocations&quot;</span>, min = <span class="n">0</span>, max = <span class="n">60</span>,
+  help = <span class="s">&quot;How long the map&#x27;s RELOCATE waits after a relocation. 0: not at all; 60: the game&#x27;s own wait.&quot;</span>})
+<span class="k">if</span> <span class="k">not</span> IA <span class="k">then</span>
+  <span class="a">mod</span>.setting(<span class="s">&quot;keep&quot;</span>, <span class="k">false</span>, {label = <span class="s">&quot;Never run out of relocations&quot;</span>,
+    help = <span class="s">&quot;Every relocation you use is given back, so the count never goes down.&quot;</span>})
+<span class="k">end</span>
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- the wait: a session rule the game uses for every relocation from now on; switched off, the mod leaves the game&#x27;s</span>
+
+<span class="k">local</span> <span class="k">function</span> applyWait()
+  <span class="a">hunt</span>.rules.relocateDelay = <span class="a">mod</span>.settings.wait
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">hunt</span>.relocateCooldown() &gt; <span class="a">mod</span>.settings.wait <span class="k">then</span>
+    <span class="a">hunt</span>.relocateCooldown(<span class="a">mod</span>.settings.wait)  <span class="c">-- (a wait already running is cut short too)</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+applyWait()
+<span class="a">on</span>(<span class="s">&quot;hunt_start&quot;</span>, applyWait)
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- relocations (Dinosaur Hunter): the profile&#x27;s count, which every relocation lowers by one</span>
+
+<span class="k">local</span> keepAt = <span class="k">nil</span>  <span class="c">-- &quot;never run out&quot;: the count to keep (at least 1, or the map&#x27;s RELOCATE refuses)</span>
+
+<span class="k">local</span> <span class="k">function</span> startKeeping()
+  keepAt = (<span class="k">not</span> IA <span class="k">and</span> <span class="a">mod</span>.settings.keep) <span class="k">and</span> math.max(<span class="n">1</span>, <span class="a">profile</span>.relocations()) <span class="k">or</span> <span class="k">nil</span>
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> addRelocations(n)
+  <span class="k">local</span> count = math.min(MAX_RELOCATIONS, <span class="a">profile</span>.relocations() + n)
+  <span class="a">profile</span>.relocations(count)
+  <span class="k">if</span> keepAt <span class="k">then</span> keepAt = math.max(keepAt, count) <span class="k">end</span>
+<span class="k">end</span>
+
+startKeeping()
+<span class="a">on</span>(<span class="s">&quot;setting&quot;</span>, <span class="k">function</span>(e)
+  <span class="k">if</span> e.<span class="a">mod</span> ~= <span class="a">mod</span>.id <span class="k">then</span> <span class="k">return</span> <span class="k">end</span>
+  <span class="k">if</span> e.key == <span class="s">&quot;wait&quot;</span> <span class="k">then</span> applyWait() <span class="k">end</span>
+  <span class="k">if</span> e.key == <span class="s">&quot;keep&quot;</span> <span class="k">then</span> startKeeping() <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="a">on</span>(<span class="s">&quot;frame&quot;</span>, <span class="k">function</span>()
+  <span class="k">if</span> keepAt <span class="k">and</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">profile</span>.relocations() &lt; keepAt <span class="k">then</span>
+    <span class="a">profile</span>.relocations(keepAt)  <span class="c">-- (a relocation was used: given back)</span>
+  <span class="k">end</span>
+<span class="k">end</span>)
+
+<span class="c">-- ---------------------------------------------------------------------------------------------------------------</span>
+<span class="c">-- the mod menu&#x27;s tab</span>
+
+<span class="k">local</span> <span class="k">function</span> thousands(n)
+  <span class="k">local</span> s = tostring(math.floor(n))
+  <span class="k">return</span> (s:reverse():gsub(<span class="s">&quot;(%d%d%d)&quot;</span>, <span class="s">&quot;%1,&quot;</span>):reverse():gsub(<span class="s">&quot;^,&quot;</span>, <span class="s">&quot;&quot;</span>))
+<span class="k">end</span>
+
+<span class="k">local</span> <span class="k">function</span> setCredits(n)
+  <span class="a">profile</span>.credits(math.max(<span class="n">0</span>, math.min(MAX_CREDITS, math.floor(n))))
+<span class="k">end</span>
+
+<span class="k">local</span> amount, adding = <span class="k">nil</span>, <span class="n">10</span>  <span class="c">-- the fields: the credits SET gives (it starts at the account&#x27;s), relocations to add</span>
+
+<span class="a">ui</span>.panel(<span class="s">&quot;Credits&quot;</span>, <span class="k">function</span>()
+  <span class="k">local</span> have = <span class="a">profile</span>.credits()
+  <span class="a">ui</span>.heading(<span class="s">&quot;Credits&quot;</span>)
+  <span class="a">ui</span>.text(<span class="s">&quot;Your account: &quot;</span> .. thousands(have) .. <span class="s">&quot; credits&quot;</span>)
+  <span class="k">local</span> typed = <span class="a">ui</span>.inputInt(<span class="s">&quot;Credits##amount&quot;</span>, amount <span class="k">or</span> have, <span class="n">1000</span>)
+  amount = math.max(<span class="n">0</span>, math.min(MAX_CREDITS, typed))
+  <span class="a">ui</span>.sameLine()
+  <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Set&quot;</span>) <span class="k">then</span> setCredits(amount) <span class="k">end</span>
+  <span class="k">for</span> i, step <span class="k">in</span> ipairs({<span class="n">1000</span>, <span class="n">10000</span>, <span class="n">100000</span>, <span class="n">1000000</span>}) <span class="k">do</span>
+    <span class="k">if</span> i &gt; <span class="n">1</span> <span class="k">then</span> <span class="a">ui</span>.sameLine() <span class="k">end</span>
+    <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;+&quot;</span> .. thousands(step)) <span class="k">then</span>
+      setCredits(have + step)
+      amount = <span class="a">profile</span>.credits()
+    <span class="k">end</span>
+  <span class="k">end</span>
+
+  <span class="a">ui</span>.heading(<span class="s">&quot;Relocations&quot;</span>)
+  <span class="k">if</span> IA <span class="k">then</span>
+    <span class="a">ui</span>.textWrapped(<span class="s">&quot;Ice Age does not count relocations: the map&#x27;s RELOCATE is free in every hunt.&quot;</span>)
+  <span class="k">else</span>
+    <span class="a">ui</span>.text(<span class="s">&quot;You have &quot;</span> .. thousands(<span class="a">profile</span>.relocations()) .. <span class="s">&quot; relocations.&quot;</span>)
+    <span class="k">local</span> typed = <span class="a">ui</span>.inputInt(<span class="s">&quot;Relocations##add&quot;</span>, adding)
+    adding = math.max(<span class="n">1</span>, math.min(MAX_RELOCATIONS, typed))
+    <span class="a">ui</span>.sameLine()
+    <span class="k">if</span> <span class="a">ui</span>.button(<span class="s">&quot;Add&quot;</span>) <span class="k">then</span> addRelocations(adding) <span class="k">end</span>
+    <span class="k">if</span> keepAt <span class="k">then</span> <span class="a">ui</span>.textDisabled(<span class="s">&quot;Never running out: every relocation you use is given back.&quot;</span>) <span class="k">end</span>
+  <span class="k">end</span>
+  <span class="k">local</span> wait = <span class="a">mod</span>.settings.wait
+  <span class="a">ui</span>.text(<span class="s">&quot;Wait between relocations: &quot;</span> .. (wait == <span class="n">0</span> <span class="k">and</span> <span class="s">&quot;none&quot;</span> <span class="k">or</span> (wait .. <span class="s">&quot; seconds&quot;</span>)))
+  <span class="k">if</span> <span class="a">game</span>.inHunt() <span class="k">and</span> <span class="a">hunt</span>.relocateCooldown() &gt; <span class="n">0</span> <span class="k">then</span>
+    <span class="a">ui</span>.sameLine()
+    <span class="a">ui</span>.textDisabled(string.format(<span class="s">&quot;(the next in %.0f s)&quot;</span>, <span class="a">hunt</span>.relocateCooldown()))
+  <span class="k">end</span>
+  <span class="a">ui</span>.textDisabled(<span class="s">&quot;The wait&quot;</span> .. (IA <span class="k">and</span> <span class="s">&quot;&quot;</span> <span class="k">or</span> <span class="s">&quot; and \&quot;never run out\&quot;&quot;</span>) .. <span class="s">&quot;: the Settings tab.&quot;</span>)
 <span class="k">end</span>)
 </code></pre>
 <h2 id="content-packs-for-both-games">Content packs for both games</h2>

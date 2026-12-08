@@ -92,7 +92,7 @@
 <h2>Functions</h2>
 <section class="entry" id="content.species">
 <h3><a class="hash" href="#content.species">#</a> <code><span class="fn">content.species</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
-<div class="desc"><p>Species of the registry. <code>price</code> is the licence price the menu shows: after the rules' <code>priceScale</code> (as <code>content.price</code>).</p></div>
+<div class="desc"><p>Species of the registry. <code>price</code> is the licence price the menu shows: after the rules' <code>priceScale</code> (as <code>content.price</code>). <code>ai</code>: the id of the species whose AI drives it, a swimming AI (<code>"fish"</code> ...) or, in Dinosaur Hunter, an Ice Age animal's (<code>"wolf"</code> ...). Since API 7 the list holds the hunt choices too: <code>choice</code> = true for a hunt-menu entry that is no creature (a licence and a decoy call; nothing of it is placed: <code>world.species()</code> leaves them out).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>id</code> <span class="optional">optional</span></td><td class="type"><a href="../types.html#Species">Species</a></td><td>one species (default: all)</td></tr>
 </table>
@@ -103,7 +103,7 @@
 </section>
 <section class="entry" id="content.weapons">
 <h3><a class="hash" href="#content.weapons">#</a> <code><span class="fn">content.weapons</span>(<span class="p opt">id?</span>) <span class="arrow">&rarr;</span> <span class="ret">table|nil</span></code></h3>
-<div class="desc"><p>Weapons of the registry. <code>price</code> and <code>ammoPrice</code> are what the menu shows: after the rules' <code>priceScale</code> / <code>ammoScale</code>.</p></div>
+<div class="desc"><p>Weapons of the registry. <code>price</code> and <code>ammoPrice</code> are what the menu shows: after the rules' <code>priceScale</code> / <code>ammoScale</code>. Since 2.7.0 also the handling keys the weapon sets (fireModes, rateFromAnimation, autoReload, rack, animations, projectileSpeed, projectileDrop, projectileModel, retrieve, retrieveRadius, recoil, sway, swayGrowth, aimZoom, aimOnlyReady, canRun, muzzleFlash, muzzleFlashModel, crosshair, crosshairColor, mortalHits, tracker, trackerColor) and mapFiles: <a href="content.md">Content packs</a>, Weapons.</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>id</code> <span class="optional">optional</span></td><td class="type">string</td><td></td></tr>
 </table>
@@ -147,7 +147,7 @@
 </section>
 <section class="entry" id="content.define">
 <h3><a class="hash" href="#content.define">#</a> <code><span class="fn">content.define</span>(<span class="p">kind</span>, <span class="p">fields</span>) <span class="arrow">&rarr;</span> <span class="ret">string|nil</span></code></h3>
-<div class="desc"><p>Adds or changes an entry at run time (new ones appear in the hunt menu).</p></div>
+<div class="desc"><p>Adds or changes an entry at run time (new ones appear in the hunt menu). A Dinosaur Hunter species may name an Ice Age animal's AI in <code>ai</code> (<code>"wolf"</code>, <code>"mammoth"</code>, <code>"bear"</code> ..., Ice Age's ids and aliases; a new one starts with Ice Age's values of the animal). A species entry with <code>choice = true</code> is a hunt choice (content.md "Hunt choices"): a new id only, with the menu's fields (name, info, price, icon, maps, calls, senses).</p></div>
 <table class="params"><tr><th>Parameter</th><th>Type</th><th></th></tr>
 <tr><td><code>kind</code></td><td class="type">string</td><td>"species", "weapon", "map", "equipment" or "rules"</td></tr>
 <tr><td><code>fields</code></td><td class="type">table</td><td>the fields of the content pack JSON</td></tr>

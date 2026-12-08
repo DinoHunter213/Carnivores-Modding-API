@@ -223,6 +223,132 @@
 <td>read / write</td>
 <td>call sound variants a / b / c (1-3)</td>
 </tr>
+<tr>
+<td><code>bloodColor</code></td>
+<td>string?</td>
+<td>read / write</td>
+<td>"#rrggbb": its blood trail in full light (nil: the game's red). Set a Color; nil = the definition's again</td>
+</tr>
+<tr>
+<td><code>radar</code></td>
+<td>boolean?</td>
+<td>read / write</td>
+<td>true: on the radar map whenever the radar is on; false: never; nil: the game's rule, the hunt's licensed species</td>
+</tr>
+<tr>
+<td><code>radarColor</code></td>
+<td>string?</td>
+<td>read / write</td>
+<td>"#rrggbb" of its radar mark (nil: the game's yellow dot); set a Color</td>
+</tr>
+<tr>
+<td><code>radarMark</code></td>
+<td>string?</td>
+<td>read / write</td>
+<td>a text the radar map draws instead of its dot, e.g. "?"</td>
+</tr>
+<tr>
+<td><code>scannable</code></td>
+<td>boolean</td>
+<td>read / write</td>
+<td>false: the binoculars and the viewfinder show nothing for it</td>
+</tr>
+<tr>
+<td><code>trophyPose</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>its trophy-room poses, a list of {anim, time, loop, yaw, pitch, roll, offset, scaleOffset} (content.md); set a pose or a list; the next visit to the trophy room</td>
+</tr>
+<tr>
+<td><code>walkSpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>units per ms (x scale) while it walks: its own, else its AI's; set a number, nil = the definition's again</td>
+</tr>
+<tr>
+<td><code>runSpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>the same while it runs</td>
+</tr>
+<tr>
+<td><code>jumpSpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>the same while it leaps</td>
+</tr>
+<tr>
+<td><code>swimSpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>the same while it swims (the predators' swim animation)</td>
+</tr>
+<tr>
+<td><code>flySpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>the same while a flyer flies</td>
+</tr>
+<tr>
+<td><code>glideSpeed</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>the same while a flyer glides</td>
+</tr>
+<tr>
+<td><code>fleeTurnSpeed</code></td>
+<td>number</td>
+<td>read / write</td>
+<td>its turning while alarmed, times its AI's (1)</td>
+</tr>
+<tr>
+<td><code>killRadius</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>its AI kills the hunter this close (nil: its AI's own reach; 0: never)</td>
+</tr>
+<tr>
+<td><code>answersCalls</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>species ids whose decoy call it answers (nil: its own species')</td>
+</tr>
+<tr>
+<td><code>fearsCalls</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>species ids whose call alarms it (nil: the game's rule)</td>
+</tr>
+<tr>
+<td><code>charge</code></td>
+<td>number?</td>
+<td>read / write</td>
+<td>a fleeing plant eater runs at an alarming hunter this close instead (nil: it flees)</td>
+</tr>
+<tr>
+<td><code>chargeWhen</code></td>
+<td>string</td>
+<td>read / write</td>
+<td>"always", "hurt" (only once hurt) or "unhurt"</td>
+</tr>
+<tr>
+<td><code>animSets</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>its animation sets {idles, deaths, kills, look, smell, roar} (content.md; nil: its AI's own); set a table of the same shape (an idle group's end chance is ["end"])</td>
+</tr>
+<tr>
+<td><code>killCamera</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>the death camera of its kills {height, distance, waterHeight, waterDistance, waterDepth} (nil: the game's)</td>
+</tr>
+<tr>
+<td><code>hunterModel</code></td>
+<td>table?</td>
+<td>read / write</td>
+<td>species ids whose model the hunter's body has in its kills, the first one living on the hunt's map (nil: the game's hunter); set a list or one id</td>
+</tr>
 </tbody>
 </table>
 <table>
@@ -449,7 +575,19 @@
 <td><code>state</code></td>
 <td>string</td>
 <td>read</td>
-<td>"hidden", "ready", "firing", "reloading", "taking", "hiding"</td>
+<td>"hidden", "ready", "firing", "reloading", "taking", "hiding", "racking", "switching" (the last two: weapons with <code>rack</code> / <code>fireModes</code>)</td>
+</tr>
+<tr>
+<td><code>fireMode</code></td>
+<td>string?</td>
+<td>read</td>
+<td>"semi" or "auto": the fire mode it is in (nil: a weapon without <code>fireModes</code>)</td>
+</tr>
+<tr>
+<td><code>chambered</code></td>
+<td>boolean</td>
+<td>read</td>
+<td>a round in the chamber (false: a weapon with <code>rack</code> that must be racked)</td>
 </tr>
 <tr>
 <td><code>ammo</code></td>
@@ -517,7 +655,17 @@
 <tr>
 <td><code>slot:reload()</code></td>
 <td>boolean</td>
-<td>Reloads the weapon in hand now (the game's reload, with its animation).</td>
+<td>Reloads the weapon in hand now (the game's reload, with its animation; a weapon with <code>autoReload</code>: its reload action, partial or full).</td>
+</tr>
+<tr>
+<td><code>slot:rack()</code></td>
+<td>boolean</td>
+<td>Racks the weapon in hand (a weapon with <code>rack</code>, as the rack action: a loaded one throws its round out).</td>
+</tr>
+<tr>
+<td><code>slot:switchMode()</code></td>
+<td>boolean</td>
+<td>Switches the weapon in hand to its next fire mode (with its <code>mode</code> animation).</td>
 </tr>
 <tr>
 <td><code>slot:fire()</code></td>
@@ -604,7 +752,7 @@
 <td><code>viewDistance</code></td>
 <td>number</td>
 <td>read / write</td>
-<td>how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads</td>
+<td>how far the world is drawn (the ground, objects, creatures; the player's VIEW DISTANCE option: 19456 = the game's 76 cells, up to 58368). 512 to 58368; the map's fog stays where the option put it (move fogStart / fogEnd with it); nil = the option's. Kept for later hunts until your mod unloads</td>
 </tr>
 <tr>
 <td><code>time</code></td>

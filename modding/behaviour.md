@@ -141,6 +141,21 @@ ai.setSpeciesBrain("trex", "prey")   -- every T-Rex grazes and flees
   mammoth). They look for the hunter themselves (sight, smell, a close hunter) and fire `notice`.
 - **Your own function** gets the creature and the frame time; it runs once per frame while the creature lives.
 
+### The swimming AIs
+
+Water animals have built-in AIs of their own, picked in a content pack: `"ai": "fish"`, `"mosasaurus"` or `"seabird"`
+with a `"swim"` object ([Swimming creatures](content.md#swimming-creatures)). A fish swims in water of its depth range,
+turns at the shores, flees a hunter in the water (or hunts and bites him); a mosasaurus also leaps at him from the surface;
+a seabird walks the shore, swims on the surface and takes off when he comes close. They run in C++ for every creature of
+such a species, hundreds of fish included. For scripts they are like any AI: `c.mood` is `"hunt"` or `"flee"` while they
+chase or flee the hunter, `c.mood = "calm"` / `"alert"` calms or alarms them (an alarmed fish flees, a mosasaurus comes,
+a seabird takes off), `notice` fires with the sense `"near"`, their bites go through `creature_attack`, `c.tame` and an
+invisible hunter leave them calm, `c:stockAI()` runs one frame of the swimming AI, and `c.brain` replaces it (the land
+helpers `c:walkTo` / `c:runTo` / the generic brains keep a fish on the ground: write a water brain with `c.x`, `c.y`,
+`c.z` and `world.water(x, z)`). `ai.anims(c)` names their slots: a fish's `walk` (swim), `run` (fast swim), `kill`
+(bite), `jump` (the mosasaurus' leap), `idle`; a seabird's `walk` and `run` (its swim). They are left out of creature
+fights and possession.
+
 ### A complete Lua brain
 
 A scavenger: it follows the hunter at a distance, freezes when he looks at it, runs when he comes close, and bites only

@@ -59,6 +59,74 @@ An imported zip must be a mod: `mod.json` at its top (the zip is used as it is),
 the mod (unpacked into a folder mod of that name). A mod of the same name is replaced only when you say so. After an
 import, *Apply* loads it.
 
+**The mods' buttons.** Script mods give their keys on-screen buttons on a phone. A button a mod puts in a place of its
+own stays there; the others line up on the right, and when there are more than four of those, they go into the tray of
+one **MODS** button there: tap it for the mods' buttons, grouped by mod (`<` and `>` turn the pages when they do not all
+fit), tap a button to use it, or tap beside the tray to close it. **ARRANGE** in the tray (or the mod menu's
+**Buttons** tab) chooses per mod: *Auto*, the *Mod's own* place on the screen, always in the *Tray*, or *Hidden*; the
+arrows change the order of the mods, the number says how many lined-up buttons may stay on the screen (*all*: no
+tray), and **Hide the MODS button** takes the button off the screen with its tray's buttons (the mods' tabs in the
+mod menu stay). The choices are kept with the game's settings.
+
+### Carnivores 2 mods (Modders Edition and classic)
+
+A mod made for the 1999 PC game Carnivores 2, for its community *Modders Edition* engine or for the original, works as
+it comes: put its folder or zip into `mods/` as you downloaded it (it needs no `mod.json`: its `HUNTDAT` folder with
+`_RES.TXT`, a few folders deep at most, is enough). On the next start the game converts it once into
+`mods/.converted/<name>/` (a second or two) and plays it like any mod: its animals on the game's AIs, its weapons, its
+areas as maps, menu pictures rendered from its models, its main menu painting and its hunt and options screens behind
+the game's menus, its start credits, equipment cards and prices, its decoy calls, and its footsteps and death screams in
+place of the game's (while the mod is on). On its maps the hunter walks as in Carnivores 2: over its bridges and
+platforms and onto low rocks, stopped by the same objects, sliding off the same slopes, at its walking, running and
+swimming speeds and with its jump ([`classic_movement`, `walkable`, `bound_boxes`](formats.md#general)). The glass of a
+weapon's sight is see-through (its reticle stays); a weapon with a magnifying scope (`optic` 2 or more) aims through
+the sniper rifle's scope view. A changed mod is converted again. `IMPORT-<id>.md` in the converted folder lists what was carried over and what was not (spawn
+tables, per-area and per-time changes are not yet; its fish, mosasaurs and ichthyornis take the
+[swimming AIs](content.md#swimming-creatures)); its section "settings" names every setting of
+`_RES.TXT` / `_MENU.TXT` that it does not carry over, that MEE itself ignores, or that no MEE engine reads (a typo; keys
+are read the way MEE reads them: anywhere in the line, case-sensitive). In the Mods screen a converted mod carries a **MEE**
+badge (**C2** for a mod of the original game), and its details say how much came over; **What is different** lists what
+was left out.
+
+**The hunt menu.** A Modders Edition mod's species page is its own hunt list, the characters of its `_MENU.TXT` (whatever the
+mod lists there: categories such as "Small Herbivores" ... "Large Carnivores", or single dinosaurs): each entry is a
+[hunt choice](content.md#hunt-choices) with the mod's name, price, card (`MENU/TXT/DINOn.TXM`, with the bars of its senses)
+and picture (`MENU/PICS/DINOn.TGA`; without one, a picture of one of its animals). Licensing and picking one hunts it as
+in MEE: on the mod's maps its spawn rules bring that entry's animals (per map and time of day), the decoy call is the
+entry's (`CALLn`) and the animals whose `callNo` / `fearCall` name it come to it or flee, and the radar shows what the mod
+marks for it (`radar = TRUE` in its `charN` blocks). The animals themselves are not in the menu: they come by the mod's
+rules (a creature the mod brings only at night comes only at night, whatever is hunted), and each one with a trophy (`tropinfo`, `tropgroup`) is
+a trophy when shot, at its full score, chosen or not. On another mod's map or the game's own the entries are drawn faded.
+A mod without spawn tables, and a classic Carnivores 2 mod, keep one entry per hunt species.
+
+**Add-on packs.** Many Carnivores 2 downloads are not whole mods but a creature or two to paste into the game's own
+`_RES.TXT` ("insert the following text into the main _RES.txt file, replacing the lines for the Spinosaurus"): a
+`HUNTDAT` with a `.CAR`, its calls and a `_RES.TXT` holding only creature blocks (and maybe weapon blocks), without
+maps. Put it into `mods/` the same way: nothing needs pasting. Each creature is **added** as a new species, none of
+the game's is replaced (the report says "add-on: N creatures added"). A hunt species (AI 10 and up) can be hunted on
+every map, the game's and other mods', at the licence price of the species whose AI it uses (a creature of AI 16:
+the Spinosaurus' price), with a card made from its stats and a picture of its model; when the add-on ships the calls
+`CALLn_A/B/C.WAV`, a card `DINOn.TXM` or a picture `DINOn.TGA` of the 1999 hunt slot it takes the place of (n = AI - 9;
+in any of its folders) they are used. Its ambient animals join the game's ambient animals, a resident (AI 6, the
+Brachiosaurus kind) lives on the game's maps beside the Brachiosaurus. The game places the add-on's animals as its
+own: license the species and it is in the hunt.
+
+**Survival mode.** A Modders Edition mod that has MEE's survival mode (characters with a `survivalIndex`, the area's
+`survivalPlayerX` / `Y` / `A` and `survivalDinoXMin` ... `YMax`, common `survivalArea`, `survivalWeapon`, `survivalDTM`)
+gets one more map in the hunt menu after its own: *Area N Survival*. NEXT on its map page starts it at once, free (no
+species or weapon page): the hunter stands at the mod's start place, facing its way, with the mod's survival weapon in
+his hands and at its time of day, and waves of the mod's survival animals come for him from its spawn box, the next as
+soon as every animal of the last is dead, until he dies; a page then shows the waves survived and the best so far
+(kept with the mod). Each wave is bigger, as in MEE: wave w is worth 2^w points, the animal of `survivalIndex` i costs
+3^(i-1), the dearest first. As in MEE he cannot walk or jump (he turns and shoots), the rounds never run out, no credits
+are earned, there is no relocation or supply drop, the binoculars are off, no animal flees and the bodies sink into the
+ground; the area's per-area and per-time changes and its snow apply. Different from MEE: the body of a hunt species is
+taken by the drop ship as the game's trophy (worth nothing; a hunter who leaves alive keeps it), a plant eater comes at
+him by the game's charge and kills only within its kill reach, within 12 cells of him an animal's own AI does the
+attack, the view range is the game's own (MEE: its farthest), the weapon still sways and kicks and a scope does not
+start raised, and a wave takes at most 254 animals (MEE stops with an error there). The mod's `charN` blocks see its
+first hunt entry chosen (slot 0, MEE's own default).
+
 ## mod.json
 
 Optional, but every published mod should have one:
@@ -145,9 +213,15 @@ A file with a new name is simply added; content packs and scripts use added file
 What can be replaced, and the formats: [The game's files](files.md) lists every file group, and
 [Data file formats](formats.md) documents each format byte by byte.
 
-**When changes apply:** files are looked up again when you press Apply or Look again in the Mods screen. Files the
-game already loaded (the menu art, the current map, species already in memory) change after a restart or the next
-time the game loads them (the next hunt, for maps and creatures).
+**When changes apply:** files are looked up again when you switch a mod on or off, or press Look again, in the Mods
+screen. Textures and sprite files the game already shows (the menu art, buttons, icons) change at once when the mods
+are applied (a mod switched off gives the game's own back), and so do the sounds already loaded: the menu music
+(`menumusic_cmpr.wav`) changes on the spot, and the hunter's sounds (`hwalk*`, `footw*`, `hum_die*` ...) and the other
+loaded sounds play the new file from then on. The hunt menu, even when it is open, shows the maps, species and weapons
+of the mods switched on at once; what you had chosen stays chosen while its mod is on, and a choice whose mod went
+falls back as on a fresh menu (the first map, no species, the first weapon). Files loaded for a hunt (the current map,
+species already in memory) change the next time the game loads them (the next hunt, for maps and creatures), fonts
+after a restart.
 
 Files a mod's scripts read with `mod.read`, or sounds it plays with `sound.play`, are found the same way, so a
 script mod can ship its own `.wav` files and JSON data.

@@ -172,4 +172,5 @@ Datagrams of at most 1200 bytes starting with `CH` and a type (hello, welcome, r
 discover, host info). Data datagrams carry acknowledgements and messages: unreliable, reliable (sequence numbers,
 resent until acknowledged) or fragments of large reliable messages (up to 8 MB). Players ping every half second; 15
 seconds of silence ends a connection. A mod message is `[kind][topic length][topic][payload]`, kind 0 = a string,
-1 = JSON.
+1 = JSON. The protocol version is 2 since 2.7.0 (the creatures' species numbers no longer fit a byte), so a 2.6.0
+game and a 2.7.0 game do not connect: the join is refused with "network protocol".

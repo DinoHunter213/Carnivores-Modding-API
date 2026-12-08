@@ -211,6 +211,14 @@ animation ...). A bad value raises an error and changes nothing. Health is only 
 <td><code>callVariants</code></td>
 <td>the next call (1-3)</td>
 </tr>
+<tr>
+<td><code>bloodColor</code>, <code>radar</code>, <code>radarColor</code>, <code>radarMark</code>, <code>scannable</code> (API 7)</td>
+<td>at once: the next blood drops, the radar map, the binoculars (<a href="content.html#looks-blood-radar-binoculars-trophy-pose">content.md</a>); colours as <code>"#rrggbb"</code>, set any Color; <code>nil</code> gives the species' own value back</td>
+</tr>
+<tr>
+<td><code>trophyPose</code> (API 7)</td>
+<td>the next visit to the trophy room: a list of poses <code>{anim, time, loop, yaw, pitch, roll, offset, scaleOffset}</code></td>
+</tr>
 </tbody>
 </table>
 <pre class="code"><button class="copy" title="Copy">copy</button><code><span class="k">local</span> raptor = <span class="a">world</span>.species(<span class="s">&quot;velociraptor&quot;</span>)
@@ -321,7 +329,12 @@ mid-hunt changes the score bonus of the trophies taken after it.</p>
 hunter's light follows the sun and shadow colours), <code>cloudsSpeed</code>, <code>snow</code> (Ice Age; since API 4 Dinosaur Hunter too:
 <a href="weather.html">Weather</a>), the map's fog volumes
 (<code>weather:fog(i)</code>, <code>weather:setFog(i, altitude, poisonous)</code>) and waters (<code>weather:water(i)</code>, <code>weather:setWater(i,
-color, opacity)</code>), and <code>viewDistance</code> (it can only be lowered: set <code>fogEnd</code> below it to hide the edge).
+color, opacity)</code>), and <code>viewDistance</code>: how far the world is drawn, in units. It reads the player's VIEW DISTANCE option
+(Options: Normal 19456 = the game's 76 cells, Far 29184, Very far 38912, Extreme 58368) unless a script set it; a
+script may set 512 up to 58368 (the farthest option), and <code>nil</code> gives the option's back. The map's fog follows the
+option, not <code>viewDistance</code>: when you raise it, push <code>fogStart</code> / <code>fogEnd</code> out too (or nothing new shows behind the fog);
+when you lower it, set <code>fogEnd</code> at or below it. Raising it costs frame time on phones (the option says what the player
+chose).
 <code>world.weather:reset()</code> puts the map's own weather back while your mod keeps running (every script's weather changes on
 this map are undone, as when the scripts unload).</p>
 <p>Rain, thunderstorms, snow, fog and presets that fade all of these fields in and out are the <code>weather</code> namespace

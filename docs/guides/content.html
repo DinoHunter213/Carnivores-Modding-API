@@ -269,8 +269,13 @@ pixels like the game's own cell pictures, or 90 x 100).</p>
 <tbody>
 <tr>
 <td><code>ai</code></td>
-<td>species id, or <code>"scripted"</code></td>
-<td>whose AI drives it. It also decides the game's per-type rules (T-Rex shot / noise reactions, Brachiosaurus water places, the death camera of big predators, sound radii). The <code>.cat</code> must have the animations in <strong>that species' order</strong> (a copy of its <code>.cat</code> is the safe start)</td>
+<td>species id, <code>"scripted"</code>, a swimming AI, or (Dinosaur Hunter) an Ice Age animal</td>
+<td>whose AI drives it. It also decides the game's per-type rules (T-Rex shot / noise reactions, Brachiosaurus water places, the death camera of big predators, sound radii). The <code>.cat</code> must have the animations in <strong>that species' order</strong> (a copy of its <code>.cat</code> is the safe start). <code>"fish"</code>, <code>"mosasaurus"</code>, <code>"seabird"</code>: the built-in <a href="#swimming-creatures">swimming AIs</a>; <code>"wolf"</code>, <code>"mammoth"</code> ... in Dinosaur Hunter: <a href="#ice-ages-ais-in-dinosaur-hunter">Ice Age's AIs</a></td>
+</tr>
+<tr>
+<td><code>swim</code></td>
+<td>object</td>
+<td>the swimming AI's fields (<a href="#swimming-creatures">below</a>)</td>
 </tr>
 <tr>
 <td><code>scripted</code></td>
@@ -340,7 +345,12 @@ pixels like the game's own cell pictures, or 90 x 100).</p>
 <tr>
 <td><code>hunt</code></td>
 <td>bool</td>
-<td>a hunt species: in the hunt menu, with licence, call and trophy (new species: true)</td>
+<td>a hunt species: in the hunt menu, with licence, call and trophy (new species: true). <code>false</code>: not in the hunt menu and no licence of its own; still a trophy when <code>huntable</code> (in full: <a href="#hunt-choices">below</a>)</td>
+</tr>
+<tr>
+<td><code>choice</code></td>
+<td>bool</td>
+<td>a <a href="#hunt-choices">hunt choice</a>: a hunt-menu entry that is no creature (a new entry only)</td>
 </tr>
 <tr>
 <td><code>card</code></td>
@@ -377,10 +387,617 @@ pixels like the game's own cell pictures, or 90 x 100).</p>
 <td>int</td>
 <td>which trophy a new one replaces first when the trophy room is full (higher is kept; Parasaurolophus 0 .. T-Rex 17)</td>
 </tr>
+<tr>
+<td><code>bloodColor</code></td>
+<td><code>[r, g, b]</code> or <code>"#rrggbb"</code></td>
+<td>its blood trail's colour in full light (<a href="#looks-blood-radar-binoculars-trophy-pose">below</a>; the game's red is <code>[102, 0, 0]</code>)</td>
+</tr>
+<tr>
+<td><code>radar</code></td>
+<td>bool</td>
+<td><code>true</code>: on the radar map whenever the radar is on, hunted or not; <code>false</code>: never, even when licensed. Without: the game's rule (the hunt's licensed species)</td>
+</tr>
+<tr>
+<td><code>radarColor</code></td>
+<td><code>[r, g, b]</code> or <code>"#rrggbb"</code></td>
+<td>its mark on the radar map (the game's: a yellow dot)</td>
+</tr>
+<tr>
+<td><code>radarMark</code></td>
+<td>text</td>
+<td>drawn on the radar map instead of the dot, in <code>radarColor</code>: <code>"?"</code> for a creature whose kind the hunter should not know (up to 8 characters)</td>
+</tr>
+<tr>
+<td><code>scannable</code></td>
+<td>bool</td>
+<td><code>false</code>: the binoculars (and the camera's viewfinder) show no name, weight or distance for it; they look past it</td>
+</tr>
+<tr>
+<td><code>trophyPose</code></td>
+<td>object or list</td>
+<td>its pose in the trophy room: animation, turn, height (<a href="#looks-blood-radar-binoculars-trophy-pose">below</a>); a list: its first trophy takes the first pose, the second the second ...</td>
+</tr>
+<tr>
+<td><code>walkSpeed</code>, <code>runSpeed</code>, <code>jumpSpeed</code>, <code>swimSpeed</code>, <code>flySpeed</code>, <code>glideSpeed</code></td>
+<td>number</td>
+<td>how fast it moves while that animation plays, in units per millisecond times its scale (<a href="#motion-speeds-kill-reach-calls-charge">below</a>); without: its AI's own</td>
+</tr>
+<tr>
+<td><code>fleeTurnSpeed</code></td>
+<td>number</td>
+<td>its turning while alarmed (fleeing or charging), times its AI's (1)</td>
+</tr>
+<tr>
+<td><code>killRadius</code></td>
+<td>number</td>
+<td>its AI kills the hunter this close (units, measured as its AI measures him); 0: never</td>
+</tr>
+<tr>
+<td><code>answersCalls</code>, <code>fearsCalls</code></td>
+<td>list of species ids</td>
+<td>the decoy calls it answers (comes closer) / that alarm it; without: the game's rules</td>
+</tr>
+<tr>
+<td><code>charge</code>, <code>chargeWhen</code></td>
+<td>number, text</td>
+<td>a plant eater that flees: while alarmed it runs at the hunter instead when he is this close, and kills him within <code>killRadius</code>; <code>"always"</code>, <code>"hurt"</code> (only once it is hurt), <code>"unhurt"</code></td>
+</tr>
+<tr>
+<td><code>animSets</code></td>
+<td>object</td>
+<td>animation sets: idle groups with chances, several death and kill animations (with the hunter's body in each kill), look / sniff / roar lists (<a href="#animation-sets-and-the-kill-scene">below</a>); without: its AI's own</td>
+</tr>
+<tr>
+<td><code>killCamera</code></td>
+<td>object</td>
+<td>where the death camera looks and how far it circles when this species kills the hunter, on land and in water; without: the game's</td>
+</tr>
+<tr>
+<td><code>hunterModel</code></td>
+<td>species id or list</td>
+<td>the model the hunter's body has in this species' kills: the first listed species that lives on the hunt's map; without: the game's hunter</td>
+</tr>
 </tbody>
 </table>
 <p>A new species gets a free CharacterInfo slot (36 and up, not 41); the log names it. It is loaded when a hunt needs it
 (and unloaded after), or when the world API / a script spawns it.</p>
+<h3 id="swimming-creatures">Swimming creatures</h3>
+<p>The game has no water animals of its own; three built-in AIs, after those of the Carnivores 2 Modders Edition engine,
+make any model one. A species picks one with <code>"ai"</code> and tunes it with <code>"swim"</code>:</p>
+<ul>
+<li><strong><code>"fish"</code></strong> swims in water of its depth range, between the surface and the bottom, turns at the shores, now and then
+  rises to the surface for an idle. A hunter swimming within its <code>range</code> makes it flee (with <code>"attacks": true</code> it hunts
+  him instead and bites within <code>killRange</code>). Its body sinks to the bottom (<code>"floats": true</code>: it rises and floats belly up).</li>
+<li><strong><code>"mosasaurus"</code></strong> (alias <code>"plesiosaurus"</code>): a fish with a large body and range that hunts a hunter who is in the water
+  or at its edge, leaps at him from the surface (its leap animation) and bites (its bite animation; the game's attack:
+  <code>creature_attack</code>, in the original game the hunter's death).</li>
+<li><strong><code>"seabird"</code></strong> (alias <code>"ichthyornis"</code>) walks on the shore, swims on the surface, takes off when the hunter comes within
+  <code>range</code> (and now and then by itself), climbs, glides, flies on and comes down again on the water or the shore. Shot in
+  the air it falls; its body floats on the water.</li>
+</ul>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{&quot;id&quot;: &quot;mosasaurus&quot;, &quot;ai&quot;: &quot;mosasaurus&quot;, &quot;file&quot;: &quot;mosa&quot;, &quot;name&quot;: &quot;Mosasaurus&quot;, &quot;health&quot;: 20, &quot;huntable&quot;: true,
+ &quot;swim&quot;: {&quot;minDepth&quot;: 800, &quot;height&quot;: 400, &quot;runSpeed&quot;: 1.5, &quot;range&quot;: 15000, &quot;killRange&quot;: 380}}
+</code></pre>
+<p>They live where they can: the game's placement (ambient animals, residents, hunt species), <a href="world.html#populations">populations</a>
+and <code>world.randomPoint{species = ...}</code> put fish and mosasaurs only into water of their depth range (<code>where.water</code> does not
+matter for them) and seabirds on water or on land near it; a script's <code>world.spawn</code> on dry land moves a fish to the
+nearest water of its kind. They see the hunter only in the water (sight, smell and noise do not reach them), are left
+out of creature fights and possession, and shots reach them where the water lets bullets through: at the surface, when
+they leap, or from a hunter under water. A wounded one bleeds, a shot one is alarmed (a fish flees, a mosasaurus comes);
+<code>huntable</code> ones are trophies like any other.</p>
+<p><strong>Animations.</strong> Their <code>.cat</code> holds the animations in this order; only the first is needed. A slot past the end of a
+shorter <code>.cat</code> takes the one named in brackets, or the AI does without it (no leap, bite, idle, shake or sleep).</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>fish, mosasaurus</th>
+<th>seabird</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>swim</td>
+<td>walk</td>
+</tr>
+<tr>
+<td>1</td>
+<td>fast swim (flight, chase) [swim]</td>
+<td>swim [walk]</td>
+</tr>
+<tr>
+<td>2</td>
+<td>dying: while it sinks [swim]</td>
+<td>fly [walk]</td>
+</tr>
+<tr>
+<td>3</td>
+<td>dead on the bottom [dying]</td>
+<td>glide [fly]</td>
+</tr>
+<tr>
+<td>4</td>
+<td>bite</td>
+<td>take off [fly]</td>
+</tr>
+<tr>
+<td>5</td>
+<td>leap (mosasaurus)</td>
+<td>land [glide]</td>
+</tr>
+<tr>
+<td>6</td>
+<td>idle at the surface</td>
+<td>falling (shot in the air) [dead]</td>
+</tr>
+<tr>
+<td>7</td>
+<td>another idle</td>
+<td>dead [walk]</td>
+</tr>
+<tr>
+<td>8</td>
+<td></td>
+<td>asleep (tranquilizer)</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td></td>
+<td>shaking itself dry on land, on the water</td>
+</tr>
+<tr>
+<td>11, 12</td>
+<td></td>
+<td>idles on land</td>
+</tr>
+<tr>
+<td>13</td>
+<td></td>
+<td>idle on the water</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>swim</code> fields</strong> (distances in game units, 128 = 1 m; speeds in units per millisecond, times the creature's scale, as
+the game's AIs). Defaults: fish / mosasaurus / seabird.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minDepth</code>, <code>maxDepth</code></td>
+<td>400 / 800, any</td>
+<td>the water depth it swims in (the cells around it too)</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>100 / 400</td>
+<td>its body: it keeps half of it from the surface and the bottom</td>
+</tr>
+<tr>
+<td><code>walkSpeed</code>, <code>runSpeed</code></td>
+<td>0.25, 0.6 / 0.428, 1.5 / 0.2 (walk)</td>
+<td>slow swim and flight / chase; a seabird's walk</td>
+</tr>
+<tr>
+<td><code>jumpSpeed</code>, <code>jumpRange</code></td>
+<td>1, 1424 (mosasaurus)</td>
+<td>the leap: from about <code>jumpRange</code> x <code>jumpSpeed</code> x scale away, at the surface, facing him</td>
+</tr>
+<tr>
+<td><code>range</code></td>
+<td>560 / 15000 / 1050</td>
+<td>a hunter in the water this close is noticed; a seabird takes off from any hunter this close</td>
+</tr>
+<tr>
+<td><code>attacks</code></td>
+<td>false / true</td>
+<td>hunts the hunter (else flees him)</td>
+</tr>
+<tr>
+<td><code>killRange</code></td>
+<td>0 / 380</td>
+<td>bites him this close to its head (x scale) and about level with him</td>
+</tr>
+<tr>
+<td><code>weave</code>, <code>weaveRange</code></td>
+<td>true / false, 0</td>
+<td>weaves while it chases him farther than <code>weaveRange</code></td>
+</tr>
+<tr>
+<td><code>wander</code></td>
+<td>1024 / 5048</td>
+<td>how far its next calm target lies</td>
+</tr>
+<tr>
+<td><code>idleChance</code></td>
+<td>0.016 / 0.07</td>
+<td>per swim (walk) cycle: rises to the surface for an idle (a seabird: an idle on land; twice that on the water)</td>
+</tr>
+<tr>
+<td><code>floats</code></td>
+<td>false</td>
+<td>its body floats instead of sinking</td>
+</tr>
+<tr>
+<td><code>swimSpeed</code>, <code>flySpeed</code>, <code>glideSpeed</code>, <code>takeoffSpeed</code>, <code>landSpeed</code></td>
+<td>0.25, 2, 1.8, 1.5, 0.3</td>
+<td>a seabird's speeds</td>
+</tr>
+<tr>
+<td><code>floatDepth</code></td>
+<td>40</td>
+<td>how deep a seabird sits in the water (x scale); it swims where the water is deeper</td>
+</tr>
+<tr>
+<td><code>flightHeight</code></td>
+<td>4048</td>
+<td>how high a seabird flies over the water and the ground</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ice-ages-ais-in-dinosaur-hunter">Ice Age's AIs in Dinosaur Hunter</h3>
+<p>Since 2.7.0 a Dinosaur Hunter species may be driven by one of Ice Age's animal AIs: its <code>"ai"</code> names the animal by
+its Ice Age <a href="#ids">id</a> or alias (<code>"wolf"</code>, <code>"mammoth"</code>, <code>"sabertooth"</code> ...). A species or a mod's own species of that
+id comes first; Ice Age's species ids name no species in Dinosaur Hunter, so they normally reach the AI.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{&quot;id&quot;: &quot;dire_wolf&quot;, &quot;ai&quot;: &quot;wolf&quot;, &quot;file&quot;: &quot;direwolf&quot;, &quot;name&quot;: &quot;Dire Wolf&quot;, &quot;price&quot;: 120}
+</code></pre>
+<ul>
+<li>The AI is Ice Age's own: a wolf wanders, stands and idles, hunts the hunter it notices and bites him; a mammoth
+  charges a hunter who comes close and flees one far away; the indricothere and the titanis swim in deep water. Its
+  noticing (sight, smell, wind), sound radii and the world API (spawning, packs, fights, <code>c.mood</code>) are those of the
+  animal in Ice Age.</li>
+<li>The <code>.cat</code> must have the animations of <strong>Ice Age's own file of that animal, in its order</strong> (Ice Age's <code>wolf.cat</code>
+  has 9: walk, run, three idles, die, sleep, an unused eighth, the kill); with fewer the species is left out of the
+  hunt (the log says why). Dinosaur Hunter has no Ice Age files, so <code>"file"</code> is required.</li>
+<li>A new species starts with Ice Age's values of the animal (health, score, mass, size, radius, senses, scale, flags,
+  call variants; its English name, no card); <code>"copy"</code> takes another species' instead.</li>
+<li>When it kills the hunter, Dinosaur Hunter's hunter body falls (Ice Age's kill animations of the hunter are not in
+  this game); the death camera stays on the body.</li>
+<li>Ice Age's own species are unchanged, and Ice Age cannot take Dinosaur Hunter's AIs.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Animal (<code>"ai"</code>)</th>
+<th>Animations</th>
+<th>Phases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pig</code></td>
+<td>7</td>
+<td>walk, run, idle 1-3, die, sleep</td>
+</tr>
+<tr>
+<td><code>archaeopteryx</code></td>
+<td>4</td>
+<td>flies</td>
+</tr>
+<tr>
+<td><code>brontoteriy</code>, <code>wildboar</code>, <code>rhinoceros</code>, <code>bear</code></td>
+<td>8</td>
+<td>walk, run, idle 1-3, die, sleep, kill</td>
+</tr>
+<tr>
+<td><code>wolf</code>, <code>smilodon</code></td>
+<td>9</td>
+<td>walk, run, idle 1-3, die, sleep, (unused), kill</td>
+</tr>
+<tr>
+<td><code>deer</code>, <code>mammoth</code></td>
+<td>7</td>
+<td>walk, run, idle 1-2, die, sleep, kill</td>
+</tr>
+<tr>
+<td><code>diatryma</code></td>
+<td>9</td>
+<td>as Ice Age's <code>diatr.cat</code></td>
+</tr>
+<tr>
+<td><code>indricothere</code></td>
+<td>12</td>
+<td>walk, run, idle 1-3, die, sleep, kill, idle, swim, idle, charge</td>
+</tr>
+<tr>
+<td><code>titanis</code></td>
+<td>11</td>
+<td>walk, run, idle 1-2, die, sleep, kill, idle, swim, idle, lunge</td>
+</tr>
+<tr>
+<td><code>hyaenodon</code>, <code>doedicurus</code>, <code>andrewsarchus</code></td>
+<td>11</td>
+<td>as Ice Age's own file</td>
+</tr>
+<tr>
+<td><code>bigfoot</code></td>
+<td>8</td>
+<td>as Ice Age's <code>bigfoot.cat</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="looks-blood-radar-binoculars-trophy-pose">Looks: blood, radar, binoculars, trophy pose</h3>
+<p>Six keys change how a species shows beyond its model; a species without them looks as in the game (the game's own
+species all do). The Carnivores 2 Modders Edition import fills them from an MEE character's <code>bloR</code> / <code>bloG</code> / <code>bloB</code>,
+<code>radar</code> / <code>radR</code> / <code>radG</code> / <code>radB</code> / <code>Mystery</code>, <code>HideBinoc</code> and <code>tropinfo</code>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{&quot;id&quot;: &quot;cave_crab&quot;, &quot;copy&quot;: &quot;gallimimus&quot;, &quot;file&quot;: &quot;crab&quot;, &quot;name&quot;: &quot;Cave Crab&quot;,
+ &quot;bloodColor&quot;: [0, 100, 250], &quot;radar&quot;: true, &quot;radarColor&quot;: [240, 100, 240], &quot;radarMark&quot;: &quot;?&quot;, &quot;scannable&quot;: false,
+ &quot;trophyPose&quot;: [{&quot;anim&quot;: 8, &quot;yaw&quot;: 90}, {&quot;anim&quot;: 9, &quot;yaw&quot;: -60, &quot;offset&quot;: [0, 120, 0], &quot;loop&quot;: true}]}
+</code></pre>
+<ul>
+<li><strong><code>bloodColor</code></strong>: a wounded animal leaves a trail of drops on the ground; this is their colour in full light (the game
+  darkens them in shadow as its own red, <code>[102, 0, 0]</code>). MEE's usual red <code>[112, 0, 0]</code> is that red.</li>
+<li><strong><code>radar</code></strong>, <strong><code>radarColor</code></strong>, <strong><code>radarMark</code></strong>: the radar map (the radar equipment on, the map open) shows the hunt's
+  licensed species as yellow dots. <code>"radar": true</code> puts a species there whatever is hunted (a boss, an animal the
+  hunter is meant to find), <code>false</code> keeps it off even when licensed. <code>radarColor</code> colours its dot, <code>radarMark</code> draws a
+  text instead (<code>"?"</code>). Without <code>radar</code> the game's rule stays; a colour or mark then applies when it shows.</li>
+<li><strong><code>scannable</code></strong>: <code>false</code> hides the animal from the binoculars' scan (its name, weight, distance): they show the next
+  animal in view, or nothing.</li>
+<li><strong><code>trophyPose</code></strong>: the trophy room puts each trophy on a stand, facing the hunter in the room's middle, in the first
+  frame of animation 0 of its <code>.cat</code>. A pose changes that (every field optional):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anim</code></td>
+<td>0</td>
+<td>the animation of its <code>.cat</code> (MEE models carry trophy poses as extra animations)</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>0</td>
+<td>seconds into it</td>
+</tr>
+<tr>
+<td><code>loop</code></td>
+<td>false</td>
+<td>plays it over and over (else a still pose)</td>
+</tr>
+<tr>
+<td><code>yaw</code></td>
+<td>0</td>
+<td>degrees added to its heading (as <code>c.yaw</code>): 90 turns its head to the hunter's left, -90 to his right</td>
+</tr>
+<tr>
+<td><code>pitch</code>, <code>roll</code></td>
+<td>0</td>
+<td>degrees, the body tilted as on a slope</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td><code>[side, up, forward]</code> in units (128 = 1 m): to the hunter's right, up, towards him</td>
+</tr>
+<tr>
+<td><code>scaleOffset</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>more of the same for the biggest trophy of its size range (<code>scale</code>): none for the smallest, in proportion between</td>
+</tr>
+</tbody>
+</table>
+<p>A list of poses gives its trophies different poses: its first trophy in the room takes the first, the second the
+second, and so on (cycling). Stands are 1536 units (12 m) apart: a long animal turned sideways reaches over its
+neighbours'.</p>
+<p>Scripts read and change all six on a species: <code>world.species(id).bloodColor = "#00ff00"</code>, <code>.radar = true</code>,
+<code>.trophyPose = {anim = 3, loop = true}</code>; <code>nil</code> gives the definition's value back. They act at once (the trophy pose
+when the trophy room is entered next) and go when the scripts unload (<a href="../api/data.html">SpeciesHandle</a>).</p>
+<h3 id="motion-speeds-kill-reach-calls-charge">Motion: speeds, kill reach, calls, charge</h3>
+<p>These keys change how a species moves and meets the hunter while its AI (<code>"ai"</code>) keeps doing everything else: its
+way finding, turns, speeding up and slowing down, its idles and attacks. A species without them moves and behaves as
+its AI's species. The Carnivores 2 Modders Edition import fills them from an MEE character's <code>runspd</code> <code>wlkspd</code>
+<code>jmpspd</code> <code>swmspd</code> <code>flyspd</code> <code>gldspd</code>, <code>runrotatespeed</code>, <code>killdist</code>, <code>callNo</code>, <code>fearCall</code> / <code>dontFear</code>, <code>aggress</code>,
+<code>defensive</code> and <code>fearShotHit</code>.</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>[{&quot;id&quot;: &quot;swift_raptor&quot;, &quot;copy&quot;: &quot;velociraptor&quot;, &quot;name&quot;: &quot;Swift Raptor&quot;, &quot;runSpeed&quot;: 1.6, &quot;jumpSpeed&quot;: 1.8,
+  &quot;killRadius&quot;: 300, &quot;answersCalls&quot;: [&quot;velociraptor&quot;, &quot;swift_raptor&quot;]},
+ {&quot;id&quot;: &quot;angry_stego&quot;, &quot;copy&quot;: &quot;stegosaurus&quot;, &quot;name&quot;: &quot;Angry Stegosaurus&quot;, &quot;walkSpeed&quot;: 0.3,
+  &quot;charge&quot;: 4000, &quot;chargeWhen&quot;: &quot;hurt&quot;, &quot;killRadius&quot;: 580, &quot;fearsCalls&quot;: [&quot;trex&quot;]}]
+</code></pre>
+<ul>
+<li><strong>Speeds</strong> are in units per millisecond, times the creature's scale (as the game's AIs and MEE count them; 1 = 1000
+  units, about 8 m, per second). Each applies while its AI plays that animation: <code>walk</code> and <code>run</code>, <code>jump</code> (the raptors'
+  leap), <code>swim</code> (the predators in deep water), <code>fly</code> and <code>glide</code> (the flyers). The AI's own speeds:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>AI</th>
+<th>walk</th>
+<th>run</th>
+<th>other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>moschops, dimetrodon</td>
+<td>0.3</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td>gallimimus</td>
+<td>0.36</td>
+<td>0.9</td>
+<td></td>
+</tr>
+<tr>
+<td>parasaurolophus, pachycephalosaurus</td>
+<td>0.4</td>
+<td>1.6</td>
+<td></td>
+</tr>
+<tr>
+<td>ankylosaurus / stegosaurus</td>
+<td>0.28 / 0.36</td>
+<td>0.75 / 0.96</td>
+<td></td>
+</tr>
+<tr>
+<td>chasmosaurus</td>
+<td>0.3</td>
+<td>1.2</td>
+<td></td>
+</tr>
+<tr>
+<td>amargasaurus / brachiosaurus</td>
+<td>0.18 / 0.2</td>
+<td>0.8 / -</td>
+<td></td>
+</tr>
+<tr>
+<td>allosaurus, velociraptor</td>
+<td>0.428</td>
+<td>1.2</td>
+<td>jump 1.1, swim 0.4</td>
+</tr>
+<tr>
+<td>spinosaurus</td>
+<td>0.56</td>
+<td>1.28</td>
+<td>jump 1.12, swim 0.4</td>
+</tr>
+<tr>
+<td>ceratosaurus, dilophosaurus / t-rex</td>
+<td>0.75 / 0.76</td>
+<td>2.2 / 2.49</td>
+<td>swim 0.5 / 0.7</td>
+</tr>
+<tr>
+<td>dimorphodon, pteranodon</td>
+<td></td>
+<td></td>
+<td>fly 1.5, glide 1.3</td>
+</tr>
+<tr>
+<td>oviraptor ... iguanodon, Ice Age's animals</td>
+<td></td>
+<td></td>
+<td>as <code>ai.anims(c)</code> lists them</td>
+</tr>
+</tbody>
+</table>
+<p>The animations play at their own rate, so a model made for a speed (an MEE model at its <code>runspd</code>) sets its feet as it
+  did there; a faster run on the game's model slides (<code>s:animFps</code> speeds an animation up).
+- <strong><code>fleeTurnSpeed</code></strong> multiplies its turning while it is alarmed (2 turns twice as fast while fleeing or charging).
+- <strong><code>killRadius</code></strong> is where its AI's attack reaches the hunter, measured as the AI measures him (the predators from a
+  point a little in front of their feet; the game's own: Velociraptor 256, T-Rex 380). 0: its attacks never reach him.
+  It works for every AI that attacks the hunter, and for a charging plant eater (below).
+- <strong>Calls</strong>: the hunter's decoy call is a hunt species' call. Without <code>answersCalls</code> a creature answers its own
+  species' call (it comes closer and one of them calls back); with it, the calls of the listed species. Without
+  <code>fearsCalls</code> the game's rule alarms the animals that are neither huntable nor flying when a dangerous species' call
+  sounds; with it, exactly the listed species' calls alarm it (an empty list: none).
+- <strong>Charge</strong>: a species whose AI flees the hunter (the plant eaters but Chasmosaurus and Iguanodon, which charge by
+  themselves) runs at him instead while it is alarmed and he is within <code>charge</code> units, and kills him within
+  <code>killRadius</code> of its middle (the game's attack: <code>creature_attack</code>, god mode, <code>c.canKillHunter</code> apply). <code>chargeWhen</code>
+  <code>"hurt"</code>: only once it was hurt (it flees until then); <code>"unhurt"</code>: until it is hurt.</p>
+<p>Scripts read and change them on a species: <code>world.species("swift_raptor").runSpeed = 2</code> (a speed reads its AI's own
+when the species sets none), <code>.killRadius</code>, <code>.fleeTurnSpeed</code>, <code>.answersCalls = {"velociraptor"}</code>, <code>.charge</code>,
+<code>.chargeWhen</code>; <code>nil</code> gives the definition's value back; they go when the scripts unload.</p>
+<h3 id="animation-sets-and-the-kill-scene">Animation sets and the kill scene</h3>
+<p>A species' AI plays its own animation numbers: its walk, a few idles, its death, its kill. <code>animSets</code> lets the species
+show other animations of its <code>.cat</code> in those moments, picked the way the Carnivores 2 Modders Edition picks them, while
+the AI keeps all its rules (it still walks, stands, notices the hunter and dies as before; the animation shown lasts as
+long as it plays). Its kill types also set the scene of a kill: the hunter's body (in the model <code>hunterModel</code> names),
+where it lies, whether it moves with the killer and is carried off. The MEE import fills them from a character's
+<code>idlegroup</code>, <code>deathtype</code>, <code>killtype</code>, <code>lookAnim</code>, <code>smellAnim</code> and <code>roarAnim</code> (with the per-area / per-time / per-hunt
+lists, below), <code>killCamera</code> from <code>CamYLand</code>, <code>CamYWater</code>, <code>CamBaseLand</code>, <code>CamBaseWater</code> and <code>waterLevel</code>, and
+<code>hunterModel</code> from the mod's hunter (its character 0, a hidden species per model of its maps).</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>[{&quot;id&quot;: &quot;moody_raptor&quot;, &quot;copy&quot;: &quot;velociraptor&quot;, &quot;name&quot;: &quot;Moody Raptor&quot;, &quot;file&quot;: &quot;moody_raptor&quot;,
+  &quot;animSets&quot;: {
+    &quot;idles&quot;: [{&quot;anims&quot;: [8], &quot;start&quot;: 0.04, &quot;end&quot;: 1, &quot;repeat&quot;: true},
+              {&quot;anims&quot;: [9, 10, 11], &quot;start&quot;: 0.02, &quot;end&quot;: 0.3, &quot;randomStart&quot;: true, &quot;randomEnd&quot;: true}],
+    &quot;deaths&quot;: [{&quot;die&quot;: 5, &quot;sleep&quot;: 7}, {&quot;die&quot;: 12, &quot;noSleep&quot;: true}],
+    &quot;kills&quot;: [{&quot;anim&quot;: 6, &quot;hunterAnim&quot;: 0, &quot;hunterOffset&quot;: 170},
+              {&quot;anim&quot;: 13, &quot;once&quot;: true, &quot;scream&quot;: false, &quot;hunterAnim&quot;: 5, &quot;hunterSync&quot;: true, &quot;carry&quot;: true,
+               &quot;hunterCarryAnim&quot;: 6}]},
+  &quot;killCamera&quot;: {&quot;height&quot;: 500, &quot;distance&quot;: 1200, &quot;waterHeight&quot;: 256, &quot;waterDistance&quot;: 824, &quot;waterDepth&quot;: 140},
+  &quot;hunterModel&quot;: [&quot;moody_hunter_snow&quot;, &quot;moody_hunter&quot;]},
+ {&quot;id&quot;: &quot;moody_hunter&quot;, &quot;file&quot;: &quot;moody_hunter&quot;, &quot;name&quot;: &quot;Hunter&quot;, &quot;hunt&quot;: false, &quot;hidden&quot;: true},
+ {&quot;id&quot;: &quot;moody_hunter_snow&quot;, &quot;file&quot;: &quot;moody_hunter_snow&quot;, &quot;name&quot;: &quot;Hunter&quot;, &quot;hunt&quot;: false, &quot;hidden&quot;: true,
+  &quot;maps&quot;: [&quot;area5&quot;]}]
+</code></pre>
+<ul>
+<li><strong><code>idles</code></strong>: idle groups. While the creature is calm and walks, at the end of each walk cycle every group may start
+  (<code>start</code>: its chance, 0-1; when several do, the last one wins). A group plays its <code>anims</code>: the first (or a random one:
+  <code>randomStart</code>), then random ones; at the end of each it ends with the chance <code>end</code> (only after its last animation,
+  unless <code>randomEnd</code>), and the creature walks on; <code>repeat</code>: a group may start again at once. The groups replace the AI's
+  own idle picks. An AI that never stands (the raptors, Allosaurus) stands still for them. Not for flyers.</li>
+<li><strong><code>deaths</code></strong>: death types; each creature gets one at random when it spawns. <code>die</code>: its death animation (held on its
+  last frame); <code>sleep</code>: tranquilized, after the death (looped); <code>fall</code>: a flyer falling from the sky; <code>noSleep</code>:
+  tranquilized it stays as it fell. A missing one is the AI's own.</li>
+<li><strong><code>kills</code></strong>: kill types; each creature gets one at random when it spawns. <code>anim</code>: its kill (eat) animation; <code>once</code>:
+  it plays once, then the animal walks off (the camera stays with the hunter's body); <code>scream: false</code>: no death cry
+  from the hunter. For the AIs that kill. The hunter's body:</li>
+<li><code>hunterAnim</code>: its animation (of the <code>hunterModel</code>'s model, else of the game's hunter: 0 the fall, 1 drowning, 3
+    the T-Rex's grip); without, or one the model does not have: its AI's choice.</li>
+<li><code>hunterOffset</code>: it lies this far in front of the killer (units, times the killer's size); without: its AI's place.</li>
+<li><code>hunterSync</code>: while the killer plays this kill animation the body takes its place, heading, tilt, size and
+    animation time (a hunter animation made to fit the killer's, as the Modders Edition's are).</li>
+<li><code>carry</code>: the body stays with the killer all along: an animal that walks off (<code>once</code>) carries it, in
+    <code>hunterCarryAnim</code> once the kill animation is over (without: it keeps its last frame). Not in water, unless the
+    killer swims.</li>
+<li><strong><code>look</code></strong>, <strong><code>smell</code></strong>, <strong><code>roar</code></strong>: the T-Rex AI's moments (it sees and smells the hunter before it charges, then
+  roars): a random look / sniff animation each time; one roar per creature (when it spawns). Other AIs have no such
+  moments and ignore them.</li>
+<li><strong><code>killCamera</code></strong> (units, 128 = 1 m): the death camera as the Modders Edition sets it up: it circles the hunter's
+  body (the T-Rex AI: its own body) <code>distance</code> away, at least <code>height</code> above the body (else 128 above the ground), and
+  looks at a point 400 below that; a kill where the water at the killer is deeper than <code>waterDepth</code> times its scale
+  takes <code>waterHeight</code> / <code>waterDistance</code> (default: the land values; <code>waterDepth</code> 0: any water). Without it, the game's
+  own camera: 512 above the ground, looking at a point 256 above the body (768 for the T-Rex AI's kills) from 824 away
+  (1424).</li>
+<li><strong><code>hunterModel</code></strong>: species whose model the hunter's body has in this species' kills (the first one that lives on the
+  hunt's map: its <code>maps</code>); give them <code>"hunt": false, "hidden": true</code> and no spawn rules: they never appear as animals.
+  An Ice Age AI in Dinosaur Hunter keeps its own kill animation of the body when the model has it (the game's hunter
+  has not: the body falls).</li>
+</ul>
+<p>All animation numbers are of the species' <code>.cat</code> (0-63; <code>s:anims()</code> lists them), the hunter's of its model's; one the
+model does not have is left to the AI's own. With <code>CARNIVORES_ANIM_STATS=1</code> in the environment the game logs every
+idle group start and end, death and kill type and kill scene (lines starting with <code>anims:</code> and <code>kill:</code>).</p>
+<p>Scripts read and set the three on a species as tables of the same shape: <code>world.species("moody_raptor").animSets</code>,
+<code>.killCamera = {height = 600, distance = 1000}</code>, <code>.hunterModel = {"moody_hunter"}</code> (an idle group's chance to end is
+<code>["end"]</code> in Lua); <code>nil</code> gives the definition's back; a new value acts from the next animation it picks (a creature's
+death / kill / roar type from its next spawn); they go when the scripts unload. A converted MEE mod sets <code>animSets</code> for
+each hunt from its per-area / per-time / per-hunt-species blocks (<code>&lt;prefix&gt;_anims.lua</code>, loaded by its <code>main.lua</code>).</p>
+<h3 id="hunt-choices">Hunt choices</h3>
+<p>A <strong>hunt choice</strong> is an entry of the hunt menu's species page that is not a creature: the player licenses and picks it
+like a species, and a script decides what it brings. A species file with <code>"choice": true</code> makes one (a new id only; it
+cannot be turned into a creature, nor a creature into a choice):</p>
+<pre class="code"><button class="copy" title="Copy">copy</button><code>{&quot;id&quot;: &quot;big_game&quot;, &quot;choice&quot;: true, &quot;name&quot;: &quot;Big Game&quot;, &quot;price&quot;: 120,
+ &quot;info&quot;: &quot;Every large plant eater of the valley.&quot;, &quot;smell&quot;: 0.6, &quot;hearing&quot;: 0.8, &quot;sight&quot;: 0.7,
+ &quot;icon&quot;: &quot;big_game.tga&quot;, &quot;maps&quot;: [&quot;valley&quot;], &quot;calls&quot;: [&quot;big_game_a.wav&quot;, &quot;big_game_b.wav&quot;]}
+</code></pre>
+<ul>
+<li>It takes the menu fields of a species: <code>name</code>, <code>info</code> (else the <code>card</code> fields), <code>price</code>, <code>icon</code> / <code>iconLocked</code> /
+  <code>iconColor</code> (without <code>icon</code>: the game's plain map cell), <code>maps</code> (on other maps it is drawn faded and cannot be picked,
+  its card says where it can be hunted), <code>hidden</code>, <code>order</code>, and a "copy" of another hunt choice. Its card is its text
+  without a score line, then the bars of the senses it gives (<code>sight</code>, <code>smell</code>, <code>hearing</code>), as the hunt menus of the
+  Carnivores 2 Modders Edition show their hunt list.</li>
+<li>Its licence is bought and saved like a species' (<code>carnivores.content.json</code>, by its id); it counts towards
+  <code>maxSpecies</code>.</li>
+<li>In the hunt it stands in the hunt's licences: <code>hunt.licensed()</code> lists its id, <code>content.species(id).choice</code> is true.
+  Its <code>calls</code> (and <code>callVariants</code>) are the hunter's decoy call while it is chosen; the call menu shows its icon, and the
+  species that name it in <code>answersCalls</code> / <code>fearsCalls</code> answer / are alarmed by it (without <code>calls</code> the decoy is
+  silent).</li>
+<li>It is never a creature: nothing of it is loaded or placed (the game's placement skips it, <code>world.spawn</code> refuses it,
+  <code>world.species()</code> does not list it); <code>ai</code>, <code>file</code>, <code>swim</code> and <code>scripted</code> are ignored on it. What a hunt with it holds
+  is the mods' own: a script reads <code>hunt.licensed()</code> at <code>hunt_start</code> and places the animals (the Carnivores 2 Modders
+  Edition import does so with the mod's spawn tables).</li>
+<li>Trophies: an added species with <code>"hunt": false</code> has no licence of its own, so its trophies count in full (<code>score.unlicensed</code>
+  is for a species the player could have licensed and did not); a mod whose menu offers hunt choices gives its animals
+  <code>"hunt": false</code> (not in the menu, trophies when <code>huntable</code>).</li>
+</ul>
 <h2 id="weapons-contentweaponsjson">Weapons (<code>content/weapons/*.json</code>)</h2>
 <p>The hunter has 8 weapon slots, one per built-in weapon. A new weapon takes the slot of its <strong><code>base</code></strong> weapon and its
 behaviour: the sniper's scope, the crossbow's falling arrows, the revolver's muzzle flash, the reload pattern, the
@@ -454,6 +1071,136 @@ menu lets you pick one weapon per slot).</p>
 <td><code>ammoPrice</code></td>
 <td>int</td>
 <td>credits per hunt for its ammunition</td>
+</tr>
+<tr>
+<td><code>mapFiles</code></td>
+<td>object</td>
+<td>another model on some maps: <code>{"&lt;map id&gt;": "&lt;file&gt;"}</code> (added weapons)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Handling</strong> (since 2.7.0; what Carnivores 2 Modders Edition weapons need, any weapon can use it; older games ignore the keys). A weapon that
+sets none of these keys handles exactly as its base weapon. The player's actions for them: <strong>reload</strong> (T, the
+controller's B), <strong>rack</strong> (G, D-pad up) and <strong>fire mode</strong> (V, D-pad left), in Options -&gt; Controls; on a phone, round
+RELOAD / RACK / mode buttons appear left of the game's buttons while a weapon that has them is in hand.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fireModes</code></td>
+<td>list</td>
+<td><code>"semi"</code> (one shot per press of fire) and / or <code>"auto"</code> (fire held keeps firing, at its rate); it starts in the first, the fire-mode action switches to the next (playing the <code>mode</code> animation). Without: the game's (a click fires once, a held touch button keeps firing)</td>
+</tr>
+<tr>
+<td><code>rateFromAnimation</code></td>
+<td>bool</td>
+<td>the next shot waits until the fire animation has played: its length is the rate of fire (Carnivores 2, MEE)</td>
+</tr>
+<tr>
+<td><code>autoReload</code></td>
+<td>bool</td>
+<td><code>false</code>: an empty magazine is not reloaded by itself, the hunter reloads (the reload action); <code>true</code>: it is. Either way the reload action also tops up a magazine that is not empty. Without: the game's (reloads by itself, no reload action). The ammunition count shows "loaded / rest"</td>
+</tr>
+<tr>
+<td><code>rack</code></td>
+<td><code>"manual"</code> / <code>"auto"</code></td>
+<td>after each shot the weapon must be racked (bolt, pump, cocking) before the next: by the rack action, or by itself when the shot's animation is over. Racking a loaded weapon throws its round out</td>
+</tr>
+<tr>
+<td><code>animations</code></td>
+<td>object</td>
+<td>which animation of its <code>.cat</code> plays: <code>take</code>, <code>fire</code>, <code>put</code>, <code>reload</code> (default 0-3) and <code>reloadPartial</code> (reloading with rounds still in it, or fewer left than a magazine), <code>rack</code>, <code>mode</code> (switching the fire mode), <code>takeEmpty</code>, <code>putEmpty</code>, <code>idleEmpty</code> (the weapon empty or not racked)</td>
+</tr>
+<tr>
+<td><code>projectileSpeed</code></td>
+<td>number</td>
+<td>units per second (a map cell is 256): its shots fly and hit when they get there; 0 / none: the game's instant shot</td>
+</tr>
+<tr>
+<td><code>projectileDrop</code></td>
+<td>number</td>
+<td>units per second²: how fast its projectiles fall</td>
+</tr>
+<tr>
+<td><code>projectileModel</code></td>
+<td>string</td>
+<td><code>&lt;file&gt;.cat</code> drawn for each projectile (its first animation loops)</td>
+</tr>
+<tr>
+<td><code>retrieve</code></td>
+<td>bool</td>
+<td>a projectile that sticks in the ground or an object stays there; walking near it picks it up again (a round back, up to <code>ammo</code>)</td>
+</tr>
+<tr>
+<td><code>retrieveRadius</code></td>
+<td>number</td>
+<td>how near (units, 300)</td>
+</tr>
+<tr>
+<td><code>recoil</code></td>
+<td>number</td>
+<td>each shot kicks the view up (and a little to a side), as MEE's <code>recoil</code>: 2 about 2 degrees, 3 about 4, 7 about 26. The hunter pulls it back down. Replaces the base weapon's kick</td>
+</tr>
+<tr>
+<td><code>sway</code></td>
+<td>number</td>
+<td>the aim's sway when it is taken out (the game's 0.2, at most 4)</td>
+</tr>
+<tr>
+<td><code>swayGrowth</code></td>
+<td>number</td>
+<td>how much the sway grows per second while it is out (the game's 0.033)</td>
+</tr>
+<tr>
+<td><code>aimZoom</code></td>
+<td>number</td>
+<td>magnification while it is out, relative to the player's field of view (1 = none, 1.6 a holographic sight, 3 a scope); replaces <code>aimFov</code></td>
+</tr>
+<tr>
+<td><code>aimOnlyReady</code></td>
+<td>bool</td>
+<td>the zoom (and a scope) only while it is ready: not while it is taken out, reloaded, racked or switched</td>
+</tr>
+<tr>
+<td><code>canRun</code></td>
+<td>bool</td>
+<td>the hunter keeps his full speed with it out</td>
+</tr>
+<tr>
+<td><code>muzzleFlash</code></td>
+<td>bool</td>
+<td>the muzzle flash on each shot (the game's: the revolver only); with this key it shows as long as its animation</td>
+</tr>
+<tr>
+<td><code>muzzleFlashModel</code></td>
+<td>string</td>
+<td><code>&lt;file&gt;.cat</code> of its own muzzle flash model (first animation), instead of the game's</td>
+</tr>
+<tr>
+<td><code>crosshair</code></td>
+<td>bool or <code>[r, g, b]</code></td>
+<td>a small cross where its shots go (the sway moves it), in that colour (red)</td>
+</tr>
+<tr>
+<td><code>mortalHits</code></td>
+<td>bool</td>
+<td><code>false</code>: a hit in a vital spot does not kill at once, only its power counts</td>
+</tr>
+<tr>
+<td><code>tracker</code></td>
+<td>number</td>
+<td>its hits mark the animal on the map for this many seconds (0: the rest of the hunt); its projectiles lying around show there too</td>
+</tr>
+<tr>
+<td><code>trackerColor</code></td>
+<td><code>[r, g, b]</code></td>
+<td>the marks' colour</td>
 </tr>
 </tbody>
 </table>
@@ -547,7 +1294,7 @@ menu lets you pick one weapon per slot).</p>
 <tr>
 <td><code>score.unlicensed</code></td>
 <td>number</td>
-<td>multiplier for a species shot without its licence (0.5)</td>
+<td>multiplier for a species shot without its licence (0.5; not for an added species with <code>"hunt": false</code>, which has none)</td>
 </tr>
 <tr>
 <td><code>score.combo</code></td>
@@ -604,7 +1351,7 @@ menu lets you pick one weapon per slot).</p>
 <tr>
 <td><code>ambient</code></td>
 <td><code>{"id": weight}</code> or list</td>
-<td>moschops, gallimimus, dimorphodon, pteranodon, dimetrodon, 1 each</td>
+<td>moschops, gallimimus, dimorphodon, pteranodon, dimetrodon, 1 each (a pack's own ambient species are loaded for the hunt: up to 16, as the models allow)</td>
 </tr>
 <tr>
 <td><code>dinoCount</code></td>
@@ -731,7 +1478,12 @@ pages of the four places (small arrows above them page through), with their own 
 Added entries go on extra pages of the same grid: two small hexagon buttons with arrows appear left of the dinosaur grid
 and above the map / weapon grids, with a lamp per page under them (red: the page shown). Selections stay across pages.
 Hidden built-ins leave an empty cell. Up to 128 entries per grid. Added equipment pages the four option buttons the same
-way. Scripts add their own buttons, pages and checks to the menus with the <a href="menus.html">menu API</a>.</p>
+way. A species that cannot be hunted on the chosen map (its <code>maps</code>, the map's <code>huntable</code>) keeps its picture (the
+silhouette while it is not licensed) but is drawn faded, unlike a species that is only not licensed; tapping it shows
+its card (licence price, BUY) headed by an amber line ("Not on <map>. Lives on: ..." or "Cannot be hunted on <map>."),
+but it is never picked for that map. <a href="#hunt-choices">Hunt choices</a> share the species pages and the same rule ("Hunted
+on: ..."); entries without an <code>order</code> keep their mod's order, so a mod's choices stay together. Scripts add their own buttons, pages and checks to the menus with the
+<a href="menus.html">menu API</a>.</p>
 <h2 id="saves">Saves</h2>
 <p>The game's save (<code>carnivores.st</code>) keeps licences of the built-ins and a trophy's character type. For added content a side
 file <strong><code>carnivores.content.json</code></strong> next to it keeps the licences (by id), the id of each trophy of an added species and
@@ -751,14 +1503,17 @@ a hunt). <code>print(content.report())</code> in the console lists every entry a
 <h2 id="limits">Limits</h2>
 <ul>
 <li>A new species needs a <code>.cat</code> whose animations follow its AI species' order; the AIs are the game's (or a script's,
-  through <code>content.drive</code>).</li>
+  through <code>content.drive</code>), or the built-in swimming AIs with their own order (<a href="#swimming-creatures">above</a>: any number
+  of animations from one up; a swimming species whose <code>.cat</code> cannot be used is left out, there is no base file).</li>
 <li>A <code>file</code> that cannot be used is an error in the log (<code>content: error: weapon elephant_gun: elephant_gun.cat cannot be
   used (...)</code>), and the entry loads its base's own file instead: a species its AI species' <code>.cat</code>, a weapon its base
   weapon's. That happens when the <code>.cat</code> or its model is not found, it has no animations, one of its <code>.ani</code> files is
   missing, or it has fewer animations than the base's file (the base's AI or weapon would play one that is not there).
   The entry keeps its other fields. If even the base's file does not load, the entry is left out of the hunt.</li>
-<li>A new weapon shares a slot with its base weapon: one of them per hunt. Up to about 200 added species + weapons in all
-  (CharacterInfo slots), 128 models loaded at once (a hunt uses about 50).</li>
+<li>A new weapon shares a slot with its base weapon: one of them per hunt. Up to about 980 added species + weapons in all
+  (character types 36-1023; 2.7.0, before it 36-255, about 200: several converted Carnivores 2 mods bring 100-150
+  species each), 128 models loaded at once (a hunt uses about 50). An entry past the limit is left out with an error
+  in the log (<code>no free character slot</code>). A type number is not kept between starts: refer to a species by its id.</li>
 <li>A map's terrain files are the game's formats (<code>.man</code> / <code>.rst</code>); the port reads them by name but does not make them.</li>
 <li>Menu cards of added species compose English labels (Length / Weight / Diet / Score / Sight ...) unless <code>info</code> gives
   the whole text.</li>

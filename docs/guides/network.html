@@ -228,7 +228,8 @@ computer. Joining players need nothing.</p>
 discover, host info). Data datagrams carry acknowledgements and messages: unreliable, reliable (sequence numbers,
 resent until acknowledged) or fragments of large reliable messages (up to 8 MB). Players ping every half second; 15
 seconds of silence ends a connection. A mod message is <code>[kind][topic length][topic][payload]</code>, kind 0 = a string,
-1 = JSON.</p></article>
+1 = JSON. The protocol version is 2 since 2.7.0 (the creatures' species numbers no longer fit a byte), so a 2.6.0
+game and a 2.7.0 game do not connect: the join is refused with "network protocol".</p></article>
 <footer><p>Carnivores: Dinosaur Hunter HD &amp; Ice Age: Modding API reference, for Windows, Linux and Android. The games and
 their data belong to Tatem Games; this project is not affiliated with or endorsed by Tatem Games.</p>
 <p class="switch">Prefer the old look? <a class="style-switch" data-to="classic" href="../classic/index.html">Switch to the classic style</a></p></footer></main></div>

@@ -174,9 +174,10 @@ takes effect the next time the game loads the file:</p>
 </tr>
 </tbody>
 </table>
-<p>So: menu art, fonts, texts and the always-loaded creatures change after a <strong>restart</strong>; maps, hunted dinosaurs and
-weapons change at the <strong>next hunt</strong>. Textures and models are shared by name while loaded (a second request for
-<code>allo.3dn</code> reuses the loaded one).</p>
+<p>So: fonts, texts and the always-loaded creatures change after a <strong>restart</strong>; maps, hunted dinosaurs and weapons change
+at the <strong>next hunt</strong>. A mod switched on or off in the Mods screen changes the menu art and the sounds already loaded
+(the menu music, the hunter's sounds) at once (<a href="mods.html">When changes apply</a>). Textures and models are shared by name
+while loaded (a second request for <code>allo.3dn</code> reuses the loaded one).</p>
 <p><strong>Text encoding.</strong> All text files are single-byte <strong>Windows-1252</strong> (Latin-1 plus the 0x80-0x9F punctuation); line ends
 may be CRLF or LF.</p>
 <hr />
@@ -223,8 +224,8 @@ may be CRLF or LF.</p>
 </tr>
 <tr>
 <td>View distance</td>
-<td>76 cells = 19456 units (152 m)</td>
-<td>fog distances in the <code>.rst</code> are fractions of it</td>
+<td>76 cells = 19456 units (152 m); the player's Options &gt; VIEW DISTANCE makes it 114, 152 or 228 cells (228, 304, 456 m)</td>
+<td>how far the ground, objects and creatures are drawn; the <code>.rst</code> fog distances are fractions of it</td>
 </tr>
 <tr>
 <td>Time</td>
@@ -1109,6 +1110,12 @@ water and fog levels. <code>areas/&lt;area&gt;.rst</code>, read at hunt start st
 <td>0</td>
 <td>added to every object height byte</td>
 </tr>
+<tr>
+<td><code>classic_movement</code></td>
+<td>0 / 1</td>
+<td>0</td>
+<td>1 = the hunter walks the ground as in Carnivores 2 (PC/Android port, 2.7.1): his ground is the drawn triangles (the game's own walks a smoothed surface that lies above or below them at ridges and edges) and the highest of nine points around him (his centre, four 90 units away diagonally, four 128 along the axes; the game's own takes two); the slide that keeps him off ground steeper than 45 degrees tests those heights; he rises onto higher ground over a moment (from at most 80 below it, by (ground - height + 32) x 4 per second) instead of at once; a square object (<code>radial_collision_detection</code> 0) pushes him out along its nearer side only. He also moves at Carnivores 2's speeds: walking (a PC key without Run, half a stick) 0.3 units/ms, running (Run held, a full stick) 0.7, sideways the same, 0.3 with a weapon that cannot run or his head under water, 0.25 swimming; he gains 1 unit/ms a second (4 from standing or turning round) and loses 2 a second when the keys are let go; a jump takes off at 600 + 600 x his speed, and a jump key held down jumps again each time he lands. His eye is 220 above his feet (110 under water), moving there by 60 + 5 x the distance a second; a landing faster than 800 dips it by a hundredth of that speed; he runs only with the eye all the way up (under water, ducking under a roof and for a moment after a hard landing he walks). The game's own: 0.7 x the input at once (forward x 1.1 or 1.3, sideways x 0.7), stopping by 3 a second, jumps at 800 + 800 x speed once per press, eye 256 (180 under water). A mod's <code>player.speed</code>, run scale, jump power and <code>player.eyeHeight</code> still apply. Converted Carnivores 2 maps set it, with <code>bound_south</code> and <code>bound_east</code> 980 (Carnivores 2's edges)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="sky">[sky]</h3>
@@ -1169,8 +1176,8 @@ water and fog levels. <code>areas/&lt;area&gt;.rst</code>, read at hunt start st
 </tr>
 <tr>
 <td><code>*_fog_start</code>, <code>*_fog_end</code></td>
-<td>fraction of 19456 units</td>
-<td>distance fog; defaults 38 and 76 cells (0.5, 1.0)</td>
+<td>fraction of the view distance (19456 units at the game's own, Normal)</td>
+<td>distance fog; defaults 0.5 and 1.0 (38 and 76 cells at Normal); a farther VIEW DISTANCE option moves the fog out with it</td>
 </tr>
 <tr>
 <td><code>*_clouds_shadows_texture</code></td>
@@ -1311,7 +1318,17 @@ with a warning.</p>
 <tr>
 <td><code>bound_bottom</code>, <code>bound_top</code></td>
 <td>world units, above the object's base</td>
-<td>vertical extent of the collision volume; the hunter can stand on <code>bound_top</code></td>
+<td>vertical extent of the collision volume: the hunter passes a type whose top is less than 128 above his feet or whose bottom is more than 256 above them; his ground stays the terrain (he stands on the top only with <code>walkable</code>)</td>
+</tr>
+<tr>
+<td><code>walkable</code></td>
+<td>0 / 1</td>
+<td>1 = the hunter stands on <code>bound_top</code> while he is within <code>bound_radius</code> - 1 of the cell centre (a circle or a square as <code>radial_collision_detection</code>) and the top is at most 128 above his feet: he steps or jumps onto it, and lands on it from above; <code>bound_bottom</code> is a roof when it is at least 100 above his feet: his eye stays 64 below it (a jump ends there, he ducks down to an eye height of 110). PC/Android port, 2.7.1</td>
+</tr>
+<tr>
+<td><code>bound_boxes</code></td>
+<td>0 / 1</td>
+<td>1 = Carnivores 2's bound boxes (its object flag 16), for the hunter instead of the type's face and radius collision: up to eight boxes, one per bone 0-7 of the model (the box around that bone's visible points, 72 units wider on each side horizontally, turned with the object). A box stops him when its top is 128 or more above his feet and its bottom at most 256 above them (he is pushed out over its nearer side); he stands on the highest box he is over whose top is at most 128 above his feet; a box whose bottom is 128 or more above his feet is a roof as with <code>walkable</code>. A bridge: the deck one bone, each post another. The model's file is read once per hunt. PC/Android port, 2.7.1</td>
 </tr>
 <tr>
 <td><code>additional_rise</code></td>
@@ -1924,8 +1941,8 @@ them (<code>rules.json</code> <code>balance</code>).</p>
 </tr>
 <tr>
 <td>Character types</td>
-<td>256 (content packs use 36 and up)</td>
-<td></td>
+<td>1024 since 2.7.0, 256 before (0-35 are the game's; content packs' species take 36 up, their weapons 1023 down)</td>
+<td>the entry is left out (<code>no free character slot</code> in the log)</td>
 </tr>
 <tr>
 <td>Creatures alive</td>
@@ -2138,7 +2155,8 @@ maps one to one, but the byte layout does not.</p>
 <li>Make a RIFF WAV, mono, 16-bit PCM (or IMA ADPCM), 22050 or 44100 Hz. Stereo works but is mixed down.</li>
 <li>Name it exactly like the game's file (<code>allo_sound_4.wav</code>), put it into the mod.</li>
 <li>Range and looping are set by the game, not the file: a quieter sound needs a quieter recording.</li>
-<li>Test: next hunt for map, hunted-species and weapon sounds; restart for the rest.</li>
+<li>Test: switch the mod on in the Mods screen: a sound the game has loaded already (the menu music, the hunter's
+   sounds) changes at once; map, hunted-species and weapon sounds the next hunt.</li>
 </ol>
 <h3 id="new-map-from-an-existing-one">New map from an existing one</h3>
 <p>Replacing an area (file mod) or adding a new one with its own name (a <a href="content.html">content pack</a> map with a new

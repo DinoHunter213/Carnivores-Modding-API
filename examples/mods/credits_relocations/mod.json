@@ -1,0 +1,8 @@
+{
+  "name": "Credits & Relocations",
+  "version": "1.0",
+  "author": "Carnivores Mod API examples",
+  "description": "Your account's credits set to any amount, relocations without the wait, and extra relocations, from the mod menu.",
+  "games": ["dinohunter", "iceage"],
+  "api": 3
+}

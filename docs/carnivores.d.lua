@@ -374,6 +374,27 @@ function Group:disband() end
 ---@field dangerous boolean flag 2
 ---@field flyer boolean flag 4
 ---@field callVariants integer call sound variants a / b / c (1-3)
+---@field bloodColor string? "#rrggbb": its blood trail in full light (nil: the game's red). Set a Color; nil = the definition's again
+---@field radar boolean? true: on the radar map whenever the radar is on; false: never; nil: the game's rule, the hunt's licensed species
+---@field radarColor string? "#rrggbb" of its radar mark (nil: the game's yellow dot); set a Color
+---@field radarMark string? a text the radar map draws instead of its dot, e.g. "?"
+---@field scannable boolean false: the binoculars and the viewfinder show nothing for it
+---@field trophyPose table? its trophy-room poses, a list of {anim, time, loop, yaw, pitch, roll, offset, scaleOffset} (content.md); set a pose or a list; the next visit to the trophy room
+---@field walkSpeed number? units per ms (x scale) while it walks: its own, else its AI's; set a number, nil = the definition's again
+---@field runSpeed number? the same while it runs
+---@field jumpSpeed number? the same while it leaps
+---@field swimSpeed number? the same while it swims (the predators' swim animation)
+---@field flySpeed number? the same while a flyer flies
+---@field glideSpeed number? the same while a flyer glides
+---@field fleeTurnSpeed number its turning while alarmed, times its AI's (1)
+---@field killRadius number? its AI kills the hunter this close (nil: its AI's own reach; 0: never)
+---@field answersCalls table? species ids whose decoy call it answers (nil: its own species')
+---@field fearsCalls table? species ids whose call alarms it (nil: the game's rule)
+---@field charge number? a fleeing plant eater runs at an alarming hunter this close instead (nil: it flees)
+---@field chargeWhen string "always", "hurt" (only once hurt) or "unhurt"
+---@field animSets table? its animation sets {idles, deaths, kills, look, smell, roar} (content.md; nil: its AI's own); set a table of the same shape (an idle group's end chance is ["end"])
+---@field killCamera table? the death camera of its kills {height, distance, waterHeight, waterDistance, waterDepth} (nil: the game's)
+---@field hunterModel table? species ids whose model the hunter's body has in its kills, the first one living on the hunt's map (nil: the game's hunter); set a list or one id
 local SpeciesHandle = {}
 --- Its animations (index 0 first).
 ---@return table # {index, name, fps, frames, length, sound}...
@@ -441,7 +462,9 @@ function Weapon:set(name, value) end
 ---@field id string its weapon's id
 ---@field current boolean the weapon in hand
 ---@field available boolean the hunter carries it this hunt; true gives it (its model loads, full ammunition), false takes it away
----@field state string "hidden", "ready", "firing", "reloading", "taking", "hiding"
+---@field state string "hidden", "ready", "firing", "reloading", "taking", "hiding", "racking", "switching" (the last two: weapons with rack / fireModes)
+---@field fireMode string? "semi" or "auto": the fire mode it is in (nil: a weapon without fireModes)
+---@field chambered boolean a round in the chamber (false: a weapon with rack that must be racked)
 ---@field ammo integer rounds left (the loaded ones included)
 ---@field loaded integer rounds loaded (0 to the magazine; 0 with rounds left reloads)
 ---@field magazine integer its definition's magazine
@@ -454,9 +477,15 @@ local WeaponSlot = {}
 function WeaponSlot:take() end
 --- Puts it away (the weapon in hand only).
 function WeaponSlot:hide() end
---- Reloads the weapon in hand now (the game's reload, with its animation).
+--- Reloads the weapon in hand now (the game's reload, with its animation; a weapon with autoReload: its reload action, partial or full).
 ---@return boolean # false when it cannot (not in hand, not ready, full, nothing left)
 function WeaponSlot:reload() end
+--- Racks the weapon in hand (a weapon with rack, as the rack action: a loaded one throws its round out).
+---@return boolean # false when it cannot (not in hand, no rack)
+function WeaponSlot:rack() end
+--- Switches the weapon in hand to its next fire mode (with its mode animation).
+---@return boolean # false when it cannot (not in hand, fewer than two fireModes)
+function WeaponSlot:switchMode() end
 --- Fires the weapon in hand through the game's Weapon_Fire: its rate, ammunition, recoil and shot event. The shot goes from the hunter's eyes along player.yaw() / player.pitch() as they are now, so player.setYaw / setPitch just before it in the same frame count; it spreads as the weapon does, and the kick of the shot before lifts it for a moment (weapons.spreadScale(0), weapons.recoilScale(0) for exact scripted shots).
 ---@return boolean # true when it fired
 function WeaponSlot:fire() end
@@ -481,7 +510,7 @@ function WeaponSlot:set(name, value) end
 ---@field skyPlaneColor string|table the sky plane's colour and opacity (maps with a sky sphere); reads {r, g, b, a}
 ---@field cloudsSpeed number clouds speed factor
 ---@field snow number snow, 0-1: in Ice Age the map's snow_density; in Dinosaur Hunter (since API 4; nil before) the weather's snowfall, 0 until a mod sets it (weather.snow fades it)
----@field viewDistance number how far creatures are drawn and the world is culled (19456; lower only, 512 or more; set fogEnd below it to hide the edge; nil = the game's). Kept for later hunts until your mod unloads
+---@field viewDistance number how far the world is drawn (the ground, objects, creatures; the player's VIEW DISTANCE option: 19456 = the game's 76 cells, up to 58368). 512 to 58368; the map's fog stays where the option put it (move fogStart / fogEnd with it); nil = the option's. Kept for later hunts until your mod unloads
 ---@field time string "dawn", "day" or "night" (chosen when the map loads: world.nextTime)
 ---@field fogCount integer the map's fog volumes
 ---@field waterCount integer the map's water types
@@ -1596,7 +1625,7 @@ function keys.mouse() end
 function keys.binding(action) end
 
 touch = {}
---- Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full); x / y below 0 count from the right / bottom edge. An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.
+--- Adds an on-screen button (Android). It needs a key, an onTap function, or both. Without x and y it takes the next free place along the right edge, under the game's own buttons there, with the other buttons placed that way (a column further left when one is full; with many such buttons they go into the MODS button's tray); x / y below 0 count from the right / bottom edge. The player may move any button into the tray, or hide it (above). An icon is a picture on a clear background (PNG): its shape is cut out of the disc (its colours do not count), and it fills the disc's middle: keep it inside the circle that fits in the picture, a bold shape. Older games ignore icon and replace: give a label too.
 ---@param options table label (text), key (a key name: a tap presses it, the mod's keys.bind runs), onTap (fn(id): called on a tap), x, y, size (default 72) or w, h (mod pixels), when ("hunt", "menus", "always"); since API 5: icon (an image of the mod: the button is then drawn the game's way: its yellow disc with the picture cut out of it), replace ("binoculars", "call", "weapon", "fire" or "resupply": the game's button of that name makes way, and this one takes its place and size while the game shows it)
 ---@return integer # button id
 function touch.button(options) end
@@ -1613,7 +1642,7 @@ function touch.remove(id) end
 ---@param text string 
 function touch.label(id, text) end
 --- Whether touch buttons show here.
----@return boolean # true on a phone, where the buttons show
+---@return boolean # true on a phone, where the buttons show (also the PC's --touch)
 function touch.available() end
 
 timer = {}
@@ -1848,11 +1877,11 @@ function net.applyHit(peer, data) end
 net.defaultPort = nil -- 27015
 
 content = {}
---- Species of the registry. price is the licence price the menu shows: after the rules' priceScale (as content.price).
+--- Species of the registry. price is the licence price the menu shows: after the rules' priceScale (as content.price). ai: the id of the species whose AI drives it, a swimming AI ("fish" ...) or, in Dinosaur Hunter, an Ice Age animal's ("wolf" ...). Since API 7 the list holds the hunt choices too: choice = true for a hunt-menu entry that is no creature (a licence and a decoy call; nothing of it is placed: world.species() leaves them out).
 ---@param id? string|integer one species (default: all)
 ---@return table|nil # info, or a list of them: {id, type, name, ai, file, mod, builtin, scripted, hunt, hidden, price, unlocked, health, mass, size, radius, score, smell, hearing, sight, scaleMin, scaleRange, huntable, predator, flying, maps, spawnWeight, icon, iconColor, info}
 function content.species(id) end
---- Weapons of the registry. price and ammoPrice are what the menu shows: after the rules' priceScale / ammoScale.
+--- Weapons of the registry. price and ammoPrice are what the menu shows: after the rules' priceScale / ammoScale. Since 2.7.0 also the handling keys the weapon sets (fireModes, rateFromAnimation, autoReload, rack, animations, projectileSpeed, projectileDrop, projectileModel, retrieve, retrieveRadius, recoil, sway, swayGrowth, aimZoom, aimOnlyReady, canRun, muzzleFlash, muzzleFlashModel, crosshair, crosshairColor, mortalHits, tracker, trackerColor) and mapFiles: [Content packs](content.md), Weapons.
 ---@param id? string 
 ---@return table|nil # {id, type, slot, base, file, name, mod, builtin, hidden, price, ammoPrice, unlocked, power, precision, pellets, loudness, rate, ammo, magazine, aimFov, aimTime, icon, iconColor, info}
 function content.weapons(id) end
@@ -1870,7 +1899,7 @@ function content.weaponInSlot(slot) end
 --- The economy and hunt rules.
 ---@return table # {scoreMultiplier, unlicensedScore, comboBonus, flyerCredits, speciesPriceScale, weaponPriceScale, mapPriceScale, ammoScale, maxSpecies}
 function content.rules() end
---- Adds or changes an entry at run time (new ones appear in the hunt menu).
+--- Adds or changes an entry at run time (new ones appear in the hunt menu). A Dinosaur Hunter species may name an Ice Age animal's AI in ai ("wolf", "mammoth", "bear" ..., Ice Age's ids and aliases; a new one starts with Ice Age's values of the animal). A species entry with choice = true is a hunt choice (content.md "Hunt choices"): a new id only, with the menu's fields (name, info, price, icon, maps, calls, senses).
 ---@param kind string "species", "weapon", "map", "equipment" or "rules"
 ---@param fields table the fields of the content pack JSON
 ---@return string|nil # the entry's id, or nil and an error
@@ -2154,7 +2183,7 @@ function hunt.trophies() end
 --- This hunt's statistics.
 ---@return table # {shots, hits, hunted, mapOpened, binoculars, calls, relocations, resupplies, timeAlive, distanceWalked, distanceSwum, weapons = {{shots, hits}...}, bySpecies}
 function hunt.stats() end
---- The species licensed for this hunt.
+--- The species licensed for this hunt, and (since API 7) its hunt choices (content.md "Hunt choices": entries of the species page that are no creature; content.species(id).choice tells them apart).
 ---@return table # species ids
 function hunt.licensed() end
 --- The trophy drop ship.

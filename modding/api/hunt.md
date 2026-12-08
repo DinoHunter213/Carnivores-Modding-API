@@ -152,7 +152,7 @@ This hunt's statistics.
 
 *Since API 3.*
 
-The species licensed for this hunt.
+The species licensed for this hunt, and (since API 7) its hunt choices (content.md "Hunt choices": entries of the species page that are no creature; `content.species(id).choice` tells them apart).
 
 | Returns | |
 |---|---|

@@ -15,7 +15,7 @@ everything.**
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
 ![Dinosaur Hunter HD + Ice Age](https://img.shields.io/badge/games-Dinosaur%20Hunter%20HD%20%2B%20Ice%20Age-2f7f8f)
 ![Lua 5.4 mods](https://img.shields.io/badge/mods-Lua%205.4-4a4aa8)
-![Version](https://img.shields.io/badge/version-2.6.0-a33a2a)
+![Version](https://img.shields.io/badge/version-2.7.0-a33a2a)
 [![Downloads](https://img.shields.io/github/downloads/DinoHunter213/Carnivores-Modding-API/total?label=downloads)](https://github.com/DinoHunter213/Carnivores-Modding-API/releases)
 ![Docs and examples: MIT](https://img.shields.io/badge/docs%20%26%20examples-MIT-555)
 
@@ -44,9 +44,9 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 | System | File |
 |---|---|
-| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.6.0-windows-x64.zip` |
-| **Linux** x86-64 | `carnivores-pc-2.6.0-linux-x64.tar.gz` |
-| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.6.0.apk` |
+| **Windows** 10 / 11, 64-bit | `carnivores-pc-2.7.0-windows-x64.zip` |
+| **Linux** x86-64 | `carnivores-pc-2.7.0-linux-x64.tar.gz` |
+| **Android** 7.0 or newer (arm64-v8a, x86_64) | `carnivores-android-2.7.0.apk` |
 
 ## Features
 
@@ -60,6 +60,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 | 👆 **On the phone** | The games' own touch controls and phone layout, lefty mode and firing options, landscape clear of the camera cutout. One-tap setup from the installed game; long-press the app icon to start either game. |
 | 🚫 **No store, no ads** | No in-app purchases, ads, video unlocks, accounts or "Pro" upgrade in either game. Credits come from hunting, as in the original full games. |
 | 🧩 **Community mods** | **MODS → Community mods** lists the mods shared on the [community site](https://dinohunter213.github.io/Carnivores-Community-Mods/) that run in your game: install, update or remove one with a tap. Share your own there too. |
+| 🦕 **Carnivores 2 mods** | Put a mod for Carnivores 2 Modders Edition (MEE, the community engine by Ornithomimid1 and team) or an older Carnivores 2 mod into the mods folder, as a folder or a zip: it is converted once and plays as made — its maps, animals, weapons, menu art, spawn rules, swimming creatures and gun handling. The Mods screen marks it and lists what works differently. |
 | 📁 **File mods** | Replace textures, models, sounds, maps and texts by dropping files with the game's names into a mod folder. |
 | 🧊 **Models from Blender** | Creatures, weapons and objects made in Blender go into a mod as glTF (`.glb`), with their skeleton, animations and texture. |
 | 📦 **Content packs** | New animals, weapons, maps and equipment in both games' hunt menus, every price and hunt rule, and where animals live — in herds or packs — in plain JSON. |
@@ -93,7 +94,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Windows and Linux
 
-1. **Download** `carnivores-pc-2.6.0-windows-x64.zip` or `carnivores-pc-2.6.0-linux-x64.tar.gz` from the
+1. **Download** `carnivores-pc-2.7.0-windows-x64.zip` or `carnivores-pc-2.7.0-linux-x64.tar.gz` from the
    [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest).
 2. **Unpack** it anywhere and start `carnivores.exe` (Windows) or `./carnivores` (Linux).
 3. **Drop the 2.0.1 APK** of Carnivores: Dinosaur Hunter HD or of Carnivores: Ice Age onto the setup window (an
@@ -103,7 +104,7 @@ Every release has all three builds — the [latest release](https://github.com/D
 
 ### On Android
 
-1. **Download** `carnivores-android-2.6.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
+1. **Download** `carnivores-android-2.7.0.apk` from the [latest release](https://github.com/DinoHunter213/Carnivores-Modding-API/releases/latest) on the phone.
 2. **Open it.** Android asks once to allow installing apps from your browser or file manager.
 3. **Start Carnivores (Modded).** If the original game (2.0.1) is installed, tap **Use the installed …**; otherwise
    choose the 2.0.1 APK of Carnivores: Dinosaur Hunter HD or Carnivores: Ice Age (an `.apk`, or an `.xapk` / `.apks`
@@ -255,7 +256,7 @@ from, a glTF inspector, and a cleaner that removes your home folder from a `.ble
 
 ### Example mods
 
-Twenty-three complete mods in [`examples/mods`](examples/mods), with a [gallery and screenshots](examples) — copy one into
+Twenty-four complete mods in [`examples/mods`](examples/mods), with a [gallery and screenshots](examples) — copy one into
 your `mods` folder to try it. Most run in both games.
 
 | Mod | Kind | What it does |

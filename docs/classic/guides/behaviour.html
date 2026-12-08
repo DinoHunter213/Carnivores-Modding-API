@@ -333,6 +333,19 @@ c.brain = <span class="k">nil</span>              <span class="c">-- its own AI 
   mammoth). They look for the hunter themselves (sight, smell, a close hunter) and fire <code>notice</code>.</li>
 <li><strong>Your own function</strong> gets the creature and the frame time; it runs once per frame while the creature lives.</li>
 </ul>
+<h3 id="the-swimming-ais">The swimming AIs</h3>
+<p>Water animals have built-in AIs of their own, picked in a content pack: <code>"ai": "fish"</code>, <code>"mosasaurus"</code> or <code>"seabird"</code>
+with a <code>"swim"</code> object (<a href="content.html#swimming-creatures">Swimming creatures</a>). A fish swims in water of its depth range,
+turns at the shores, flees a hunter in the water (or hunts and bites him); a mosasaurus also leaps at him from the surface;
+a seabird walks the shore, swims on the surface and takes off when he comes close. They run in C++ for every creature of
+such a species, hundreds of fish included. For scripts they are like any AI: <code>c.mood</code> is <code>"hunt"</code> or <code>"flee"</code> while they
+chase or flee the hunter, <code>c.mood = "calm"</code> / <code>"alert"</code> calms or alarms them (an alarmed fish flees, a mosasaurus comes,
+a seabird takes off), <code>notice</code> fires with the sense <code>"near"</code>, their bites go through <code>creature_attack</code>, <code>c.tame</code> and an
+invisible hunter leave them calm, <code>c:stockAI()</code> runs one frame of the swimming AI, and <code>c.brain</code> replaces it (the land
+helpers <code>c:walkTo</code> / <code>c:runTo</code> / the generic brains keep a fish on the ground: write a water brain with <code>c.x</code>, <code>c.y</code>,
+<code>c.z</code> and <code>world.water(x, z)</code>). <code>ai.anims(c)</code> names their slots: a fish's <code>walk</code> (swim), <code>run</code> (fast swim), <code>kill</code>
+(bite), <code>jump</code> (the mosasaurus' leap), <code>idle</code>; a seabird's <code>walk</code> and <code>run</code> (its swim). They are left out of creature
+fights and possession.</p>
 <h3 id="a-complete-lua-brain">A complete Lua brain</h3>
 <p>A scavenger: it follows the hunter at a distance, freezes when he looks at it, runs when he comes close, and bites only
 from behind. Everything it does goes through the game's own functions.</p>

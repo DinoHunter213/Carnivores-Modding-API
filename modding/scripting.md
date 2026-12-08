@@ -198,6 +198,21 @@ covers the 3D view (`when = "menus"` or `"always"` for elsewhere). The finger on
 phone notes: Back is the game's back key (the `back` event), the mod menu and the console are tabs of the MODS screen,
 and `game.platform()` is `"android"`. `touch.available()` tells whether buttons show.
 
+**Many mods, one MODS button.** Ten mods with two buttons each would cover the screen, so where buttons go is the
+player's choice, per mod. By default a button you place yourself (`x` / `y`, or `replace`) stays where you put it,
+and the ones lined up on the right edge stay while there are a few; when the mods have more than four of those
+together, they move into the tray of one **MODS** button on the right, grouped under each mod's name, in pages. The
+mod menu's **Buttons** tab (also **ARRANGE** in the tray) puts a mod's buttons in the mod's own place, in the tray or
+nowhere, orders the mods and sets how many lined-up buttons stay on the screen (or hides the MODS button and the
+tray's buttons with it). Nothing changes in your calls, and
+every API version has it: a quick button without a place is fine (the tray tidies it away when there are many), a
+polished one gets its own `x` / `y` or `icon`; give each a short `label` (its name in the tray too). When the player
+hides your buttons, a `replace` button gives the game's own back.
+
+**Trying it on the PC:** start the game with `--touch`; it then plays as on a phone (the game's touch controls, the
+left mouse button is the finger, the mods' buttons and the MODS tray, `touch.available()` is `true`). Add
+`--phone --windowed --width 1045 --height 470` for a phone's screen size.
+
 ## Sharing between mods
 
 - **Exports:** put functions in `mod.exports`; other mods call `mods.get("yourid")` (in or after `mods_loaded`).
@@ -263,6 +278,7 @@ end
 | 4 | 2.3.0 | the picture: `shader.world`, `shader.screen`, `shader.targets`, `shader.post`, `shader.setSource` ([Shaders](shaders.md)); weather: `weather.*` (rain, thunderstorms, snow, cover, presets that fade), the `lightning` event, `world.weather.snow` in Dinosaur Hunter ([Weather](weather.md)) |
 | 5 | 2.5.0 | `sound.ambience`: the map's own ambient sounds louder, quieter or off; a map's `loadout` in content packs (its hunt starts from the map page with fixed weapons and equipment, [Content packs](content.md#maps-contentmapsjson)), `loadout` in `content.maps()` entries; touch buttons drawn like the game's (`touch.button`'s `icon` and `replace`, `touch.icon`) |
 | 6 | 2.6.0 | `menu.startHunt`: a hunt started from the menus with a choice of its own, as the hunt menu starts it (licences, ammunition); the `move` event: the hunter's walking by a mod (momentum, air control), `player.worldVelocity`, `player.headBob`, `player.aimTurn`, `player.mouseSmoothing` |
+| 7 | 2.7.0 | species fields for looks (`bloodColor`, `radar`, `radarColor`, `radarMark`, `scannable`, `trophyPose`), motion (`walkSpeed` ... `glideSpeed`, `fleeTurnSpeed`, `killRadius`, `answersCalls`, `fearsCalls`, `charge`, `chargeWhen`) and kills (`animSets`, `killCamera`, `hunterModel`); `slot:rack`, `slot:switchMode`, `slot.fireMode`, `slot.chambered`; `weather.viewDistance` up to 58368 (the player's VIEW DISTANCE option). Content packs: the swimming AIs (`"ai": "fish"`, `"mosasaurus"`, `"seabird"`), Ice Age's animal AIs in Dinosaur Hunter, weapon handling keys ([Content](content.md)) |
 
 A mod that uses something newer but should still run on older games checks for it instead of asking for the newer
 API in its `mod.json`: `if sound.ambience then sound.ambience(0) end` does nothing on a game before API 5.

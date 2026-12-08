@@ -3,6 +3,59 @@
 Windows, Linux and Android share one version number: every release has all three builds. Up to 2.3.0 the Android app
 had a repository of its own (Carnivores-Android); its changes are listed here under **Android**.
 
+## 2.7.0 — Carnivores 2 mods, view distance, the touch tray
+
+### Carnivores 2 mods
+
+- **Drop in and play**: a Carnivores 2 Modders Edition (MEE) mod, or an older Carnivores 2 mod, put into the mods folder
+  as a folder or a zip is converted once on the next start (seconds) and loaded like any mod; the conversion is redone
+  when the mod's files change. Its maps (terrain, objects, water, fog, ambient sounds), animals and weapons appear in
+  the hunt menus with pictures rendered from their models; its menu art goes behind the game's own menus; its hunter
+  sounds and menu music replace the game's while it is on.
+- **Its rules**: MEE's spawn tables (groups, packs and herds, regions, avoided areas, animals that follow the hunter, per
+  map, time of day and chosen species), per-map stat changes, snow, start credits and equipment prices and cards.
+- **Its animals**: their speeds, turning, kill reach, calls (who answers, who flees), charging plant eaters, senses,
+  idle groups with MEE's chances, several deaths and kills, the kill camera and the hunter's body in kills (the mod's
+  hunter models, synced or carried away), blood colours, radar marks ("?" for mystery animals), binocular hiding and
+  trophy poses. MEE's fish, sea reptiles and seabirds swim, leap and fly with AIs of their own; its wolves, bears,
+  mammoths, deer, boars, rhinos and smilodons run on Ice Age's AIs.
+- **Its guns**: full and semi auto with a mode switch, manual and auto racking, partial reloads, empty animations,
+  projectiles with drop, retrievable bolts, recoil and sway, the mod's crosshair, muzzle flashes, faster running,
+  hit trackers on the map, per-map models, clear sight glass, and the game's full-screen scope for its scoped rifles.
+  New keys and the touch buttons RELOAD, RACK and MODE; keyboard T / G / V, controller B / D-pad.
+- **Its survival mode**, where the mod defines one.
+- **Its hunt menu**: the species page offers the mod's own hunt list from its `_MENU.TXT` (categories or single
+  dinosaurs, whatever the mod lists), with its names, prices, cards and licence pictures; a choice hunts that MEE slot
+  by the mod's rules, the other animals come by the mod's rules alone, and any trophy shot counts at full score. Radar
+  and calls follow the chosen entry. For mods: a species with `"choice": true` is a hunt-menu entry that is no creature.
+- **Its ground**: the hunter walks on bridges and objects, is stopped by their boxes and slides off slopes as in
+  Carnivores 2, and walks, runs, swims and jumps at MEE's speeds, eye height and landing (`.rst` keys `walkable`,
+  `bound_boxes`, `classic_movement`).
+- **On the Mods screen** a converted mod carries an **MEE** or **C2** badge, a note and a **What is different** list
+  from its import report; every MEE setting the game does not carry is named there, none is dropped silently.
+- **Add-on packs**: a Carnivores 2 add-on made to be pasted into another `_RES.TXT` (creature blocks without maps,
+  "replacing the lines for the Spinosaurus" and the like) is converted too: each creature joins the game's species on every
+  map, at the licence price of the species whose AI it uses, with its own calls, card and picture when it has them.
+
+### More
+
+- **View distance**: Options → VIEW DISTANCE, Normal (the original 152 m), Far, Very far and Extreme (456 m); the
+  ground, water, objects, creatures and fog follow it; from the next hunt.
+- **Touch tray**: mods' touch buttons share one tray on the phone; a setting hides the MODS button.
+- **Mods apply at once**: switching a mod on or off changes its textures, menus, sprites, sounds and music without a
+  restart; the open hunt menu follows, keeping your choices.
+- **Room for big mods**: 1024 character types (was 256: about 980 added animals and weapons), more UI elements, the
+  hunt menu past 128 species.
+- **Ice Age's AIs in Dinosaur Hunter**: a content pack species may name an Ice Age animal as its `"ai"`.
+- **Modding API 7**: species fields for looks, motion and kills, `slot:rack`, `slot:switchMode`, `slot.fireMode`,
+  `slot.chambered`, `weather.viewDistance` up to 58368; content keys for swimming creatures, weapon handling, looks,
+  motion and animation sets.
+- **Online play**: the network protocol is 2 (species numbers past 255); 2.6.0 and 2.7.0 do not connect.
+- **Fixes**: the trophy room could crash after a first start that converted mods; the hunt menu's species and maps
+  past the 128th could not be chosen (the 129th species was taken for a weapon); a map's own ambient species from a
+  content pack were never placed (only ones already loaded for other reasons); on a phone, a look drag that started on
+  the weapon button could open the weapon chooser and pick the camera (the call button's decoy menu the same).
+
 ## 2.6.0 — the final version: controller support and longevity polish
 
 ### Game controllers
